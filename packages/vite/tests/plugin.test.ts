@@ -150,6 +150,13 @@ describe('docs files', () => {
     expect(out).not.toContain('title: UI/Button')
   })
 
+  it('exports the order of a guide page', () => {
+    const md = '---\ntitle: Guide/Install\norder: 2\n---\n\nText.\n'
+    expect(hook(docs(), 'transform')(md, '/app/install.docs.md')).toContain(
+      'export const order = 2',
+    )
+  })
+
   it('names the file when it has no title', () => {
     expect(() => hook(docs(), 'transform')('# Hi', '/app/x.docs.md')).toThrow(/x\.docs\.md.*title/)
   })

@@ -8,6 +8,8 @@ import { Wrap } from './canvas/story-view.gts'
 /** A `*.docs.md` module, as the Vite plugin makes it. */
 interface DocsModule {
   title: string
+  /** The place of the page in its folder, from `order:` in the front matter. */
+  order?: number
   default: string
 }
 
@@ -15,6 +17,20 @@ interface DocsEntry {
   name: string
   module: StoryModule
 }
+
+/** The docs page styles. They are scoped to the page: the stories in it keep the app styles. */
+const DOCS_CSS = `
+[data-jig-docs] { max-width: 60rem; font: 16px/1.6 system-ui, -apple-system, sans-serif; color: #0f172a; }
+[data-jig-docs] h1 { margin: 0 0 1rem; font-size: 2rem; line-height: 1.2; }
+[data-jig-docs] h2 { margin: 2rem 0 0.75rem; font-size: 1.35rem; }
+[data-jig-docs] a { color: #0369a1; }
+[data-jig-docs] code { padding: 0.1em 0.3em; font: 0.875em/1.5 ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; }
+[data-jig-docs] pre { overflow: auto; padding: 1rem; background: #0f172a; color: #e2e8f0; border-radius: 8px; }
+[data-jig-docs] pre code { padding: 0; background: none; color: inherit; }
+[data-jig-docs] table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.9rem; }
+[data-jig-docs] th, [data-jig-docs] td { padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
+[data-jig-docs] th { font-weight: 600; border-bottom-width: 2px; }
+`
 
 const lastSegment = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
@@ -35,7 +51,8 @@ const safe = (html: string) => htmlSafe(html)
 
 const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: DocsEntry[] } }> =
   <template>
-    <article class="jig-docs" data-jig-docs style="max-width: 60rem; font-family: system-ui, sans-serif; line-height: 1.5;">
+    <style>{{DOCS_CSS}}</style>
+    <article class="jig-docs" data-jig-docs>
       <h1>{{lastSegment @group}}</h1>
       {{#if @html}}
         <div data-jig-docs-prose>{{safe @html}}</div>
@@ -46,7 +63,7 @@ const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: 
             {{lastSegment entry.name}}
             <a href={{hrefFor entry.name}} target="_top" style="font-size: 0.875rem; font-weight: 400;">Open the story</a>
           </h2>
-          <div style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
+          <div class="jig-docs__story" style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
             {{#if (hasSetup entry.module)}}
               <p>This story has a setup that changes the app. Open the story to see it.</p>
             {{else}}
@@ -57,7 +74,7 @@ const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: 
           </div>
           {{#let (controlsOf entry.module) as |controls|}}
             {{#if controls.length}}
-              <table style="width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.875rem; text-align: left;">
+              <table>
                 <thead>
                   <tr><th scope="col">Control</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr>
                 </thead>
@@ -77,7 +94,7 @@ const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: 
           {{#if entry.module.__jigSource}}
             <details style="margin-top: 0.75rem;">
               <summary>Source</summary>
-              <pre style="overflow: auto; font-size: 12px;"><code>{{entry.module.__jigSource}}</code></pre>
+              <pre><code>{{entry.module.__jigSource}}</code></pre>
             </details>
           {{/if}}
         </section>
@@ -106,8 +123,13 @@ export function withDocs(
 ): Record<string, unknown> {
   const modules = Object.values(stories) as StoryModule[]
   const names = modules.map(module => module?.story?.name).filter(Boolean)
-  const prose = new Map((Object.values(docs) as DocsModule[]).map(m => [m.title, m.default]))
-  const groups = new Set([...(autodocs ? docsGroups(names) : []), ...prose.keys()])
+  const files = Object.values(docs) as DocsModule[]
+  const prose = new Map(files.map(m => [m.title, m.default]))
+  const withStories = new Set(docsGroups(names))
+  const groups = new Set([
+    ...(autodocs ? withStories : []),
+    ...files.map(m => m.title).filter(title => withStories.has(title)),
+  ])
 
   const pages: Record<string, unknown> = {}
   for (const group of groups) {
@@ -118,6 +140,20 @@ export function withDocs(
     pages[`jig:docs/${group}`] = {
       story: { name: `${group}/Docs`, parameters: { docs: true, test: { skip: true } } },
       template: docsTemplate(group, prose.get(group), entries),
+    } satisfies StoryModule
+  }
+  // A docs file for a folder with no stories is a page of its own: a guide page.
+  for (const file of files.filter(m => !withStories.has(m.title))) {
+    pages[`jig:docs/${file.title}`] = {
+      story: {
+        name: file.title,
+        parameters: {
+          docs: true,
+          test: { skip: true },
+          ...(file.order === undefined ? {} : { order: file.order }),
+        },
+      },
+      template: docsTemplate(file.title, file.default, []),
     } satisfies StoryModule
   }
   return { ...stories, ...pages }

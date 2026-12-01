@@ -31,7 +31,16 @@ export function buildRegistry(modules: Record<string, StoryModule>): Registry {
     }
     byName.set(name, { name, file, module })
   }
-  const names = docsFirst([...byName.keys()].sort((a, b) => a.localeCompare(b)))
+  const key = (name: string) => {
+    const order = byName.get(name)!.module.story.parameters?.order
+    if (typeof order !== 'number') return name
+    // A story with an order sorts first, and so does its folder: `!` sorts before letters.
+    const at = name.lastIndexOf('/')
+    return `!${name.slice(0, at + 1)}${String(order).padStart(6, '0')} ${name.slice(at + 1)}`
+  }
+  const sorted = docsFirst([...byName.keys()].sort((a, b) => key(a).localeCompare(key(b))))
+  // The order of the sidebar: a folder holds all its stories together.
+  const names = leaves(storyTree(sorted))
   return {
     names,
     get: name => byName.get(name),

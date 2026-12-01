@@ -65,4 +65,16 @@ module('Integration | docs pages', function (hooks) {
       .includesText('This story has a setup')
     assert.dom('[data-jig-docs-story="App/Greeting/Signed out"] [data-testid="greeting"]').exists()
   })
+
+  test('a docs file for a folder with no stories is a page of its own, in its order', function (assert) {
+    const guide = {
+      a: { title: 'Guide/Testing', order: 2, default: '<p>Tests</p>' },
+      b: { title: 'Guide/Install', order: 1, default: '<p>Install</p>' },
+    }
+    const names = buildRegistry(withDocs(stories, guide) as Record<string, StoryModule>).names
+    assert.deepEqual(
+      names.filter(name => name.startsWith('Guide')),
+      ['Guide/Install', 'Guide/Testing'],
+    )
+  })
 })

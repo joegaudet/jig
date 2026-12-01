@@ -316,3 +316,21 @@ test('the Machines panel shows the live chart of a story machine, and drives it'
   await panel.locator('g.sy-active[data-state="red"]').waitFor({ state: 'attached' })
   await page.close()
 })
+
+test('the guide opens on its first page, and lists its pages in order', async () => {
+  await open()
+  await canvas().getByRole('heading', { level: 1, name: 'Install' }).waitFor()
+  const guide = await page
+    .locator('[data-jig-story-link^="Guide/"]')
+    .evaluateAll(links => links.map(link => link.getAttribute('data-jig-story-link')))
+  assert.deepEqual(guide, [
+    'Guide/Install',
+    'Guide/Write a story',
+    'Guide/Setup and mocks',
+    'Guide/Play functions',
+    'Guide/Tests and screenshots',
+    'Guide/Accessibility',
+    'Guide/Themes and translation',
+  ])
+  await page.close()
+})

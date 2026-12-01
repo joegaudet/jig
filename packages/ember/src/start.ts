@@ -18,6 +18,8 @@ export interface JigOptions {
   docs?: Record<string, unknown>
   /** A docs page for every folder with stories (the default), or only for folders with a docs file. */
   autodocs?: boolean
+  /** The story to open when the URL names none, for example the first guide page. */
+  start?: string
   /** The name in the sidebar header. */
   title?: string
   /** What a story must not reach: API origins, or patterns for same-origin paths. */

@@ -383,4 +383,13 @@ module('Integration | Shell', function (hooks) {
     await waitUntil(() => posted.some(message => message.type === 'machine:send'))
     assert.deepEqual(last(), { type: 'machine:send', machine: 'light', event: 'next' })
   })
+
+  test('the start option opens a story when the URL names none', async function (assert) {
+    await open({ start: 'UI/Counter' })
+    assert.strictEqual(jig.machine.selected, 'UI/Counter')
+    jig.destroy()
+    history.replaceState(null, '', '#/story/UI/Button')
+    await open({ start: 'UI/Counter' })
+    assert.strictEqual(jig.machine.selected, 'UI/Button', 'a link wins')
+  })
 })

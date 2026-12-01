@@ -113,4 +113,27 @@ describe('registry', () => {
       'UI/Counter/Adds',
     ])
   })
+
+  it('puts stories with an order first, by that order, and their folder first', () => {
+    const story = (name: string, order?: number) => ({
+      story: { name, ...(order === undefined ? {} : { parameters: { order } }) },
+      template: {},
+    })
+    const registry = buildRegistry({
+      a: story('Guide/Testing', 3),
+      b: story('Guide/Install', 1),
+      c: story('Guide/Stories', 2),
+      d: story('Guide/Zebra'),
+      e: story('Guide/More/Page'),
+      f: story('App/Button'),
+    })
+    expect(registry.names).toEqual([
+      'Guide/Install',
+      'Guide/Stories',
+      'Guide/Testing',
+      'Guide/More/Page',
+      'Guide/Zebra',
+      'App/Button',
+    ])
+  })
 })

@@ -127,6 +127,7 @@ export class ShellController {
       document.removeEventListener('keydown', this.#arrowKeys)
     })
     fromUrl()
+    if (this.machine.selected === null && options.start) this.machine.select(options.start)
   }
 
   /** The machine, read in a way that a template tracks. */

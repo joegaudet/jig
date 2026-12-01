@@ -28,6 +28,10 @@ export interface StoryParameters {
   layout?: 'padded' | 'centered' | 'fullscreen'
   a11y?: { disable?: boolean }
   snapshot?: { skip?: boolean }
+  test?: { skip?: boolean }
+  /** The place in its folder. Stories with an order come first, by order, and their folder
+   * comes before the folders without one. */
+  order?: number
   [key: string]: unknown
 }
 

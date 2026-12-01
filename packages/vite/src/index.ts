@@ -81,7 +81,12 @@ export function jig({
         if (!title)
           throw new Error(`${file} needs a title in its front matter: ---\ntitle: UI/Button\n---`)
         const html = marked.parse(code.slice(front![0].length), { async: false })
-        return `export const title = ${JSON.stringify(title)}\nexport default ${JSON.stringify(html)}`
+        const order = Number(front![1]!.match(/^order:\s*(\d+)\s*$/m)?.[1] ?? NaN)
+        return [
+          `export const title = ${JSON.stringify(title)}`,
+          ...(Number.isNaN(order) ? [] : [`export const order = ${order}`]),
+          `export default ${JSON.stringify(html)}`,
+        ].join('\n')
       },
     },
     {
