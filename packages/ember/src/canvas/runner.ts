@@ -40,6 +40,8 @@ export class StoryRunner implements StageHooks {
   /** Changes with each render, so that a story that is selected again starts new. */
   @tracked run = 0
   @tracked globals: Globals = {}
+  /** Milliseconds to wait before each step of a play function: the showcase sets it. */
+  pace = 0
   /** The element the story renders into. `<StoryView>` sets it. */
   element: HTMLElement | null = null
 
@@ -191,6 +193,7 @@ export class StoryRunner implements StageHooks {
   step = async <T>(label: string, work: () => T | Promise<T>): Promise<T> => {
     const id = ++this.#steps
     this.#report({ type: 'step', step: { id, label, status: 'pending' } })
+    if (this.pace) await new Promise(resolve => setTimeout(resolve, this.pace))
     try {
       const result = await work()
       await settled()

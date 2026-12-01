@@ -1,0 +1,46 @@
+{
+  "name": "@jig-ts/showcase",
+  "version": "0.0.0",
+  "description": "<jig-showcase>: a Jig story that plays itself, in any web page.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "demo",
+    "web-component"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/showcase"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -9,6 +9,7 @@ import type { CanvasMessage, Registry, ShellMessage } from '@jig-ts/core'
 import type { JigOptions } from '../start.ts'
 import { checkA11y, highlight } from './a11y.ts'
 import { applyGlobals } from './globals.ts'
+import { startShowcase } from './showcase.ts'
 import { StoryRunner } from './runner.ts'
 import StoryView from './story-view.gts'
 
@@ -37,9 +38,30 @@ function rootTemplate(registry: Registry, options: JigOptions) {
   }
 }
 
+/**
+ * Puts the phase of the story on `<html>`, for tools that open the canvas page alone:
+ * `data-jig-phase` is `ready`, `played` or `failed` when the story is complete, and
+ * `data-jig-snapshot="skip"` marks a story that has no screenshot.
+ */
+function markPage(message: CanvasMessage, registry: Registry): void {
+  const root = document.documentElement
+  if (message.type === 'phase') {
+    root.dataset['jigPhase'] = message.phase
+    if (message.phase === 'loading') {
+      const skip = registry.get(message.story)?.module.story.parameters?.snapshot?.skip
+      if (skip) root.dataset['jigSnapshot'] = 'skip'
+      else delete root.dataset['jigSnapshot']
+    }
+  } else if (message.type === 'failed') {
+    root.dataset['jigPhase'] = 'failed'
+  }
+}
+
 /** Makes the runner, and links it to the shell (or, without a shell, to the page URL). */
 function connect(owner: object, registry: Registry, options: JigOptions): StoryRunner {
-  const framed = window.parent !== window
+  // A canvas URL that names a story runs alone, in a frame or not: `<jig-showcase>` frames it.
+  const framed = window.parent !== window && !new URLSearchParams(window.location.search).has('story')
+  const listeners: ((message: CanvasMessage) => void)[] = []
   const channel = createChannel<ShellMessage, CanvasMessage>({
     self: window,
     peer: () => (framed ? window.parent : null),
@@ -47,7 +69,11 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
   const runner = new StoryRunner({
     owner,
     registry,
-    report: message => channel.post(message),
+    report: message => {
+      channel.post(message)
+      markPage(message, registry)
+      for (const listen of listeners) listen(message)
+    },
     setup: options.setup ?? [],
     decorators: options.decorators ?? [],
     plugins: options.plugins ?? [],
@@ -90,10 +116,9 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
     const name = query.get('story')
     const story = name === null ? undefined : registry.get(name)
     if (name !== null) {
-      runner.show(
-        name,
-        story ? decodeArgs(story.module.story.props?.__controls ?? {}, query.get('args')) : {},
-      )
+      const args = story ? decodeArgs(story.module.story.props?.__controls ?? {}, query.get('args')) : {}
+      if (query.has('showcase')) listeners.push(startShowcase(runner, name, args))
+      runner.show(name, args)
     }
   }
   return runner

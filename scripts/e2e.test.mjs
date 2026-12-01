@@ -210,3 +210,73 @@ test('a docs page shows the stories of a folder, and its links open a story in t
   await canvas().getByRole('button', { name: 'Add 1' }).waitFor()
   await page.close()
 })
+
+test('jig-snapshot adds baselines, finds a change, and skips what a story asks', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { snapshot } = await import('../packages/snapshot/dist/index.js')
+  const dir = mkdtempSync(join(tmpdir(), 'jig-shots-'))
+
+  const first = await snapshot({ dist, dir, filter: 'ui' })
+  assert.ok(first.added.includes('UI/Button'))
+  assert.ok(first.added.includes('UI/Docs'))
+  assert.deepEqual(first.changed, [])
+  assert.deepEqual(first.failed, [])
+
+  const second = await snapshot({ dist, dir, filter: 'ui' })
+  assert.deepEqual(second.added, [])
+  assert.ok(second.same.includes('UI/Button'))
+
+  // A white baseline in place of the button: the run must find the change.
+  const { PNG } = await import('pngjs')
+  const white = new PNG({ width: 1024, height: 768 })
+  white.data.fill(255)
+  writeFileSync(join(dir, 'ui-button.png'), PNG.sync.write(white))
+  const third = await snapshot({ dist, dir, filter: 'ui button' })
+  assert.deepEqual(third.changed, ['UI/Button'])
+
+  const fourth = await snapshot({ dist, dir, filter: 'examples' })
+  assert.ok(fourth.skipped.includes('Examples/Broken'))
+  assert.ok(fourth.skipped.includes('Examples/Accessibility problem'))
+  assert.deepEqual(fourth.failed, [])
+})
+
+test('the showcase mode plays a story at a visible pace, with a caption and a cursor, in a loop', async () => {
+  page = await browser.newPage()
+  await page.goto(`${url}?jig-canvas&showcase&story=${encodeURIComponent('UI/Counter/Adds twice')}`)
+  const caption = page.locator('[data-jig-caption]')
+  await caption.getByText('counter.add(2)').waitFor()
+  await page.locator('[data-jig-cursor]').waitFor({ state: 'attached' })
+  await page.getByRole('status').getByText('4').waitFor()
+  // The loop starts the story again: the count goes back to 0, then up to 4.
+  await page.getByRole('status').getByText('0').waitFor({ timeout: 10_000 })
+  await page.getByRole('status').getByText('4').waitFor({ timeout: 10_000 })
+  await page.close()
+})
+
+test('with reduced motion, the showcase plays once and stops', async () => {
+  page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto(`${url}?jig-canvas&showcase&story=${encodeURIComponent('UI/Counter/Adds twice')}`)
+  await page.getByRole('status').getByText('4').waitFor()
+  await page.waitForTimeout(4000)
+  assert.equal(await page.getByRole('status').textContent(), '4')
+  await page.close()
+})
+
+test('<jig-showcase> embeds a story of a Jig build in any page', async () => {
+  page = await browser.newPage()
+  await page.setContent(
+    `<jig-showcase src="${url}" story="UI/Button" args='{"label":"Embedded"}' title="A button"></jig-showcase>`,
+  )
+  await page.addScriptTag({
+    path: resolve(import.meta.dirname, '../packages/showcase/dist/index.js'),
+    type: 'module',
+  })
+  const frame = page.locator('jig-showcase iframe')
+  await frame.waitFor()
+  assert.equal(await frame.getAttribute('title'), 'A button')
+  assert.match(await frame.getAttribute('src'), /\?jig-canvas&showcase&story=UI%2FButton&args=/)
+  await page.frameLocator('jig-showcase iframe').getByRole('button', { name: 'Embedded' }).waitFor()
+  await page.close()
+})

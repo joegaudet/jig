@@ -13,6 +13,7 @@
     "packages/*/vitest.config.ts",
     "packages/*/tests/**/*.ts",
     "scripts/*.mjs",
+    "packages/*/bin/*.mjs",
     "packages/*/addon-main.cjs",
     "packages/*/rollup.config.mjs"
   ]

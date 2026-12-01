@@ -1,0 +1,62 @@
+{
+  "name": "@jig-ts/snapshot",
+  "version": "0.0.0",
+  "description": "Screenshots of every Jig story, compared with a baseline: `jig-snapshot dist-jig`.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "visual-regression",
+    "screenshot",
+    "playwright"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/snapshot"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "pixelmatch": "^7.1.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/pngjs": "^6.0.5",
+    "playwright": "^1.65.1"
+  },
+  "bin": {
+    "jig-snapshot": "./bin/jig-snapshot.mjs"
+  },
+  "peerDependencies": {
+    "playwright": ">= 1.40.0"
+  }
+}

@@ -6,6 +6,12 @@
     },
     {
       "path": "./packages/vite"
+    },
+    {
+      "path": "./packages/snapshot"
+    },
+    {
+      "path": "./packages/showcase"
     }
   ]
 }
