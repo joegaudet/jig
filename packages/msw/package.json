@@ -1,6 +1,6 @@
 {
   "name": "@jig-ts/msw",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Mock requests in Jig stories with MSW handlers, in the page, with no service worker.",
   "keywords": [
     "ember",

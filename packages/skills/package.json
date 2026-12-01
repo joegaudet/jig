@@ -1,6 +1,6 @@
 {
   "name": "@jig-ts/skills",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Installs the Jig story-authoring skill into a repo's .claude/ directory.",
   "keywords": [
     "ember",

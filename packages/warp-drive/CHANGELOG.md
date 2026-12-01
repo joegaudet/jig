@@ -1,0 +1,26 @@
+# @jig-ts/warp-drive
+
+## 0.1.0
+
+### Minor Changes
+
+- b5edc7f: Story setups for data: `msw(...handlers)` answers requests in the page with MSW handlers,
+  `mirage(makeServer)` runs a Mirage server for one story, and `storeRecords(...documents)`
+  puts records in the WarpDrive store for one story.
+
+### Patch Changes
+
+- Updated dependencies [9785f74]
+- Updated dependencies [9f40620]
+- Updated dependencies [714a83c]
+- Updated dependencies [120f6a9]
+- Updated dependencies [c3d544d]
+- Updated dependencies [ae1ca8c]
+- Updated dependencies [f3d7a3f]
+- Updated dependencies [ea7fbf7]
+- Updated dependencies [6e3f486]
+- Updated dependencies [83a3ad6]
+- Updated dependencies [2f984b7]
+- Updated dependencies [531002d]
+- Updated dependencies [3c32f85]
+  - @jig-ts/core@0.1.0
