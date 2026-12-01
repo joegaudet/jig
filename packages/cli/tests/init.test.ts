@@ -96,4 +96,28 @@ describe('jig init', () => {
     writeFileSync(join(dir, 'package.json'), '{"name":"x"}')
     expect(() => init(dir)).toThrow(/ember-source/)
   })
+
+  it('keeps a one-line plugins list on one line', () => {
+    const dir = app({
+      vite: "import { defineConfig } from 'vite'\nimport { ember } from '@embroider/vite'\n\nexport default defineConfig({\n  plugins: [ember()],\n})\n",
+    })
+    init(dir)
+    expect(read(dir, 'vite.config.mjs')).toContain('  plugins: [jig(), ember()],')
+    expect(read(dir, 'vite.config.mjs')).toContain(
+      "import { ember } from '@embroider/vite'\nimport { jig } from '@jig-ts/vite'\n",
+    )
+  })
+
+  it('finds the lockfile of a workspace in a parent folder', () => {
+    const root = mkdtempSync(join(tmpdir(), 'jig-workspace-'))
+    writeFileSync(join(root, 'pnpm-lock.yaml'), '')
+    const dir = join(root, 'apps', 'web')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name: 'web', devDependencies: { 'ember-source': '~6.8.0' } }),
+    )
+    writeFileSync(join(dir, 'vite.config.mjs'), BLUEPRINT_VITE)
+    expect(init(dir).install).toBe('pnpm install')
+  })
 })

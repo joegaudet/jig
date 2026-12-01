@@ -20,10 +20,14 @@ function ownVersion(): string {
   return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version
 }
 
+/** The install command of the package manager whose lockfile is here or in a parent folder. */
 function installCommand(root: string): string {
-  if (existsSync(join(root, 'pnpm-lock.yaml'))) return 'pnpm install'
-  if (existsSync(join(root, 'yarn.lock'))) return 'yarn install'
-  return 'npm install'
+  for (let dir = root; ; dir = dirname(dir)) {
+    if (existsSync(join(dir, 'pnpm-lock.yaml'))) return 'pnpm install'
+    if (existsSync(join(dir, 'yarn.lock'))) return 'yarn install'
+    if (existsSync(join(dir, 'package-lock.json'))) return 'npm install'
+    if (dirname(dir) === dir) return 'npm install'
+  }
 }
 
 /**
@@ -63,7 +67,10 @@ export function init(root: string): InitReport {
   const vite = readFileSync(vitePath, 'utf8')
   if (!vite.includes('@jig-ts/vite')) {
     const semi = /from ['"]vite['"];/.test(vite) ? ';' : ''
-    const withPlugin = vite.replace(/plugins:\s*\[/, match => `${match}\n    jig(),`)
+    // A list on several lines gets a line of its own; a one-line list stays on one line.
+    const withPlugin = vite.replace(/plugins:\s*\[(\s*)/, (match, space: string) =>
+      space.includes('\n') ? `${match}jig(),${space}` : `${match}jig(), `,
+    )
     if (withPlugin === vite) {
       report.manual.push(`Add jig() from '@jig-ts/vite' first in the plugins of ${viteConfig}.`)
     } else {
