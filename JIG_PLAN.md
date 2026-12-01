@@ -292,3 +292,11 @@ Decisions that the work changed. Each has the reason.
   contrast of about 4.1:1, below the 4.5:1 minimum. The shell and the demo app use
   `#0369a1` (sky-700) where text sits on the accent. The logo keeps `#0284c7`: a graphic
   needs 3:1 only.
+- **Phase 11 is not done.** Stories for the Joinery components go in the `ember-joinery`
+  repo, and its CI can install Jig only from npm. Do it after the first Jig release, in a
+  worktree of `ember-joinery`, with `npx @jig-ts/cli init` in its docs app. The landing page
+  does not need it: its demo uses test-app stories.
+- **Data adapters (Phase 7).** `@jig-ts/msw` runs MSW handlers in the page through
+  `@mswjs/interceptors` (`getResponse` from `msw`), so it needs no service worker.
+  `@jig-ts/warp-drive` is `storeRecords(...documents)`; its test uses a stand-in store,
+  because test-app has no WarpDrive.

@@ -22,7 +22,26 @@ export const template = <template>
 </template>
 ```
 
-> **Status: 0.x.** The plan is in [JIG_PLAN.md](JIG_PLAN.md).
+> **Status: 0.x, not on npm yet.** The plan, and what changed while it was built, is in
+> [JIG_PLAN.md](JIG_PLAN.md).
+
+```bash
+npx @jig-ts/cli init   # in an Ember app on Embroider and Vite
+npm run jig            # the dev server, at /jig/
+```
+
+| Package                                                                                                         | For                                                                |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`@jig-ts/ember`](packages/ember)                                                                               | The shell, the canvas, story helpers, docs pages                   |
+| [`@jig-ts/vite`](packages/vite)                                                                                 | The Jig page on the dev server, the static build, story sources    |
+| [`@jig-ts/core`](packages/core)                                                                                 | Controls, the registry, the Shell and Canvas machines (Switchyard) |
+| [`@jig-ts/harnessed`](packages/harnessed)                                                                       | Play functions through harnesses, harness states, shell harnesses  |
+| [`@jig-ts/test`](packages/test)                                                                                 | One QUnit test for each story                                      |
+| [`@jig-ts/snapshot`](packages/snapshot)                                                                         | `jig-snapshot`: screenshots compared with baselines                |
+| [`@jig-ts/showcase`](packages/showcase)                                                                         | `<jig-showcase>`: a story that plays itself, in any page           |
+| [`@jig-ts/msw`](packages/msw), [`@jig-ts/mirage`](packages/mirage), [`@jig-ts/warp-drive`](packages/warp-drive) | Data for one story                                                 |
+| [`@jig-ts/cli`](packages/cli)                                                                                   | `jig init`                                                         |
+| [`@jig-ts/skills`](packages/skills)                                                                             | The story-authoring skill for coding agents                        |
 
 Site and guide: **https://joegaudet.com/jig/**
 
