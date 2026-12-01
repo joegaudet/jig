@@ -292,10 +292,16 @@ Decisions that the work changed. Each has the reason.
   contrast of about 4.1:1, below the 4.5:1 minimum. The shell and the demo app use
   `#0369a1` (sky-700) where text sits on the accent. The logo keeps `#0284c7`: a graphic
   needs 3:1 only.
-- **Phase 11 is not done.** Stories for the Joinery components go in the `ember-joinery`
-  repo, and its CI can install Jig only from npm. Do it after the first Jig release, in a
-  worktree of `ember-joinery`, with `npx @jig-ts/cli init` in its docs app. The landing page
-  does not need it: its demo uses test-app stories.
+- **Phase 11 now covers Formwright too, and both repos.** Each library keeps stories for every
+  component in its own `test-app` (`test-app/app/stories/`, page `test-app/jig/`), in a
+  `docs/joe/jig-stories` worktree (`~/dev/wt-joinery-jig-stories`,
+  `~/dev/wt-formwright-jig-stories`). `pnpm stories:build` builds them into
+  `docs/site/stories/`, and Pages publishes them at `/ember-joinery/stories/` and
+  `/ember-formwright/stories/`. The Jig landing page links to both ("Examples"). Until the
+  first Jig release, the worktrees install Jig from local packs (`~/dev/jig-packs`, an
+  `overrides` entry in `pnpm-workspace.yaml`). After the release, replace those entries with
+  `^0.1.0` and only then push the branches. The stories are in test-app, not the docs app,
+  because the docs app scopes its styles to Kolay previews.
 - **Data adapters (Phase 7).** `@jig-ts/msw` runs MSW handlers in the page through
   `@mswjs/interceptors` (`getResponse` from `msw`), so it needs no service worker.
   `@jig-ts/warp-drive` is `storeRecords(...documents)`; its test uses a stand-in store,

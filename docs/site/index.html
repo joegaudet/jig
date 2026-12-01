@@ -58,6 +58,7 @@
           <li><a href="guide/">Live demo</a></li>
           <li><a href="#panels">Panels</a></li>
           <li class="wide-only"><a href="#testing">Testing</a></li>
+          <li class="wide-only"><a href="#examples">Examples</a></li>
           <li class="wide-only"><a href="#storybook">vs Storybook</a></li>
           <li><a href="https://github.com/joegaudet/jig">GitHub</a></li>
         </ul>
@@ -211,6 +212,34 @@ jigStoryTests({
           "Harness state" control. <code>jig-snapshot dist-jig</code> compares a screenshot of each
           story with its baseline. <code>JigHarness</code> drives Jig itself, for tests of the
           workshop.
+        </p>
+      </section>
+
+      <section id="examples">
+        <p class="eyebrow">Examples</p>
+        <h2>Two component libraries, every component</h2>
+        <div class="cards">
+          <article>
+            <h3><a href="https://joegaudet.com/ember-joinery/stories/">Joinery stories</a></h3>
+            <p>
+              A story for each <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
+              component and add-on: dialogs, menus, the data table, charts, the calendar and the
+              rich text editor.
+            </p>
+          </article>
+          <article>
+            <h3>
+              <a href="https://joegaudet.com/ember-formwright/stories/">Formwright stories</a>
+            </h3>
+            <p>
+              A story for each <a href="https://joegaudet.com/ember-formwright/">Formwright</a>
+              component, control and add-on, each one in a real form.
+            </p>
+          </article>
+        </div>
+        <p>
+          Each library keeps its stories next to its own test app, and builds them with
+          <code>JIG_BUILD=1 vite build</code>, as your app would.
         </p>
       </section>
 

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { decodeArgs, defaultArgs, encodeArgs, normalizeArg } from '../src/index'
-import type { ControlDefinitions } from '../src/index'
+import type { ArgsOf, ControlDefinitions } from '../src/index'
 
 const controls = {
   label: { type: 'string', label: 'Label', defaultValue: 'Save' },
@@ -46,5 +46,24 @@ describe('controls', () => {
     })
     expect(decodeArgs(controls, 'not json')).toEqual(defaultArgs(controls))
     expect(decodeArgs(controls, undefined)).toEqual(defaultArgs(controls))
+  })
+})
+
+describe('ArgsOf', () => {
+  it('widens each default to its control type, and keeps a select to its options', () => {
+    const controls = {
+      open: { type: 'boolean', label: 'Open', defaultValue: false },
+      count: { type: 'number', label: 'Count', defaultValue: 2 },
+      label: { type: 'string', label: 'Label', defaultValue: 'Save' },
+      day: { type: 'date', label: 'Day', defaultValue: '2026-01-01' },
+      size: { type: 'select', label: 'Size', defaultValue: 'sm', options: ['sm', 'lg'] },
+    } as const
+    expectTypeOf<ArgsOf<typeof controls>>().toEqualTypeOf<{
+      open: boolean
+      count: number
+      label: string
+      day: string
+      size: 'sm' | 'lg'
+    }>()
   })
 })

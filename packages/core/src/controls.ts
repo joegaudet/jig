@@ -40,9 +40,17 @@ export type Control = StringControl | NumberControl | BooleanControl | SelectCon
 
 export type ControlDefinitions = Record<string, Control>
 
-/** The value type of one control. */
-export type ValueOf<C extends Control> =
-  C extends SelectControl<infer T> ? T : C extends BaseControl<infer T> ? T : never
+/**
+ * The value type of one control. It comes from the control's `type`, not from its default, so
+ * that `defaultValue: false` gives `boolean` and a callback can write `true` back.
+ */
+export type ValueOf<C extends Control> = C extends { type: 'select'; options: readonly (infer T)[] }
+  ? T
+  : C extends { type: 'number' }
+    ? number
+    : C extends { type: 'boolean' }
+      ? boolean
+      : string
 
 /** The args of a story: one value for each control. */
 export type ArgsOf<T extends ControlDefinitions> = { -readonly [K in keyof T]: ValueOf<T[K]> }
