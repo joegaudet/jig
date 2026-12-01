@@ -3,6 +3,7 @@ export { createStoryProps, type StoryPropsOf } from './props.ts'
 export { mockServices } from './service-mocks.ts'
 export { settled } from './settled.ts'
 export { startJig, CANVAS_QUERY, type JigOptions } from './start.ts'
+export { applyGlobals } from './canvas/globals.ts'
 export { StoryRunner, type RunnerOptions } from './canvas/runner.ts'
 export { default as StoryView } from './canvas/story-view.gts'
 export { ShellController } from './shell/controller.ts'
@@ -10,6 +11,7 @@ export { defaultMessages, type MessageKey, type Messages } from './messages.ts'
 export type { JigPlugin, Panel, Tool } from './plugin.ts'
 export type {
   Args,
+  Background,
   Control,
   ControlDefinitions,
   Globals,
@@ -19,4 +21,5 @@ export type {
   StoryModule,
   StoryParameters,
   StorySetup,
+  Viewport,
 } from '@jig-ts/core'

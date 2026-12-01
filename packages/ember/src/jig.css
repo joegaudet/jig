@@ -200,6 +200,28 @@ body:has(> .jig-root) {
   justify-content: flex-end;
 }
 
+.jig-select {
+  max-width: 11rem;
+  padding: 0.25rem 0.4rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  background: var(--jig-bg);
+  border: 1px solid var(--jig-border);
+  border-radius: var(--jig-radius);
+}
+
+.jig-tool .jig-button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.jig-button[aria-pressed='true'] {
+  color: var(--jig-accent-fg);
+  background: var(--jig-accent);
+  border-color: var(--jig-accent);
+}
+
 .jig-phase {
   padding: 0.1rem 0.5rem;
   font-size: 0.75rem;
@@ -209,13 +231,57 @@ body:has(> .jig-root) {
   border-radius: 999px;
 }
 
-[data-jig-phase='failed'] .jig-phase {
+[data-jig-phase='failed'] .jig-select {
+  max-width: 11rem;
+  padding: 0.25rem 0.4rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  background: var(--jig-bg);
+  border: 1px solid var(--jig-border);
+  border-radius: var(--jig-radius);
+}
+
+.jig-tool .jig-button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.jig-button[aria-pressed='true'] {
+  color: var(--jig-accent-fg);
+  background: var(--jig-accent);
+  border-color: var(--jig-accent);
+}
+
+.jig-phase {
   color: var(--jig-danger);
   border-color: currentcolor;
 }
 
 [data-jig-phase='ready'] .jig-phase,
-[data-jig-phase='played'] .jig-phase {
+[data-jig-phase='played'] .jig-select {
+  max-width: 11rem;
+  padding: 0.25rem 0.4rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  background: var(--jig-bg);
+  border: 1px solid var(--jig-border);
+  border-radius: var(--jig-radius);
+}
+
+.jig-tool .jig-button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.jig-button[aria-pressed='true'] {
+  color: var(--jig-accent-fg);
+  background: var(--jig-accent);
+  border-color: var(--jig-accent);
+}
+
+.jig-phase {
   color: var(--jig-ok);
   border-color: currentcolor;
 }
@@ -240,6 +306,8 @@ body:has(> .jig-root) {
 }
 
 .jig-stage--sized .jig-frame {
+  /* The size is the size of the page in the frame: the border is outside it. */
+  box-sizing: content-box;
   margin: 0 auto;
   border: 1px solid var(--jig-border);
   box-shadow: 0 4px 24px rgb(0 0 0 / 12%);

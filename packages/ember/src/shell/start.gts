@@ -6,6 +6,7 @@ import ActionsPanel from './actions-panel.gts'
 import ControlsPanel from './controls-panel.gts'
 import { ShellController } from './controller.ts'
 import ShellView from './shell.gts'
+import { toolbarPlugin } from './toolbar.gts'
 
 /** The panels that every Jig has. */
 export const corePlugin: JigPlugin = {
@@ -21,11 +22,16 @@ export const corePlugin: JigPlugin = {
   ],
 }
 
+/** The plugins that every Jig has. A later phase adds to this list by the options. */
+export function builtInPlugins(_options: Partial<JigOptions> = {}): JigPlugin[] {
+  return [corePlugin, toolbarPlugin]
+}
+
 /** Renders the shell into the page. It has no Ember app: it is one component tree. */
 export async function startShell(options: JigOptions, registry: Registry): Promise<ShellController> {
   // Only the shell loads these styles: the canvas page stays as the app styles it.
   await Promise.all([import('../jig.css'), import('@ember-formwright/ember/theme.css')])
-  const jig = new ShellController(registry, options, [corePlugin])
+  const jig = new ShellController(registry, options, builtInPlugins(options))
   document.title = jig.title
   const root = document.createElement('div')
   root.className = 'jig-root'

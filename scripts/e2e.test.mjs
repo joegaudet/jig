@@ -142,3 +142,22 @@ test('the back button returns to the story before', async () => {
   await canvas().getByRole('button', { name: 'Save' }).waitFor()
   await page.close()
 })
+
+test('the toolbar sets the theme, background and size of the canvas', async () => {
+  await open('#/story/UI/Button')
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await page.locator('[data-jig-tool="theme"] select').selectOption('dark')
+  await page.locator('[data-jig-tool="background"] select').selectOption('dark')
+  await page.locator('[data-jig-tool="viewport"] select').selectOption('phone')
+  await canvas().locator('html[data-theme="dark"]').waitFor()
+  assert.equal(
+    await canvas()
+      .locator('body')
+      .evaluate(el => getComputedStyle(el).backgroundColor),
+    'rgb(15, 23, 42)',
+  )
+  assert.equal(await page.locator('iframe.jig-frame').evaluate(el => el.clientWidth), 390)
+  // The canvas keeps the story: a toolbar change does not load it again.
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await page.close()
+})

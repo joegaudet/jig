@@ -13,8 +13,8 @@ import Application from 'test-app/app'
 import config from 'test-app/config/environment'
 import { buildRegistry, Shell } from '@jig-ts/core'
 import type { CanvasMessage, ShellMessage, StoryModule } from '@jig-ts/core'
-import { ShellController } from '@jig-ts/ember'
-import { ShellView, corePlugin } from '@jig-ts/ember/shell'
+import { ShellController, type JigOptions } from '@jig-ts/ember'
+import { ShellView, builtInPlugins } from '@jig-ts/ember/shell'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -57,12 +57,20 @@ module('Integration | Shell', function (hooks) {
     await settled()
   }
 
-  async function open() {
+  async function open(options: Partial<JigOptions> = {}) {
     posted = []
     jig = new ShellController(
       registry,
-      { App: Application, config, modules: {}, stories: {}, canvasUrl: 'about:blank', title: 'Test Jig' },
-      [corePlugin],
+      {
+        App: Application,
+        config,
+        modules: {},
+        stories: {},
+        canvasUrl: 'about:blank',
+        title: 'Test Jig',
+        ...options,
+      },
+      builtInPlugins(options),
     )
     await render(<template><ShellView @jig={{jig}} /></template>)
     await fromCanvas({ type: 'ready' })
@@ -210,5 +218,52 @@ module('Integration | Shell', function (hooks) {
     await select('Examples/Blocked request')
     await fromCanvas({ type: 'blocked', method: 'GET', url: '/api/things' })
     assert.dom('.jig-alert--warn').includesText('GET /api/things')
+  })
+
+  test('the viewport tool sizes the canvas, and a story can ask for one', async function (assert) {
+    await open()
+    await select('UI/Button')
+    assert.dom('.jig-stage').doesNotHaveClass('jig-stage--sized')
+    await fillIn('[data-jig-tool="viewport"] select', 'phone')
+    assert.dom('iframe').hasStyle({ width: '390px', height: '844px' })
+    assert.strictEqual(jig.machine.globals.viewport, 'phone')
+    await fillIn('[data-jig-tool="viewport"] select', '')
+    assert.dom('.jig-stage').doesNotHaveClass('jig-stage--sized')
+  })
+
+  test('the theme, background and grid tools send globals to the canvas', async function (assert) {
+    await open()
+    await select('UI/Button')
+    await fillIn('[data-jig-tool="theme"] select', 'dark')
+    await fillIn('[data-jig-tool="background"] select', 'gray')
+    await click('[data-jig-tool="grid"] button')
+    assert.dom('[data-jig-tool="grid"] button').hasAttribute('aria-pressed', 'true')
+    await waitUntil(() => posted.some(message => message.type === 'globals' && message.globals.grid))
+    const sent = last()
+    assert.strictEqual(sent.type === 'globals' && sent.globals.theme, 'dark')
+    assert.strictEqual(sent.type === 'globals' && sent.globals.background, 'gray')
+  })
+
+  test('the shell theme is light, dark or the system one, and the browser remembers it', async function (assert) {
+    await open()
+    assert.dom('[data-jig-shell]').doesNotHaveAttribute('data-jig-theme')
+    await fillIn('[data-jig-tool="shell-theme"] select', 'dark')
+    assert.dom('[data-jig-shell]').hasAttribute('data-jig-theme', 'dark')
+    jig.destroy()
+    await open()
+    assert.dom('[data-jig-shell]').hasAttribute('data-jig-theme', 'dark')
+    assert.dom('[data-jig-tool="shell-theme"] select').hasValue('dark')
+  })
+
+  test('an app can set its own viewports, and translate the shell', async function (assert) {
+    await open({
+      viewports: [{ id: 'watch', name: 'Watch', width: 200, height: 240 }],
+      messages: { 'sidebar.filter': 'Histoires', 'tool.viewport': 'Taille' },
+    })
+    assert.dom('[data-jig-sidebar] input[type="search"]').hasAttribute('placeholder', 'Histoires')
+    assert.dom('[data-jig-tool="viewport"] select').hasAria('label', 'Taille')
+    assert.dom('[data-jig-tool="viewport"] option').exists({ count: 2 })
+    await fillIn('[data-jig-tool="viewport"] select', 'watch')
+    assert.dom('iframe').hasStyle({ width: '200px' })
   })
 })

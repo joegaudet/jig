@@ -1,6 +1,6 @@
 import type Application from '@ember/application'
 import { buildRegistry } from '@jig-ts/core'
-import type { StoryModule, StorySetup } from '@jig-ts/core'
+import type { Background, StoryModule, StorySetup, Viewport } from '@jig-ts/core'
 import type { Messages } from './messages.ts'
 import type { JigPlugin } from './plugin.ts'
 
@@ -28,6 +28,12 @@ export interface JigOptions {
   /** Translations or other text for the shell. */
   messages?: Messages
   plugins?: JigPlugin[]
+  /** The canvas sizes in the toolbar. */
+  viewports?: Viewport[]
+  /** The canvas backgrounds in the toolbar. */
+  backgrounds?: Background[]
+  /** The app's themes. The canvas sets the selected one as `data-theme` on `<html>`. */
+  themes?: string[]
   /** The page that the shell loads as the canvas. The default is this page with `?jig-canvas`. */
   canvasUrl?: string
 }

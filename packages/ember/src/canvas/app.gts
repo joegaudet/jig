@@ -4,9 +4,10 @@ import EmberRouter from '@ember/routing/router'
 import Route from '@ember/routing/route'
 import Component from '@glimmer/component'
 import Resolver from 'ember-resolver'
-import { createChannel, decodeArgs, installNetworkGuard } from '@jig-ts/core'
+import { createChannel, decodeArgs, defaultBackgrounds, installNetworkGuard } from '@jig-ts/core'
 import type { CanvasMessage, Registry, ShellMessage } from '@jig-ts/core'
 import type { JigOptions } from '../start.ts'
+import { applyGlobals } from './globals.ts'
 import { StoryRunner } from './runner.ts'
 import StoryView from './story-view.gts'
 
@@ -53,11 +54,12 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
   const handlers = (options.plugins ?? []).map(plugin => plugin.canvas?.(runner))
 
   channel.on(message => {
-    if (message.type === 'select') {
+    if (message.type === 'select' || message.type === 'globals') {
       runner.globals = message.globals
-      runner.show(message.story, message.args)
-    } else if (message.type === 'args') runner.setArgs(message.args)
-    else if (message.type === 'globals') runner.globals = message.globals
+      applyGlobals(document, message.globals, options.backgrounds ?? defaultBackgrounds)
+    }
+    if (message.type === 'select') runner.show(message.story, message.args)
+    else if (message.type === 'args') runner.setArgs(message.args)
     else if (message.type === 'play') runner.machine.replay()
     for (const handle of handlers) handle?.(message)
   })

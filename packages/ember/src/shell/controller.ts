@@ -1,6 +1,9 @@
 import '@switchyard-ts/ember'
 import {
   createChannel,
+  defaultBackgrounds,
+  defaultThemes,
+  defaultViewports,
   decodeArgs,
   encodeArgs,
   Link,
@@ -11,12 +14,14 @@ import {
   storyTree,
 } from '@jig-ts/core'
 import type {
+  Background,
   CanvasMessage,
   Channel,
   Globals,
   Registry,
   ShellMessage,
   TreeNode,
+  Viewport,
 } from '@jig-ts/core'
 import { CANVAS_QUERY, type JigOptions } from '../start.ts'
 import { translator } from '../messages.ts'
@@ -59,6 +64,9 @@ export class ShellController {
   readonly title: string
   /** The page that the iframe loads: this page, as a canvas. */
   readonly canvasUrl: string
+  readonly viewports: Viewport[]
+  readonly backgrounds: Background[]
+  readonly themes: string[]
   readonly panels: Panel[]
   readonly tools: Tool[]
   readonly plugins: JigPlugin[]
@@ -73,6 +81,9 @@ export class ShellController {
     this.registry = registry
     this.title = options.title ?? 'Jig'
     this.canvasUrl = options.canvasUrl ?? `${window.location.pathname}?${CANVAS_QUERY}`
+    this.viewports = options.viewports ?? defaultViewports
+    this.backgrounds = options.backgrounds ?? defaultBackgrounds
+    this.themes = options.themes ?? defaultThemes
     this.plugins = [...builtIn, ...(options.plugins ?? [])]
     this.panels = this.plugins.flatMap(plugin => plugin.panels ?? [])
     this.tools = this.plugins.flatMap(plugin => plugin.tools ?? [])
@@ -136,6 +147,16 @@ export class ShellController {
 
   get isConnected(): boolean {
     return this.m.matches(Link.Connected)
+  }
+
+  /** The selected canvas size, or undefined for the full canvas. */
+  get viewport(): Viewport | undefined {
+    return this.viewports.find(viewport => viewport.id === this.m.globals.viewport)
+  }
+
+  /** 'light' or 'dark' when the user selected one; '' when the system decides. */
+  get shellTheme(): string {
+    return String(this.m.globals['shellTheme'] ?? '')
   }
 
   get activePanel(): Panel | undefined {

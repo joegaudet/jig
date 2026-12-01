@@ -28,9 +28,9 @@ export default class ShellView extends Component<Signature> {
     this.args.jig.machine.setFilter((event.target as HTMLInputElement).value)
   }
 
-  /** 'light' or 'dark' when the user selected one; else the system decides. */
+  /** The attribute is not there when the system decides. */
   get shellTheme(): string | undefined {
-    return this.args.jig.m.globals['shellTheme'] as string | undefined
+    return this.args.jig.shellTheme || undefined
   }
 
   // The style values are numbers that the shell computes: safe to bind.
@@ -45,10 +45,8 @@ export default class ShellView extends Component<Signature> {
     )
   }
 
-  /** The size of the selected viewport, when a toolbar plugin supplies one. */
-  get viewportSize(): { width: number; height: number } | undefined {
-    const size = this.args.jig.m.globals['viewportSize'] as { width: number; height: number } | undefined
-    return size?.width ? size : undefined
+  get viewportSize() {
+    return this.args.jig.viewport
   }
 
   // ---- The handle between the canvas and the panels -----------------------------------------
