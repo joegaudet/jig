@@ -1,6 +1,6 @@
 export { createStoryActions, type StoryAction, type StoryActionsOf } from './actions.ts'
 export { createStoryProps, type StoryPropsOf } from './props.ts'
-export { withDocs, type DocsOptions } from './docs.gts'
+export { Story, withDocs, type DocsOptions } from './docs.gts'
 export { mockServices } from './service-mocks.ts'
 export { settled } from './settled.ts'
 export { startJig, CANVAS_QUERY, type JigOptions } from './start.ts'

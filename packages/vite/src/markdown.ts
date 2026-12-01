@@ -1,0 +1,187 @@
+import { Marked, type Tokens } from 'marked'
+import { parse as parseYaml } from 'yaml'
+
+const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
+/** A mustache, or the open or close tag of a component (a capital letter or a named block). */
+const GLIMMER = /\{\{\{[\s\S]*?\}\}\}|\{\{[\s\S]*?\}\}|<\/?[A-Z:][^>]*>/
+const GLIMMER_AT_START = new RegExp(`^(?:${GLIMMER.source})`)
+const GLIMMER_LINE = new RegExp(`^ {0,3}(?:(?:${GLIMMER.source})[ \\t]*)+(?:\\n|$)`)
+const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})/
+const IMPORT_LINE = /^import\s[^\n]*$/gm
+
+interface Front {
+  data: Record<string, unknown>
+  body: string
+}
+
+function frontMatter(markdown: string): Front {
+  const match = FRONT_MATTER.exec(markdown)
+  if (!match) return { data: {}, body: markdown }
+  const data: unknown = parseYaml(match[1]!)
+  return {
+    data: data && typeof data === 'object' ? (data as Record<string, unknown>) : {},
+    body: markdown.slice(match[0].length),
+  }
+}
+
+/** A line that holds only mustaches and component tags is a block of its own: no `<p>`. */
+function isolateGlimmerLines(body: string): string {
+  let fence: string | undefined
+  return body
+    .split('\n')
+    .map(line => {
+      const open = FENCE_LINE.exec(line)?.[1]
+      if (fence) {
+        if (open && open[0] === fence[0] && open.length >= fence.length) fence = undefined
+        return line
+      }
+      if (open) {
+        fence = open
+        return line
+      }
+      return GLIMMER_LINE.test(line) ? `\n${line.trim()}\n` : line
+    })
+    .join('\n')
+}
+
+/** The info string of a fence: `gts live` is the language `gts` with the flag `live`. */
+function fenceInfo(token: Tokens.Code) {
+  const [lang = '', ...flags] = (token.lang ?? '').trim().split(/\s+/)
+  return { lang, flags: new Set(flags) }
+}
+
+/** The template of a `live` or `story` fence: its import lines go to the top of the module. */
+function splitFence(text: string) {
+  const imports = text.match(IMPORT_LINE) ?? []
+  const rest = text.replace(IMPORT_LINE, '').trim()
+  const inner = /^<template>([\s\S]*)<\/template>$/.exec(rest)?.[1]
+  return { imports, template: inner ?? rest }
+}
+
+/**
+ * Markdown to the parts of a gts module. Code is never in the template: each code text is a
+ * constant of the module, and the template shows it with `{{__jigCodeN}}`.
+ */
+class Compiler {
+  imports: string[] = []
+  constants: string[] = []
+  private marked: Marked
+
+  constructor() {
+    const code = (text: string) => {
+      this.constants.push(`const __jigCode${this.constants.length} = ${JSON.stringify(text)}`)
+      return `{{__jigCode${this.constants.length - 1}}}`
+    }
+    const glimmer = (level: 'block' | 'inline', rule: RegExp) => ({
+      name: `glimmer-${level}`,
+      level,
+      // A backtick stops the text too: code spans come first, and keep their mustaches.
+      start: (src: string) => src.search(/`|\{\{|<\/?[A-Z:]/),
+      tokenizer: (src: string) => {
+        const raw = rule.exec(src)?.[0]
+        return raw ? { type: `glimmer-${level}`, raw, text: raw } : undefined
+      },
+      renderer: (token: Tokens.Generic) => (token['text'] as string).trimEnd(),
+    })
+    this.marked = new Marked({
+      extensions: [glimmer('block', GLIMMER_LINE), glimmer('inline', GLIMMER_AT_START)],
+      renderer: {
+        codespan: ({ text }) => `<code>${code(text)}</code>`,
+        code: token => {
+          const { lang, flags } = fenceInfo(token)
+          if (flags.has('imports')) {
+            this.imports.push(...(token.text.match(IMPORT_LINE) ?? []))
+            return ''
+          }
+          const shown = `<pre><code class="language-${lang || 'text'}">${code(token.text)}</code></pre>\n`
+          if (!flags.has('live')) return shown
+          const { imports, template } = splitFence(token.text)
+          this.imports.push(...imports)
+          return `<div class="jig-docs__live" data-jig-docs-live>${template}</div>\n${shown}`
+        },
+      },
+    })
+  }
+
+  lex(body: string) {
+    return this.marked.lexer(isolateGlimmerLines(body))
+  }
+
+  html(tokens: ReturnType<Marked['lexer']>) {
+    return this.marked.parser(tokens).trim()
+  }
+
+  /** The head of the module: imports, then the code constants. */
+  head(extra: string[] = []) {
+    const lines = [...new Set([...extra, ...this.imports])]
+    return [...lines, ...this.constants].join('\n')
+  }
+}
+
+const storyImport = (html: string) =>
+  /<Story[\s/>]/.test(html) ? ["import { Story } from '@jig-ts/ember'"] : []
+
+/** A `*.docs.md` page as a gts module: `title`, `order`, and the page as its default export. */
+export function docsModule(markdown: string, file: string): string {
+  const { data, body } = frontMatter(markdown)
+  const title = typeof data['title'] === 'string' ? data['title'].trim() : ''
+  if (!title)
+    throw new Error(`${file} needs a title in its front matter: ---\ntitle: UI/Button\n---`)
+  const compiler = new Compiler()
+  const html = compiler.html(compiler.lex(body))
+  const order = Number(data['order'])
+  return [
+    compiler.head(storyImport(html)),
+    `export const title = ${JSON.stringify(title)}`,
+    ...(Number.isInteger(order) ? [`export const order = ${order}`] : []),
+    `export default <template>${html}</template>`,
+  ].join('\n')
+}
+
+/**
+ * A `*.story.md` story as a gts module, the same as a `*.story.gts` file. The front matter has
+ * `name`, `controls`, `actions` and `parameters`. The fence marked `story`, else the first
+ * `gts` or `hbs` fence, is the template. The prose around it is the story's `docs`.
+ */
+export function storyModule(markdown: string, file: string): string {
+  const { data, body } = frontMatter(markdown)
+  const name = typeof data['name'] === 'string' ? data['name'].trim() : ''
+  if (!name) throw new Error(`${file} needs a name in its front matter: ---\nname: UI/Badge\n---`)
+  const compiler = new Compiler()
+  const tokens = compiler.lex(body)
+  const fences = tokens.filter((t): t is Tokens.Code => t.type === 'code')
+  const fence =
+    fences.find(t => fenceInfo(t).flags.has('story')) ??
+    fences.find(t => {
+      const { lang, flags } = fenceInfo(t)
+      return (lang === 'gts' || lang === 'hbs') && !flags.has('imports') && !flags.has('live')
+    })
+  if (!fence) throw new Error(`${file} needs a \`\`\`gts fence with the story's template.`)
+  const { imports, template } = splitFence(fence.text)
+  tokens.splice(tokens.indexOf(fence), 1)
+  const html = compiler.html(tokens)
+
+  const controls = data['controls'] ?? {}
+  const actions = Array.isArray(data['actions']) ? (data['actions'] as unknown[]).map(String) : []
+  const story = [
+    `name: ${JSON.stringify(name)}`,
+    `props: createStoryProps(${JSON.stringify(controls)})`,
+    ...(actions.length
+      ? [
+          `actions: createStoryActions({${actions.map(a => `${JSON.stringify(a)}: () => undefined`).join(', ')}})`,
+        ]
+      : []),
+    ...(data['parameters'] ? [`parameters: ${JSON.stringify(data['parameters'])}`] : []),
+  ]
+  return [
+    compiler.head([
+      "import { createStoryActions, createStoryProps } from '@jig-ts/ember'",
+      ...imports,
+      ...storyImport(html),
+    ]),
+    `export const story = {\n  ${story.join(',\n  ')},\n}`,
+    `export const template = <template>${template}</template>`,
+    ...(html ? [`export const docs = <template>${html}</template>`] : []),
+    `export const __jigSource = ${JSON.stringify(markdown)}`,
+  ].join('\n')
+}

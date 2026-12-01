@@ -1,6 +1,6 @@
 ---
 name: jig
-description: Write and change Jig stories (*.story.gts) for Ember components, with controls, actions, setup, play functions and docs. Use when adding a story, a docs page, a mock for a story, or a story test.
+description: Write and change Jig stories (*.story.gts or *.story.md) for Ember components, with controls, actions, setup, play functions and docs. Use when adding a story, a docs page, a mock for a story, or a story test.
 ---
 
 # Jig
@@ -90,7 +90,45 @@ export const story = {
 ## Docs pages
 
 Each folder of stories gets a `<folder>/Docs` page. Prose goes in a `*.docs.md` file with
-front matter `title: <folder>`.
+front matter `title: <folder>`. The page is a template:
+
+- `<Story @name="UI/Button" />` shows a live story.
+- A fence marked `live` (` ```gts live `) renders its template and shows its code.
+- Other code is only text. Jig does not compile it.
+- Import components for the page in a fence marked `imports` (` ```gts imports `). The
+  page does not show it.
+
+## Stories in markdown
+
+A `*.story.md` file is a story with its docs around it. The glob must include it:
+`import.meta.glob('../app/**/*.story.{gts,md}', { eager: true })`.
+
+````md
+---
+name: UI/Badge
+controls:
+  label: { type: string, label: Label, defaultValue: New }
+  tone: { type: select, label: Tone, defaultValue: info, options: [info, warn] }
+actions: [onDismiss]
+parameters:
+  layout: centered
+---
+
+A **badge** marks an item. This text is the story's docs.
+
+```gts
+import Badge from 'my-app/components/badge'
+
+<template>
+  <Badge @tone={{story.props.tone}} @onDismiss={{story.actions.onDismiss}}>{{story.props.label}}</Badge>
+</template>
+```
+````
+
+- The front matter has `name`, `controls` (as in `createStoryProps`), `actions` (names) and
+  `parameters`. An action logs its name.
+- The fence marked `story`, else the first `gts` or `hbs` fence, is the template.
+- Use a `*.story.gts` file when the story needs `setup`, `play`, `decorators` or a harness.
 
 ## Before finishing
 

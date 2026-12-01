@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { marked } from 'marked'
 import type { Plugin, UserConfig } from 'vite'
+import { docsModule, storyModule } from './markdown.js'
 
 export interface JigOptions {
   /** The stories page, from the app root. */
@@ -14,9 +14,9 @@ export interface JigOptions {
 }
 
 const STORY_FILE = /\.story\.(gts|gjs|ts|js)$/
-const DOCS_FILE = /\.docs\.md$/
-const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n?/
-const STORY_MODULE = /\.story(\.(gts|gjs|ts|js))?$/
+/** A markdown page or story. Its module id ends in `.gts`, so Embroider and Babel compile it. */
+const MARKDOWN = /^(.*\.(story|docs)\.md)(\.gts)?$/
+const STORY_MODULE = /\.story(\.(gts|gjs|ts|js|md))?$/
 
 /** Whether the build is the Jig static build: `JIG_BUILD=1 vite build`. */
 const isJigBuild = () => Boolean(process.env['JIG_BUILD'])
@@ -70,23 +70,22 @@ export function jig({
       },
     },
     {
-      // Prose for a docs page: `title:` in the front matter names the story folder.
+      // `*.docs.md` pages and `*.story.md` stories become gts modules (see markdown.ts).
       name: 'jig:docs',
       enforce: 'pre',
-      transform(code, id) {
-        const file = id.split('?')[0]!
-        if (!DOCS_FILE.test(file)) return null
-        const front = FRONT_MATTER.exec(code)
-        const title = front?.[1]?.match(/^title:\s*(.+)$/m)?.[1]?.trim()
-        if (!title)
-          throw new Error(`${file} needs a title in its front matter: ---\ntitle: UI/Button\n---`)
-        const html = marked.parse(code.slice(front![0].length), { async: false })
-        const order = Number(front![1]!.match(/^order:\s*(\d+)\s*$/m)?.[1] ?? NaN)
-        return [
-          `export const title = ${JSON.stringify(title)}`,
-          ...(Number.isNaN(order) ? [] : [`export const order = ${order}`]),
-          `export default ${JSON.stringify(html)}`,
-        ].join('\n')
+      async resolveId(source, importer) {
+        const file = MARKDOWN.exec(source)?.[1]
+        if (!file) return null
+        const resolved = await this.resolve(file, importer, { skipSelf: true })
+        return resolved ? `${resolved.id}.gts` : null
+      },
+      load(id) {
+        const match = MARKDOWN.exec(id)
+        if (!match?.[3]) return null
+        const file = match[1]!
+        this.addWatchFile(file)
+        const code = readFileSync(file, 'utf8')
+        return match[2] === 'story' ? storyModule(code, file) : docsModule(code, file)
       },
     },
     {

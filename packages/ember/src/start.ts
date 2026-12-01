@@ -13,7 +13,7 @@ export interface JigOptions {
   config: { modulePrefix: string; APP: Record<string, unknown> }
   /** `import compatModules from '@embroider/virtual/compat-modules'`. */
   modules: Record<string, unknown>
-  /** `import.meta.glob('./**\/*.story.gts', { eager: true })`. */
+  /** `import.meta.glob('./**\/*.story.{gts,md}', { eager: true })`. */
   stories: Record<string, unknown>
   /** `import.meta.glob('../app/**\/*.docs.md', { eager: true })`: prose for the docs pages. */
   docs?: Record<string, unknown>

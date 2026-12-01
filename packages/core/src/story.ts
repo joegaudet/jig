@@ -86,6 +86,8 @@ export interface StoryModule {
   template: unknown
   /** The file's source, added by the Vite plugin for the Source panel. */
   __jigSource?: string
+  /** The prose of a `*.story.md` story: a component that the docs page shows with the story. */
+  docs?: unknown
 }
 
 /** What the shell needs to know about a story. It crosses the channel, so it is plain data. */

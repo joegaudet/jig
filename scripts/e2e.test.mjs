@@ -211,6 +211,31 @@ test('a docs page shows the stories of a folder, and its links open a story in t
   await page.close()
 })
 
+test('a *.story.md story works as a story: canvas, controls and source', async () => {
+  const errors = await open('#/story/Markdown/Badge')
+  await canvas().getByTestId('badge').getByText('New (3)').waitFor()
+  await page.locator('[data-jig-controls] input[type="text"]').fill('Hot')
+  await canvas().getByTestId('badge').getByText('Hot (3)').waitFor()
+  await page.getByRole('tab', { name: 'Source' }).click()
+  await page.locator('[data-jig-source]').getByText('name: Markdown/Badge').waitFor()
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
+test('a Kolay-style docs page embeds a story and renders a live block', async () => {
+  const errors = await open('#/story/Markdown/Docs')
+  const prose = canvas().locator('[data-jig-docs-prose]')
+  await prose.getByTestId('badge').waitFor()
+  await prose.locator('[data-jig-docs-live]').getByRole('button', { name: 'Live button' }).waitFor()
+  await prose.locator('pre').getByText('<DemoButton @size="sm">Live button</DemoButton>').waitFor()
+  await canvas()
+    .locator('[data-jig-docs-story="Markdown/Badge"] [data-jig-docs-story-prose]')
+    .getByText('marks an item')
+    .waitFor()
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
 test('jig-snapshot adds baselines, finds a change, and skips what a story asks', async () => {
   const { mkdtempSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
@@ -331,6 +356,7 @@ test('the guide opens on its first page, and lists its pages in order', async ()
     'Guide/Tests and screenshots',
     'Guide/Accessibility',
     'Guide/Themes and translation',
+    'Guide/Markdown pages and stories',
   ])
   await page.close()
 })

@@ -1,12 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, settled } from '@ember/test-helpers'
+import { click, render, settled } from '@ember/test-helpers'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { StoryModule } from '@jig-ts/core'
 import { StoryRunner, StoryView, withDocs } from '@jig-ts/ember'
 
-const stories = import.meta.glob('../../app/stories/*.story.gts', { eager: true })
+const stories = import.meta.glob('../../app/stories/*.story.{gts,md}', { eager: true })
 const docs = import.meta.glob('../../app/stories/*.docs.md', { eager: true })
 
 module('Integration | docs pages', function (hooks) {
@@ -17,6 +17,7 @@ module('Integration | docs pages', function (hooks) {
     assert.true(names.includes('UI/Docs'))
     assert.true(names.includes('UI/Counter/Docs'))
     assert.true(names.includes('App/Greeting/Docs'))
+    assert.true(names.includes('Markdown/Docs'))
     assert.false(names.includes('Docs'), 'not for stories at the top level')
   })
 
@@ -26,7 +27,7 @@ module('Integration | docs pages', function (hooks) {
     ).names
     assert.deepEqual(
       names.filter(name => name.endsWith('/Docs')),
-      ['UI/Docs'],
+      ['Markdown/Docs', 'UI/Docs'],
     )
   })
 
@@ -76,5 +77,40 @@ module('Integration | docs pages', function (hooks) {
       names.filter(name => name.startsWith('Guide')),
       ['Guide/Install', 'Guide/Testing'],
     )
+  })
+
+  async function show(owner: object, name: string) {
+    const registry = buildRegistry(withDocs(stories, docs) as Record<string, StoryModule>)
+    const runner = new StoryRunner({ owner, registry })
+    await render(<template><StoryView @runner={{runner}} /></template>)
+    runner.show(name)
+    await waitFor(runner.machine, m => m.matches(Stage.Ready))
+    await settled()
+    return registry
+  }
+
+  test('a *.story.md story renders with its controls, actions and source', async function (assert) {
+    const registry = await show(this.owner, 'Markdown/Badge')
+    const module = registry.get('Markdown/Badge')!.module
+    assert.deepEqual(Object.keys(module.story.props!.__controls), ['label', 'tone', 'count'])
+    assert.dom('[data-testid="badge"]').includesText('New (3)')
+    assert.dom('[data-testid="badge"]').hasAttribute('data-tone', 'info')
+    await click('[data-testid="badge"] button')
+    assert.deepEqual(
+      (module.story.actions!.__log as { name: string }[]).map(entry => entry.name),
+      ['onDismiss'],
+    )
+    assert.true(module.__jigSource!.startsWith('---\nname: Markdown/Badge'))
+  })
+
+  test('a Kolay-style docs page embeds a story, renders a live block, and shows its code', async function (assert) {
+    await show(this.owner, 'Markdown/Docs')
+    assert.dom('[data-jig-docs-prose] [data-testid="badge"]').includesText('New (3)')
+    assert.dom('[data-jig-docs-prose] [data-jig-docs-live] button.demo-button').hasText('Live button')
+    assert.dom('[data-jig-docs-prose] pre').includesText('<DemoButton @size="sm">Live button</DemoButton>')
+    assert.dom('[data-jig-docs-prose] code').exists('code is text, not a template')
+    assert
+      .dom('[data-jig-docs-story="Markdown/Badge"] [data-jig-docs-story-prose] strong')
+      .hasText('badge', 'the prose of the story file')
   })
 })

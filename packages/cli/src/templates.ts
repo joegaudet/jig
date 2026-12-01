@@ -35,7 +35,7 @@ void startJig({
   App,
   config,
   modules: compatModules,
-  stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
+  stories: import.meta.glob('../app/**/*.story.{gts,md}', { eager: true }),
   docs: import.meta.glob('../app/**/*.docs.md', { eager: true }),
   // Requests that a story must not send: mock them in the story's setup.
   block: [/^\\/api\\//],

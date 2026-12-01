@@ -111,11 +111,13 @@ describe('app entrypoint', () => {
     'import * as amdModule0 from "./components/button.gts"',
     'import * as amdModule1 from "./components/button.story.gts"',
     'import * as amdModule2 from "./stories/chat.story.ts"',
+    'import * as amdModule3 from "./stories/badge.story.md"',
     'let exportFastbootModules = {};',
     'export default Object.assign({',
     '      "test-app/components/button": amdModule0,',
     '      "test-app/components/button.story": amdModule1,',
     '      "test-app/stories/chat.story": amdModule2,',
+    '      "test-app/stories/badge.story.md": amdModule3,',
     '}, exportFastbootModules);',
   ].join('\n')
 
@@ -139,29 +141,49 @@ describe('app entrypoint', () => {
   })
 })
 
-describe('docs files', () => {
-  const docs = () => jig().find(p => p.name === 'jig:docs')!
-
-  it('turns a *.docs.md file into its title and HTML', () => {
-    const md = '---\ntitle: UI/Button\n---\n\nA **button** starts an action.\n'
-    const out = hook(docs(), 'transform')(md, '/app/button.docs.md') as string
-    expect(out).toContain('export const title = "UI/Button"')
-    expect(out).toContain('<strong>button</strong>')
-    expect(out).not.toContain('title: UI/Button')
+describe('markdown files', () => {
+  const plugin = () => jig().find(p => p.name === 'jig:docs')!
+  const ctx = (watched: string[] = []) => ({
+    resolve: async (source: string) => ({ id: source.replace(/^\.\//, '/app/') }),
+    addWatchFile: (file: string) => watched.push(file),
   })
+  const call = (name: string, context: object, ...args: unknown[]) =>
+    (plugin() as unknown as Record<string, Hook>)[name]!.call(context, ...args)
 
-  it('exports the order of a guide page', () => {
-    const md = '---\ntitle: Guide/Install\norder: 2\n---\n\nText.\n'
-    expect(hook(docs(), 'transform')(md, '/app/install.docs.md')).toContain(
-      'export const order = 2',
+  it('serves a *.docs.md or *.story.md file under an id that ends in .gts, for Embroider and Babel', async () => {
+    expect(await call('resolveId', ctx(), './ui.docs.md', '/app/main.ts')).toBe(
+      '/app/ui.docs.md.gts',
     )
+    expect(await call('resolveId', ctx(), './badge.story.md', '/app/main.ts')).toBe(
+      '/app/badge.story.md.gts',
+    )
+    // The dev server asks for the module again by its URL.
+    expect(await call('resolveId', ctx(), '/app/badge.story.md.gts', undefined)).toBe(
+      '/app/badge.story.md.gts',
+    )
+    expect(await call('resolveId', ctx(), './README.md', '/app/main.ts')).toBeNull()
+    expect(await call('resolveId', ctx(), './ui.docs.md?raw', '/app/main.ts')).toBeNull()
   })
 
-  it('names the file when it has no title', () => {
-    expect(() => hook(docs(), 'transform')('# Hi', '/app/x.docs.md')).toThrow(/x\.docs\.md.*title/)
+  it('loads the markdown as a gts module, and watches the markdown file', () => {
+    const root = appRoot()
+    writeFileSync(join(root, 'ui.docs.md'), '---\ntitle: UI\n---\n\nA **button**.\n')
+    writeFileSync(
+      join(root, 'badge.story.md'),
+      '---\nname: UI/Badge\n---\n\n```gts\n<b>hi</b>\n```\n',
+    )
+    const watched: string[] = []
+    const docs = call('load', ctx(watched), join(root, 'ui.docs.md.gts')) as string
+    expect(docs).toContain('export const title = "UI"')
+    expect(docs).toContain('<strong>button</strong>')
+    const story = call('load', ctx(watched), join(root, 'badge.story.md.gts')) as string
+    expect(story).toContain('export const template = <template><b>hi</b></template>')
+    expect(watched).toEqual([join(root, 'ui.docs.md'), join(root, 'badge.story.md')])
+    expect(call('load', ctx(), join(root, 'index.html'))).toBeNull()
   })
 
-  it('leaves other files alone', () => {
-    expect(hook(docs(), 'transform')('# Hi', '/app/README.md')).toBeNull()
+  it('adds no second source to a story from markdown', () => {
+    const [source] = jig()
+    expect(hook(source!, 'transform')('x', '/app/badge.story.md.gts')).toBeNull()
   })
 })

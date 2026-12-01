@@ -391,3 +391,13 @@ Decisions that the work changed. Each has the reason.
   of the hero with the Jig mark, top-level folders as eyebrows, and 8px corners. The
   `--jig-sidebar-*` tokens set the sidebar. `startJig` adds the Jig mark as the favicon when
   the page has no icon of its own.
+- **Markdown pages are templates, and stories can be markdown (decision 10).** A `*.docs.md`
+  page compiles to a template in the format of the Kolay guides: components and Handlebars in
+  the text, `<Story @name>` for a live story, `live` fences, and a hidden `imports` fence. A
+  `*.story.md` file is a story: its front matter (YAML) holds the name, controls, actions and
+  parameters, its `gts` fence is the template, and its text is the story's docs. The Vite
+  plugin (`jig:docs`) serves each markdown file under an id that ends in `.md.gts` and loads
+  it as generated gts, so Embroider's template tag and Babel compile it with no other change.
+  Code is never in a template: each code text is a constant of the module. Jig does not use
+  Kolay: `marked` with two small extensions keeps component tags and mustaches out of the
+  markdown, and `yaml` reads the front matter.

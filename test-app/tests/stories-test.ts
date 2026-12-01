@@ -3,7 +3,7 @@ import { harnessed } from '@jig-ts/harnessed'
 import { jigStoryTests } from '@jig-ts/test'
 
 jigStoryTests({
-  stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
+  stories: import.meta.glob('../app/**/*.story.{gts,md}', { eager: true }),
   plugins: [harnessed()],
   block: [/^\/api\//],
 })

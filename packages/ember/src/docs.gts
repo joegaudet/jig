@@ -10,7 +10,8 @@ interface DocsModule {
   title: string
   /** The place of the page in its folder, from `order:` in the front matter. */
   order?: number
-  default: string
+  /** The page: a template component, or HTML. */
+  default: unknown
 }
 
 interface DocsEntry {
@@ -45,17 +46,55 @@ const controlsOf = (module: StoryModule) =>
     description: control.description ?? '',
   }))
 
-const templateOf = (module: StoryModule) => module.template as ComponentLike
+const asComponent = (value: unknown) => value as ComponentLike
 const hasSetup = (module: StoryModule) => module.story.setup !== undefined
+const isHtml = (value: unknown): value is string => typeof value === 'string'
 const safe = (html: string) => htmlSafe(html)
 
-const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: DocsEntry[] } }> =
+/** One story, with its decorators. A story with a setup changes the app, so it is a link. */
+const StoryPreview: TOC<{ Args: { module: StoryModule } }> = <template>
+  {{#if (hasSetup @module)}}
+    <p>This story has a setup that changes the app. Open the story to see it.</p>
+  {{else}}
+    <Wrap @wrappers={{@module.story.decorators}}>
+      {{#let (asComponent @module.template) as |Template|}}<Template />{{/let}}
+    </Wrap>
+  {{/if}}
+</template>
+
+/** The stories that `withDocs` saw, by name, for `<Story>`. */
+const known = new Map<string, StoryModule>()
+const storyNamed = (name: string) => known.get(name)
+
+/**
+ * A story in a `*.docs.md` page, with the current values of its controls:
+ * `<Story @name="UI/Button" />`.
+ */
+export const Story: TOC<{ Args: { name: string } }> = <template>
+  {{#let (storyNamed @name) as |module|}}
+    {{#if module}}
+      <div class="jig-docs__story" data-jig-docs-embed={{@name}} style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
+        <StoryPreview @module={{module}} />
+      </div>
+    {{else}}
+      <p role="alert">There is no story with the name "{{@name}}".</p>
+    {{/if}}
+  {{/let}}
+</template>
+
+const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[] } }> =
   <template>
     <style>{{DOCS_CSS}}</style>
     <article class="jig-docs" data-jig-docs>
       <h1>{{lastSegment @group}}</h1>
-      {{#if @html}}
-        <div data-jig-docs-prose>{{safe @html}}</div>
+      {{#if @prose}}
+        <div data-jig-docs-prose>
+          {{#if (isHtml @prose)}}
+            {{safe @prose}}
+          {{else}}
+            {{#let (asComponent @prose) as |Prose|}}<Prose />{{/let}}
+          {{/if}}
+        </div>
       {{/if}}
       {{#each @stories key="name" as |entry|}}
         <section data-jig-docs-story={{entry.name}} style="margin-top: 2.5rem;">
@@ -63,14 +102,13 @@ const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: 
             {{lastSegment entry.name}}
             <a href={{hrefFor entry.name}} target="_top" style="font-size: 0.875rem; font-weight: 400;">Open the story</a>
           </h2>
+          {{#if entry.module.docs}}
+            <div data-jig-docs-story-prose>
+              {{#let (asComponent entry.module.docs) as |Docs|}}<Docs />{{/let}}
+            </div>
+          {{/if}}
           <div class="jig-docs__story" style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
-            {{#if (hasSetup entry.module)}}
-              <p>This story has a setup that changes the app. Open the story to see it.</p>
-            {{else}}
-              <Wrap @wrappers={{entry.module.story.decorators}}>
-                {{#let (templateOf entry.module) as |Story|}}<Story />{{/let}}
-              </Wrap>
-            {{/if}}
+            <StoryPreview @module={{entry.module}} />
           </div>
           {{#let (controlsOf entry.module) as |controls|}}
             {{#if controls.length}}
@@ -102,8 +140,8 @@ const DocsPage: TOC<{ Args: { group: string; html: string | undefined; stories: 
     </article>
   </template>
 
-function docsTemplate(group: string, html: string | undefined, stories: DocsEntry[]) {
-  return <template><DocsPage @group={{group}} @html={{html}} @stories={{stories}} /></template>
+function docsTemplate(group: string, prose: unknown, stories: DocsEntry[]) {
+  return <template><DocsPage @group={{group}} @prose={{prose}} @stories={{stories}} /></template>
 }
 
 export interface DocsOptions {
@@ -114,7 +152,7 @@ export interface DocsOptions {
 /**
  * The story modules with a `<folder>/Docs` page added for each folder of stories. A docs
  * page shows the prose of the folder's `*.docs.md` file (with `title: <folder>` in its front
- * matter), then each story with its controls and source.
+ * matter), then each story with its prose (from a `*.story.md` file), controls and source.
  */
 export function withDocs(
   stories: Record<string, unknown>,
@@ -123,6 +161,7 @@ export function withDocs(
 ): Record<string, unknown> {
   const modules = Object.values(stories) as StoryModule[]
   const names = modules.map(module => module?.story?.name).filter(Boolean)
+  for (const module of modules) if (module?.story?.name) known.set(module.story.name, module)
   const files = Object.values(docs) as DocsModule[]
   const prose = new Map(files.map(m => [m.title, m.default]))
   const withStories = new Set(docsGroups(names))

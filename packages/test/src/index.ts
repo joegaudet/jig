@@ -51,7 +51,7 @@ export async function runStory(
 }
 
 export interface StoryTestsOptions {
-  /** `import.meta.glob('../app/**\/*.story.gts', { eager: true })`. */
+  /** `import.meta.glob('../app/**\/*.story.{gts,md}', { eager: true })`. */
   stories: Record<string, unknown>
   /** The same plugins as on the Jig page, for example `harnessed()`. */
   plugins?: JigPlugin[]

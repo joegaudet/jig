@@ -53,7 +53,7 @@ describe('jig init', () => {
     const main = read(dir, 'jig/main.ts')
     expect(main).toContain("import App from 'my-app/app'")
     expect(main).toContain("import config from 'my-app/config/environment'")
-    expect(main).toContain("import.meta.glob('../app/**/*.story.gts', { eager: true })")
+    expect(main).toContain("import.meta.glob('../app/**/*.story.{gts,md}', { eager: true })")
     expect(existsSync(join(dir, 'app/stories/welcome.story.gts'))).toBe(true)
 
     const vite = read(dir, 'vite.config.mjs')

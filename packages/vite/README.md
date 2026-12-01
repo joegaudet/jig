@@ -13,3 +13,7 @@ export default defineConfig({
 
 - `vite` serves the app's `jig/index.html` page at `/jig/`.
 - `JIG_BUILD=1 vite build` makes a static site in `dist-jig/` that runs from any folder.
+- `*.docs.md` pages and `*.story.md` stories compile to Ember templates. A docs page can use
+  components, `<Story @name="UI/Button" />` and `live` fences. A markdown story has its
+  controls in the front matter and its template in a `gts` fence. See the guide page
+  "Markdown pages and stories".
