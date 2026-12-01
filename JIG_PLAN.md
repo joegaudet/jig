@@ -300,3 +300,10 @@ Decisions that the work changed. Each has the reason.
   `@mswjs/interceptors` (`getResponse` from `msw`), so it needs no service worker.
   `@jig-ts/warp-drive` is `storeRecords(...documents)`; its test uses a stand-in store,
   because test-app has no WarpDrive.
+- **The guide is `.docs.md` pages in test-app** (`test-app/app/guide/`), built with the stories
+  into `/jig/guide/`. A docs file for a folder with no stories is a page of its own, `order:`
+  in its front matter sets its place, and `start: 'Guide/Install'` opens it first.
+- **Sibling links.** A footer link to Jig waits in a `docs/joe/jig-links` worktree of each of
+  harnessed, real-enums, ember-formwright, ember-joinery and switchyard
+  (`~/dev/wt-<repo>-jig-links`), and the Jig card waits in `~/dev/wt-site-jig`. All are
+  uncommitted; step 6 and step 7 of `~/dev/setup-jig.sh` commit them, push them and open PRs.
