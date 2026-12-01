@@ -16,3 +16,4 @@ docs/site/demo/
 dist-jig/
 .jig/
 __screenshots__/.new/
+docs/site/showcase.js

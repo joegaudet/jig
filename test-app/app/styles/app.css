@@ -23,3 +23,10 @@
   padding: 0.25rem 0.5rem;
   font-size: 0.8125rem;
 }
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}

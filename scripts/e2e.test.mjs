@@ -280,3 +280,26 @@ test('<jig-showcase> embeds a story of a Jig build in any page', async () => {
   await page.frameLocator('jig-showcase iframe').getByRole('button', { name: 'Embedded' }).waitFor()
   await page.close()
 })
+
+test('the landing page plays its hero story from the guide build', async () => {
+  const site = resolve(import.meta.dirname, '../docs/site')
+  assert.ok(existsSync(resolve(site, 'guide/index.html')), 'Run `pnpm site:build` first.')
+  const { server: siteServer, url: siteUrl } = await serve(site, '/jig/')
+  try {
+    page = await browser.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(siteUrl)
+    const demo = page.frameLocator('jig-showcase iframe')
+    await demo
+      .locator('[data-jig-caption]')
+      .getByText('counter.add(2)')
+      .waitFor({ timeout: 15_000 })
+    await page.getByRole('link', { name: 'Open the live demo' }).click()
+    await page.locator('[data-jig-shell]').waitFor()
+    assert.deepEqual(errors, [])
+    await page.close()
+  } finally {
+    siteServer.close()
+  }
+})

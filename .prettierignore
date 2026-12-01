@@ -8,3 +8,4 @@ test-app/dist/
 docs/site/guide/
 docs/site/demo/
 **/.generated/
+docs/site/showcase.js

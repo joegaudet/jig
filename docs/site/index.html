@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jig</title>
+    <meta
+      name="description"
+      content="A component workshop for Ember. Write .story.gts files; see each component alone, in an isolated canvas, with typed controls, an actions log, accessibility checks and docs pages. The same stories run as tests and as screenshots."
+    />
+    <link rel="canonical" href="https://joegaudet.com/jig/" />
+    <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jig" />
+    <meta property="og:title" content="Jig: a component workshop for Ember" />
+    <meta
+      property="og:description"
+      content="Stories as .gts files, an isolated canvas, typed controls, harnessed play functions, and the same stories as tests and screenshots."
+    />
+    <meta property="og:url" content="https://joegaudet.com/jig/" />
+    <meta property="og:image" content="https://joegaudet.com/jig/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Jig: a component workshop for Ember." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
+    />
+    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script type="module" src="showcase.js"></script>
+  </head>
+  <body>
+    <nav class="site-nav">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="https://joegaudet.com/" class="brand-link"
+              ><img src="logo.svg" alt="" width="28" height="28" /><strong>Jig</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li class="wide-only"><a href="#why">Why</a></li>
+          <li><a href="guide/">Live demo</a></li>
+          <li><a href="#panels">Panels</a></li>
+          <li class="wide-only"><a href="#testing">Testing</a></li>
+          <li class="wide-only"><a href="#storybook">vs Storybook</a></li>
+          <li><a href="https://github.com/joegaudet/jig">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero-band">
+      <div class="container hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A component workshop for Ember</p>
+          <h1>Hold one part <span class="gradient-text">still</span>.</h1>
+          <p class="hero-sub">
+            A jig holds one part while you work on it. Jig does that for your components: write a
+            <code>.story.gts</code> file, and see the component alone, in an isolated canvas, with
+            typed controls, an actions log, accessibility checks and a docs page. The same stories
+            run as QUnit tests and as screenshots. Embroider and Vite, nothing else.
+          </p>
+          <div class="hero-actions">
+            <a href="guide/" role="button">Open the live demo</a>
+            <a href="https://github.com/joegaudet/jig" role="button" class="ghost">GitHub</a>
+          </div>
+          <div class="install">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>npx @jig-ts/cli init</code>
+          </div>
+        </div>
+
+        <figure class="hero-demo">
+          <div class="window-bar" aria-hidden="true">
+            <i></i><i></i><i></i><span>UI/Counter/Adds twice</span>
+          </div>
+          <jig-showcase
+            src="guide/"
+            story="UI/Counter/Adds twice"
+            title="A Jig story that plays itself: a counter, driven by its harness"
+          ></jig-showcase>
+          <figcaption>
+            A real story from the demo, not a recording. Its play function drives the counter
+            through a <a href="https://joegaudet.com/harnessed/">harness</a>, one step at a time.
+          </figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="why">
+        <p class="eyebrow">Why</p>
+        <h2>A story is a <code>.gts</code> file</h2>
+        <pre><code class="language-typescript">import { createStoryActions, createStoryProps } from '@jig-ts/ember'
+import Counter from 'my-app/components/counter'
+import { CounterHarness } from 'my-app/components/counter.harness'
+
+export const story = {
+  name: 'UI/Counter/Adds twice',
+  harness: CounterHarness,
+  props: createStoryProps({
+    step: { type: 'number', label: 'Step', defaultValue: 2, min: 1, max: 10 },
+  }),
+  actions: createStoryActions({
+    onChange: (count: number) =&gt; `count is ${count}`,
+  }),
+  play: async ({ harness }) =&gt; {
+    await harness.add(2)
+  },
+}
+
+export const template = &lt;template&gt;
+  &lt;Counter @step={{story.props.step}} @onChange={{story.actions.onChange}} /&gt;
+&lt;/template&gt;</code></pre>
+        <div class="cards">
+          <article>
+            <h3>Only Ember</h3>
+            <p>
+              Stories are <code>&lt;template&gt;</code> tags with your own imports, compiled by your
+              app's own Embroider build. No renderer adapter, no second build, no webpack.
+            </p>
+          </article>
+          <article>
+            <h3>Your app, without its pages</h3>
+            <p>
+              The canvas runs your app's services, components and styles in an iframe, without its
+              routes. Mock a service for one story, and Jig blocks every request you did not mock.
+            </p>
+          </article>
+          <article>
+            <h3>Typed controls</h3>
+            <p>
+              <code>createStoryProps</code> declares each control and its type. The Controls panel
+              is a <a href="https://joegaudet.com/ember-formwright/">Formwright</a> form, and every
+              change is in the URL, so a link opens the same state.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="panels">
+        <p class="eyebrow">Panels</p>
+        <h2>Everything about one story, beside it</h2>
+        <div class="cards">
+          <article>
+            <h3>Controls and Actions</h3>
+            <p>
+              Change an arg and the story updates in place: the component keeps its state. Each
+              action call goes to the log.
+            </p>
+          </article>
+          <article>
+            <h3>Interactions</h3>
+            <p>
+              Each harness call of a play function is a step, with its status. Run it again with one
+              click.
+            </p>
+          </article>
+          <article>
+            <h3>Accessibility</h3>
+            <p>
+              axe-core checks the story when it is ready and after each change. Point at a problem
+              and Jig marks the element in the canvas.
+            </p>
+          </article>
+          <article>
+            <h3>Docs and Source</h3>
+            <p>
+              Each folder gets a docs page with its stories, controls and source. A
+              <code>.docs.md</code> file adds prose.
+            </p>
+          </article>
+        </div>
+        <p>
+          The toolbar sets the canvas size, the app theme, the background and a grid. The shell has
+          light and dark themes, your brand colours and translatable strings.
+          <a href="guide/">Open the live demo →</a>
+        </p>
+      </section>
+
+      <section id="testing">
+        <p class="eyebrow">Testing</p>
+        <h2>The stories are already your tests</h2>
+        <pre><code class="language-typescript">// tests/stories-test.ts: one QUnit test for each story
+import { jigStoryTests } from '@jig-ts/test'
+import { harnessed } from '@jig-ts/harnessed'
+
+jigStoryTests({
+  stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
+  plugins: [harnessed()],
+  block: [/^\/api\//],
+})</code></pre>
+        <p>
+          A story test fails when the story throws, when a play step fails, or when it sends a
+          request with no mock. A harness with <code>static states</code> gives the Controls panel a
+          "Harness state" control. <code>jig-snapshot dist-jig</code> compares a screenshot of each
+          story with its baseline. <code>JigHarness</code> drives Jig itself, for tests of the
+          workshop.
+        </p>
+      </section>
+
+      <section id="storybook">
+        <p class="eyebrow">vs Storybook</p>
+        <h2>For an Ember app on Vite</h2>
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">Jig</th>
+              <th scope="col">Storybook</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Build</th>
+              <td>Your app's Vite build, one plugin</td>
+              <td>Its own builder and config</td>
+            </tr>
+            <tr>
+              <th scope="row">Story format</th>
+              <td><code>.story.gts</code> with <code>&lt;template&gt;</code></td>
+              <td>CSF, with an Ember renderer adapter</td>
+            </tr>
+            <tr>
+              <th scope="row">Your services and DI</th>
+              <td>The real app container</td>
+              <td>An owner that you supply</td>
+            </tr>
+            <tr>
+              <th scope="row">Arg change</th>
+              <td>Updates in place</td>
+              <td>Remounts the component</td>
+            </tr>
+            <tr>
+              <th scope="row">Play functions</th>
+              <td>harnessed harnesses, one step per call</td>
+              <td>Testing Library, or harnessed's adapter</td>
+            </tr>
+            <tr>
+              <th scope="row">Stories as tests</th>
+              <td>In your QUnit run</td>
+              <td>Vitest or the test runner</td>
+            </tr>
+            <tr>
+              <th scope="row">Addons</th>
+              <td>The built-in panels</td>
+              <td>A large ecosystem</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Storybook is the right choice for many frameworks in one place, and for its addons. Jig is
+          for an Ember team that wants the workshop to be part of the app.
+        </p>
+      </section>
+
+      <section id="packages">
+        <p class="eyebrow">Packages</p>
+        <h2>Take what you need</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>@jig-ts/ember</code></td>
+              <td>The shell, the canvas, story helpers, docs pages</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/vite</code></td>
+              <td>The Jig page on the dev server, the static build, story sources</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/core</code></td>
+              <td>Controls, the registry, the shell and canvas machines (Switchyard)</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/harnessed</code></td>
+              <td>Play functions through harnesses, harness states, shell harnesses</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/test</code></td>
+              <td>One QUnit test for each story</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/snapshot</code></td>
+              <td><code>jig-snapshot</code>: screenshots compared with baselines</td>
+            </tr>
+            <tr>
+              <td><code>@jig-ts/showcase</code></td>
+              <td><code>&lt;jig-showcase&gt;</code>: a story that plays itself, in any page</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="container">
+      <small>
+        MIT © Joe Gaudet ·
+        <a href="guide/">Live demo</a> ·
+        <a href="https://github.com/joegaudet/jig#readme">README</a> ·
+        <a href="https://github.com/joegaudet/jig/blob/main/CONTRIBUTING.md">Contributing</a>
+      </small>
+      <p class="family">
+        <small>
+          More open source from <a href="https://joegaudet.com/">Joe Gaudet</a>:
+          <a href="https://joegaudet.com/harnessed/">harnessed</a> ·
+          <a href="https://joegaudet.com/real-enums/">real-enums</a> ·
+          <a href="https://joegaudet.com/ember-formwright/">Formwright</a> ·
+          <a href="https://joegaudet.com/ember-joinery/">Joinery</a> ·
+          <a href="https://joegaudet.com/switchyard/">switchyard</a> ·
+          <a href="https://joegaudet.com/jig/" aria-current="page">Jig</a>
+        </small>
+      </p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  </body>
+</html>
