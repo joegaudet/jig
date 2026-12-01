@@ -442,3 +442,10 @@ Decisions that the work changed. Each has the reason.
   - Not done: mocks for every story under a docs folder. Front matter cannot hold handler
     functions, and `docs.gts` changed on another branch at the same time. `startJig({ mocks })`
     gives mocks to every story for now.
+- **One script ships it all (2026-12-01).** `~/dev/ship-jig.sh` runs the gates, the GitHub
+  setup (`~/dev/setup-jig.sh`), the first release, then changes the Formwright and Joinery
+  story branches from the local packs to the published Jig, and opens their PRs with
+  auto-merge. It also opens and releases the Formwright `checkbox-after` fix, and turns on
+  auto-merge for the Jig card and the footer links. A story can accept a known axe problem
+  (`parameters.a11y.known`); the Joinery `Kbd` story uses it for the upstream contrast that
+  Joinery keeps on purpose.
