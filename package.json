@@ -8,8 +8,8 @@
   },
   "license": "MIT",
   "scripts": {
-    "build": "tsc --build --force && pnpm -r --filter './packages/*' run build",
-    "typecheck": "tsc --build && pnpm typecheck:tools && pnpm -r --filter @jig-ts/ember --filter test-app run typecheck",
+    "build": "tsc --build --force && pnpm -r --filter './packages/*' run build && tsc --build --force tsconfig.dependents.json",
+    "typecheck": "tsc --build && tsc --build tsconfig.dependents.json && pnpm typecheck:tools && pnpm -r --filter @jig-ts/ember --filter test-app run typecheck",
     "typecheck:tools": "tsc -p tsconfig.tools.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

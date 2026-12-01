@@ -8,7 +8,7 @@ export { StoryRunner, type RunnerOptions } from './canvas/runner.ts'
 export { default as StoryView } from './canvas/story-view.gts'
 export { ShellController } from './shell/controller.ts'
 export { defaultMessages, type MessageKey, type Messages } from './messages.ts'
-export type { JigPlugin, Panel, Tool } from './plugin.ts'
+export type { JigPlugin, Panel, PlayContext, Tool } from './plugin.ts'
 export type {
   Args,
   Background,

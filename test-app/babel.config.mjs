@@ -4,6 +4,8 @@ import { babelCompatSupport, templateCompatSupport } from '@embroider/compat/bab
 
 export default {
   plugins: [
+    // Harness files (*.harness.ts) use standard decorators; the app's own are legacy.
+    fileURLToPath(import.meta.resolve('@harnessed-ts/core/babel')),
     [
       '@babel/plugin-transform-typescript',
       {

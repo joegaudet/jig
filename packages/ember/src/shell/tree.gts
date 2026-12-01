@@ -1,5 +1,6 @@
 import type { TOC } from '@ember/component/template-only'
-import type { TreeNode } from '@jig-ts/core'
+import { storySlug, type TreeNode } from '@jig-ts/core'
+import { tid } from './test-id.ts'
 
 interface TreeSignature {
   Args: {
@@ -9,6 +10,7 @@ interface TreeSignature {
   }
 }
 
+const linkId = (name: string) => `jig-story-${storySlug(name)}`
 const isSelected = (node: TreeNode, selected: string | null) => node.path === selected
 
 /** The sidebar tree. Folders are native `<details>`; stories are links. */
@@ -22,6 +24,7 @@ const Tree: TOC<TreeSignature> = <template>
             href={{@hrefFor node.path}}
             aria-current={{if (isSelected node @selected) "page"}}
             data-jig-story-link={{node.path}}
+            {{tid (linkId node.path)}}
           >{{node.name}}</a>
         {{else}}
           <details open>

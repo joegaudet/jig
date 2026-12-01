@@ -1,3 +1,4 @@
+import { tid } from './test-id.ts'
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
 import { send } from '@switchyard-ts/ember'
@@ -57,7 +58,7 @@ export default class ControlsPanel extends Component<Signature> {
 
   <template>
     {{#if this.fields.length}}
-      <div class="jig-controls" data-jig-controls>
+      <div class="jig-controls" data-jig-controls {{tid "jig-controls"}}>
         {{! The story name keys the form: a new story gets a new form. }}
         {{#each (array @jig.m.selected) key="@identity"}}
           <Form @model={{this.model}} @name="jig-controls" @resetOnDestroy={{false}} as |f|>

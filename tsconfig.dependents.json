@@ -1,0 +1,9 @@
+{
+  "$comment": "Packages that read the declarations of @jig-ts/ember, which its own build writes. They build after it.",
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/harnessed"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "@jig-ts/harnessed",
+  "version": "0.0.0",
+  "description": "Jig with harnessed: play functions that drive a component through its harness, and harnesses for the Jig shell.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "harness",
+    "testing"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/harnessed"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@harnessed-ts/core": "^0.10.0",
+    "@harnessed-ts/dom": "^0.10.0",
+    "@jig-ts/core": "workspace:^",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/user-event": "^14.6.1"
+  },
+  "devDependencies": {
+    "@jig-ts/ember": "workspace:^"
+  },
+  "peerDependencies": {
+    "@jig-ts/ember": "workspace:^"
+  }
+}

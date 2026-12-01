@@ -1,3 +1,4 @@
+import { tid } from './test-id.ts'
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -87,6 +88,7 @@ export default class ShellView extends Component<Signature> {
       data-jig-phase={{@jig.phase}}
       data-jig-theme={{this.shellTheme}}
       style={{this.gridStyle}}
+      {{tid "jig-shell"}}
     >
       <nav class="jig-sidebar" aria-label={{@jig.t "sidebar.label"}} data-jig-sidebar>
         <h1 class="jig-sidebar__title">{{@jig.title}}</h1>
@@ -115,7 +117,7 @@ export default class ShellView extends Component<Signature> {
               <tool.component @jig={{@jig}} />
             {{/each}}
           </div>
-          <span class="jig-phase" data-jig-phase-badge role="status">{{@jig.t (concat "phase." @jig.phase)}}</span>
+          <span class="jig-phase" data-jig-phase-badge role="status" {{tid "jig-phase"}}>{{@jig.t (concat "phase." @jig.phase)}}</span>
         </header>
 
         <div class="jig-stage {{if this.viewportSize 'jig-stage--sized'}}">
@@ -125,6 +127,7 @@ export default class ShellView extends Component<Signature> {
             src={{@jig.canvasUrl}}
             style={{this.frameStyle}}
             {{this.frame}}
+            {{tid "jig-canvas"}}
           ></iframe>
           {{#unless @jig.m.selected}}
             <div class="jig-welcome">
@@ -135,7 +138,7 @@ export default class ShellView extends Component<Signature> {
           {{#if @jig.m.linkError}}
             <p class="jig-alert" role="alert">{{@jig.m.linkError}}</p>
           {{else if @jig.m.error}}
-            <p class="jig-alert" role="alert" data-jig-story-error>
+            <p class="jig-alert" role="alert" data-jig-story-error {{tid "jig-story-error"}}>
               <strong>{{@jig.t "canvas.error"}}:</strong>
               {{@jig.m.error}}
             </p>

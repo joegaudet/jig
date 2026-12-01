@@ -50,6 +50,7 @@ export class StoryRunner implements StageHooks {
   #next: RegisteredStory | null = null
   #args: Args = {}
   #cleanups: (() => void | Promise<void>)[] = []
+  #steps = 0
   readonly #setup: StorySetup[]
   readonly #report: (message: CanvasMessage) => void
 
@@ -168,12 +169,32 @@ export class StoryRunner implements StageHooks {
 
   async #play(): Promise<void> {
     const story = this.current!
-    let context: object = this.context
+    const base = { ...this.context, step: this.step }
+    let context: object = base
     for (const plugin of this.plugins) {
-      context = { ...context, ...(await plugin.playContext?.(this.context, story, this)) }
+      context = { ...context, ...(await plugin.playContext?.(base, story, this)) }
     }
     await story.module.story.play!(context as never)
     await settled()
+  }
+
+  /**
+   * One named part of a play function. The Interactions panel shows it while it runs, and
+   * shows if it passed. A step that throws stops the play function.
+   */
+  step = async <T>(label: string, work: () => T | Promise<T>): Promise<T> => {
+    const id = ++this.#steps
+    this.#report({ type: 'step', step: { id, label, status: 'pending' } })
+    try {
+      const result = await work()
+      await settled()
+      this.#report({ type: 'step', step: { id, label, status: 'passed' } })
+      return result
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      this.#report({ type: 'step', step: { id, label, status: 'failed', error: reason } })
+      throw error
+    }
   }
 
   /** Every control gets a value: the given one, normalized, or its default. */

@@ -1,5 +1,6 @@
 import compatModules from '@embroider/virtual/compat-modules'
 import { startJig } from '@jig-ts/ember'
+import { harnessed } from '@jig-ts/harnessed'
 import App from 'test-app/app'
 import config from 'test-app/config/environment'
 
@@ -9,6 +10,7 @@ void startJig({
   modules: compatModules,
   stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
   block: [/^\/api\//],
+  plugins: [harnessed()],
   routes() {
     this.route('about')
   },

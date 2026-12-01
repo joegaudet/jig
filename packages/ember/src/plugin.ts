@@ -1,5 +1,11 @@
 import type { ComponentLike } from '@glint/template'
 import type { CanvasMessage, RegisteredStory, ShellMessage, StoryContext } from '@jig-ts/core'
+
+/** What every `play` function receives. A plugin can add to it. */
+export interface PlayContext extends StoryContext {
+  /** Runs one named part of the play function, and shows it in the Interactions panel. */
+  step<T>(label: string, work: () => T | Promise<T>): Promise<T>
+}
 import type { ShellController } from './shell/controller.ts'
 import type { StoryRunner } from './canvas/runner.ts'
 
@@ -33,7 +39,7 @@ export interface JigPlugin {
   canvas?: (runner: StoryRunner) => void | ((message: ShellMessage) => void)
   /** Adds to what a `play` function receives. */
   playContext?: (
-    context: StoryContext,
+    context: PlayContext,
     story: RegisteredStory,
     runner: StoryRunner,
   ) => object | Promise<object>

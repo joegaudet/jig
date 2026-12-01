@@ -4,6 +4,7 @@ import type { JigOptions } from '../start.ts'
 import type { JigPlugin } from '../plugin.ts'
 import ActionsPanel from './actions-panel.gts'
 import ControlsPanel from './controls-panel.gts'
+import InteractionsPanel from './interactions-panel.gts'
 import { ShellController } from './controller.ts'
 import ShellView from './shell.gts'
 import { toolbarPlugin } from './toolbar.gts'
@@ -18,6 +19,12 @@ export const corePlugin: JigPlugin = {
       title: 'actions.title',
       component: ActionsPanel,
       badge: jig => jig.m.log.length || undefined,
+    },
+    {
+      id: 'interactions',
+      title: 'interactions.title',
+      component: InteractionsPanel,
+      badge: jig => jig.m.steps.length || undefined,
     },
   ],
 }

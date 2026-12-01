@@ -266,4 +266,29 @@ module('Integration | Shell', function (hooks) {
     await fillIn('[data-jig-tool="viewport"] select', 'watch')
     assert.dom('iframe').hasStyle({ width: '200px' })
   })
+
+  test('the Interactions panel shows the steps, and runs the play function again', async function (assert) {
+    await open()
+    await select('UI/Counter/Adds twice')
+    await click('#jig-tab-interactions')
+    assert.dom('.jig-tabs__panel .jig-empty').exists()
+    await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'ready' })
+    await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'playing' })
+    await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'pending' } })
+    assert.dom('[data-jig-step="pending"]').includesText('In progress')
+    await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'passed' } })
+    await fromCanvas({
+      type: 'step',
+      step: { id: 2, label: 'the count', status: 'failed', error: 'expected 5, saw 1' },
+    })
+    assert.dom('[data-jig-step]').exists({ count: 2 })
+    assert.dom('[data-jig-step="failed"]').includesText('expected 5, saw 1')
+    assert.dom('#jig-tab-interactions .jig-badge').hasText('2')
+    await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'played' })
+    listen()
+    await click('[data-jig-interactions] .jig-button')
+    assert.dom('[data-jig-step]').doesNotExist()
+    await waitUntil(() => posted.some(message => message.type === 'play'))
+    assert.ok(true, 'the shell asked the canvas to play')
+  })
 })

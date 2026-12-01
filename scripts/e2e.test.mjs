@@ -161,3 +161,16 @@ test('the toolbar sets the theme, background and size of the canvas', async () =
   await canvas().getByRole('button', { name: 'Save' }).waitFor()
   await page.close()
 })
+
+test('a play function runs in the canvas, and its steps show in the Interactions panel', async () => {
+  await open('#/story/UI/Counter/Adds%20twice')
+  await phase().getByText('Played').waitFor()
+  assert.equal(await canvas().getByRole('status').textContent(), '4')
+  await page.getByRole('tab', { name: /Interactions/ }).click()
+  await page.locator('[data-jig-step="passed"]').getByText('counter.add(2)').waitFor()
+
+  await select('Examples/Failing play')
+  await phase().getByText('Failed').waitFor()
+  await page.locator('[data-jig-step="failed"]').getByText('expected 5, saw 1').waitFor()
+  await page.close()
+})

@@ -6,6 +6,7 @@ import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { CanvasMessage, StoryModule } from '@jig-ts/core'
 import { StoryRunner, StoryView } from '@jig-ts/ember'
+import { harnessed } from '@jig-ts/harnessed'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -16,11 +17,20 @@ module('Integration | StoryRunner', function (hooks) {
 
   async function stage(owner: object) {
     const reports: CanvasMessage[] = []
-    const runner = new StoryRunner({ owner, registry, report: m => reports.push(m) })
+    const runner = new StoryRunner({
+      owner,
+      registry,
+      report: m => reports.push(m),
+      plugins: [harnessed()],
+    })
     await render(<template><StoryView @runner={{runner}} /></template>)
     const show = async (name: string, args = {}) => {
       runner.show(name, args)
-      await waitFor(runner.machine, m => m.matches(Stage.Ready) || m.matches(Stage.Failed))
+      await waitFor(
+        runner.machine,
+        m =>
+          (m.matches(Stage.Ready) && !m.shouldPlay) || m.matches(Stage.Played) || m.matches(Stage.Failed),
+      )
       await settled()
     }
     return { runner, reports, show }
@@ -110,5 +120,38 @@ module('Integration | StoryRunner', function (hooks) {
     const { show } = await stage(this.owner)
     await show('Examples/Layout/Centered')
     assert.dom('[data-jig-story]').hasAttribute('style', /place-items: center/)
+  })
+
+  test('a play function drives the story through its harness, one step for each call', async function (assert) {
+    const { show, reports, runner } = await stage(this.owner)
+    await show('UI/Counter/Adds twice')
+    assert.true(runner.machine.matches(Stage.Played))
+    assert.dom('output').hasText('4')
+    const steps = reports.flatMap(r => (r.type === 'step' ? [`${r.step.status}: ${r.step.label}`] : []))
+    assert.strictEqual(steps[0], 'pending: counter.add(2)')
+    assert.true(steps.includes('passed: counter.add(2)'))
+    assert.true(steps.includes('passed: the count is two steps'))
+    const end = reports.at(-1)
+    assert.strictEqual(end?.type === 'phase' && end.phase, 'played')
+  })
+
+  test('a play function runs again on replay, on the same story', async function (assert) {
+    const { show, runner } = await stage(this.owner)
+    await show('UI/Counter/Adds twice')
+    runner.machine.replay()
+    await waitFor(runner.machine, m => m.matches(Stage.Playing))
+    await waitFor(runner.machine, m => m.matches(Stage.Played) || m.matches(Stage.Failed))
+    await settled()
+    assert.dom('output').hasText('8', 'the component kept its state')
+    assert.true(runner.machine.matches(Stage.Failed), 'and the check of the story now fails')
+  })
+
+  test('a failed step fails the story with its reason', async function (assert) {
+    const { show, reports, runner } = await stage(this.owner)
+    await show('Examples/Failing play')
+    assert.true(runner.machine.matches(Stage.Failed))
+    const failed = reports.find(r => r.type === 'step' && r.step.status === 'failed')
+    assert.strictEqual(failed?.type === 'step' && failed.step.error, 'expected 5, saw 1')
+    assert.dom('[data-jig-error]').hasText('expected 5, saw 1')
   })
 })

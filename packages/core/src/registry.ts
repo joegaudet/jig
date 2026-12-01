@@ -90,3 +90,11 @@ export function storyTree(names: readonly string[], filter = ''): TreeNode[] {
 export function leaves(tree: readonly TreeNode[]): string[] {
   return tree.flatMap(node => (node.isLeaf ? [node.path] : leaves(node.children)))
 }
+
+/** A story name as an id for an attribute: `UI/Date picker` is `ui-date-picker`. */
+export function storySlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}

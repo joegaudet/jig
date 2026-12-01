@@ -29,6 +29,12 @@ export const defaultMessages = {
   'actions.title': 'Actions',
   'actions.none': 'No actions yet. Use the component.',
   'actions.clear': 'Clear',
+  'interactions.title': 'Interactions',
+  'interactions.none': 'This story has no play function, or it has no steps yet.',
+  'interactions.replay': 'Run again',
+  'interactions.pending': 'In progress',
+  'interactions.passed': 'Passed',
+  'interactions.failed': 'Failed',
 } as const
 
 export type MessageKey = keyof typeof defaultMessages

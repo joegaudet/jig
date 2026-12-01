@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildRegistry, leaves, matchesFilter, storyTree } from '../src/index'
+import { buildRegistry, leaves, matchesFilter, storySlug, storyTree } from '../src/index'
 
 const modules = {
   './ui/button.story.gts': { story: { name: 'UI/Button' }, template: {} },
@@ -53,5 +53,9 @@ describe('registry', () => {
       'UI/Button',
       'UI/Overlays/Tooltip',
     ])
+  })
+
+  it('makes an attribute-safe id from a story name', () => {
+    expect(storySlug('UI/Date picker (new)')).toBe('ui-date-picker-new')
   })
 })
