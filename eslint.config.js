@@ -43,6 +43,7 @@ export default tseslint.config(
       'packages/*/rollup.config.mjs',
       'packages/*/tests/**/*.ts',
       'scripts/*.mjs',
+      'packages/*/bin/*.mjs',
       'packages/*/addon-main.cjs',
     ],
     languageOptions: {
