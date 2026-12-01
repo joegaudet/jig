@@ -21,8 +21,8 @@ interface DocsEntry {
 
 /** The docs page styles. They are scoped to the page: the stories in it keep the app styles. */
 const DOCS_CSS = `
-[data-jig-docs] { max-width: 60rem; font: 16px/1.6 system-ui, -apple-system, sans-serif; color: #0f172a; }
-[data-jig-docs] h1 { margin: 0 0 1rem; font-size: 2rem; line-height: 1.2; }
+[data-jig-docs] { max-width: 60rem; font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif; color: #0f172a; }
+[data-jig-docs] h1 { margin: 0 0 1rem; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 [data-jig-docs] h2 { margin: 2rem 0 0.75rem; font-size: 1.35rem; }
 [data-jig-docs] a { color: #0369a1; }
 [data-jig-docs] code { padding: 0.1em 0.3em; font: 0.875em/1.5 ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; }
