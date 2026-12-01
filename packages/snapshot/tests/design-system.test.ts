@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   componentName,
+  coverPlan,
   isColor,
   kitchenSink,
   mapTokens,
@@ -303,6 +304,14 @@ const model = (): DesignSystemModel => {
             description: '',
           },
         ],
+        actions: [
+          {
+            story: 'UI/Button/Primary',
+            name: 'onClick',
+            description: 'Called when the button is clicked.',
+          },
+          { story: 'UI/Button/Disabled', name: 'onClick', description: '' },
+        ],
       },
       {
         name: 'Counter',
@@ -310,6 +319,7 @@ const model = (): DesignSystemModel => {
         path: 'UI/Counter',
         stories: [{ name: 'UI/Counter', html: '<div class="counter">1 &lt; 2</div>', height: 80 }],
         controls: [],
+        actions: [],
       },
     ],
   }
@@ -379,6 +389,14 @@ describe('writeDesignSystem', () => {
     expect(read('project/components/Counter/README.md')).toContain('Counter: 1 story.')
   })
 
+  it('writes the actions of each story in the component README', () => {
+    const readme = read('project/components/Button/README.md')
+    expect(readme).toContain('## Actions')
+    expect(readme).toContain('| Primary | `onClick` | Called when the button is clicked. |')
+    expect(readme).toContain('| Disabled | `onClick` |  |')
+    expect(read('project/components/Counter/README.md')).not.toContain('## Actions')
+  })
+
   it('writes the brand book with the components and what was not exported', () => {
     const readme = read('project/README.md')
     expect(readme).toMatch(/^# Acme UI/)
@@ -406,5 +424,166 @@ describe('kitchenSink', () => {
     expect(html).toContain('1 &lt; 2')
     expect(html).toContain('data-jig-ks-theme')
     expect(html).not.toMatch(/<link[^>]+stylesheet/)
+  })
+})
+
+type Colors = Record<string, string | Record<string, string>>
+
+/** A model with these colour, spacing and radius tokens, for the cover. */
+const coverModel = (
+  colors: Colors,
+  {
+    spacing = {},
+    radius = {},
+    title = 'Acme UI',
+  }: {
+    spacing?: Record<string, string>
+    radius?: Record<string, string>
+    title?: string
+  } = {},
+): DesignSystemModel => {
+  const base = model()
+  const list = (values: Record<string, string>) =>
+    Object.entries(values).map(([name, value]) => ({ name, value, usage: '' }))
+  return {
+    ...base,
+    title,
+    tokens: {
+      ...base.tokens,
+      color: {
+        ...base.tokens.color,
+        tokens: Object.entries(colors).map(([name, value]) => ({ name, value, usage: '' })),
+      },
+      spacing: { tokens: list(spacing) },
+      radius: { tokens: list(radius) },
+    },
+  }
+}
+
+const SHADCN: Colors = {
+  background: '#ffffff',
+  foreground: '#0a0a0a',
+  primary: '#171717',
+  'primary-foreground': '#fafafa',
+  secondary: '#f5f5f5',
+  muted: '#f5f5f5',
+  accent: '#f5f5f5',
+  destructive: '#e7000b',
+  ring: '#a1a1a1',
+  'chart-1': '#f54900',
+}
+
+const FORMWRIGHT: Colors = {
+  'fw-border': '#cfd3dc',
+  'fw-bg': '#fff',
+  'fw-fg': '#1b1d24',
+  'fw-muted': '#626877',
+  'fw-accent': { light: '#4f46e5', dark: '#8b85ff' },
+  'fw-accent-fg': '#fff',
+  'fw-error': '#c62828',
+}
+
+describe('coverPlan', () => {
+  const area = (block: { w: number; h: number }) => block.w * block.h
+
+  it('uses 3 to 5 identity colours, and no state colour or page colour', () => {
+    for (const colors of [SHADCN, FORMWRIGHT]) {
+      const plan = coverPlan(coverModel(colors))
+      expect(plan.blocks.length).toBeGreaterThanOrEqual(3)
+      expect(plan.blocks.length).toBeLessThanOrEqual(5)
+      const tokens = plan.blocks.map(block => block.token)
+      expect(new Set(tokens).size).toBe(tokens.length)
+      for (const token of tokens) {
+        expect(token).not.toMatch(/destructive|error|danger|warning|success/)
+        expect(token).not.toMatch(/background|-bg$|primary-foreground|accent-fg/)
+      }
+    }
+    expect(coverPlan(coverModel(SHADCN)).blocks[0]!.token).toBe('primary')
+    expect(coverPlan(coverModel(FORMWRIGHT)).blocks[0]!.token).toBe('fw-accent')
+  })
+
+  it('leaves out a colour with the value of the page background: it does not show', () => {
+    const plan = coverPlan(
+      coverModel({
+        ...SHADCN,
+        background: { light: '#ffffff', dark: '#000000' },
+        card: { light: '#ffffff', dark: '#111111' },
+        input: '#ffffff',
+      }),
+    )
+    expect(plan.blocks.map(block => block.token)).not.toContain('card')
+    expect(plan.blocks.map(block => block.token)).not.toContain('input')
+  })
+
+  it('keeps a state colour small when the system has few other colours', () => {
+    const plan = coverPlan(
+      coverModel({ background: '#fff', primary: '#123456', foreground: '#000', error: '#c00' }),
+    )
+    const state = plan.blocks.find(block => block.token === 'error')!
+    expect(plan.blocks.at(-1)).toBe(state)
+    for (const block of plan.blocks.filter(other => other !== state))
+      expect(area(state)).toBeLessThan(area(block))
+  })
+
+  it('makes blocks of unequal size, with the largest first, all right of x = 480', () => {
+    const plan = coverPlan(coverModel(SHADCN, { spacing: { 'space-2': '8px' } }))
+    const areas = plan.blocks.map(area)
+    expect(new Set(areas).size).toBe(areas.length)
+    expect(Math.max(...areas)).toBe(areas[0])
+    for (const shape of [...plan.blocks, ...plan.pattern.units]) {
+      expect(shape.x).toBeGreaterThanOrEqual(480)
+    }
+  })
+
+  it('takes the sides from the spacing scale and the corners from the radius tokens', () => {
+    const plan = coverPlan(
+      coverModel(SHADCN, { spacing: { gap: '0.375rem' }, radius: { r: '4px' } }),
+    )
+    expect(plan.unit).toBe(6)
+    for (const block of plan.blocks) {
+      expect(block.w % 6).toBe(0)
+      expect(block.h % 6).toBe(0)
+      expect(block.rx).toBe(4)
+    }
+    expect(coverPlan(coverModel(SHADCN)).unit).toBe(8)
+  })
+
+  it('chooses one pattern from the radius: pills for round corners, a dot grid for small ones', () => {
+    const round = coverPlan(coverModel(SHADCN, { radius: { radius: '9999px' } }))
+    expect(round.pattern.kind).toBe('pills')
+    const square = coverPlan(coverModel(SHADCN, { radius: { radius: '0.25rem' } }))
+    expect(square.pattern.kind).toBe('dots')
+    const none = coverPlan(coverModel(SHADCN))
+    expect(none.pattern.kind).toBe('dots')
+    for (const plan of [round, square, none]) {
+      expect(plan.pattern.units.length).toBeGreaterThanOrEqual(12)
+      expect(plan.pattern.units.length).toBeLessThanOrEqual(60)
+    }
+  })
+
+  it('sizes the name from 64 to 120 px, so that its longest line fits in 440 px', () => {
+    for (const title of ['Jig', 'Acme UI', 'Formwright', 'Joinery design system for forms']) {
+      const { name } = coverPlan(coverModel(SHADCN, { title }))
+      expect(name.fontSize).toBeGreaterThanOrEqual(64)
+      expect(name.fontSize).toBeLessThanOrEqual(120)
+      expect(name.lines.join(' ')).toBe(title)
+      const longest = Math.max(...name.lines.map(line => line.length))
+      expect(longest * name.em * name.fontSize).toBeLessThanOrEqual(440)
+    }
+    expect(coverPlan(coverModel(SHADCN, { title: 'Jig' })).name.fontSize).toBe(120)
+  })
+
+  it('writes a cover with token classes and the derivation as a comment', () => {
+    const out = mkdtempSync(join(tmpdir(), 'jig-cover-'))
+    writeDesignSystem(out, coverModel(SHADCN))
+    const html = readFileSync(join(out, 'project/components/Cover/preview.html'), 'utf8')
+    expect(html.split('\n')[0]).toBe('<!-- @dsCard height=288 -->')
+    expect(html).toMatch(
+      /<!-- Cover derivation[\s\S]*Blocks[\s\S]*Arrangement[\s\S]*Pattern[\s\S]*Scales[\s\S]*-->\s*<svg/,
+    )
+    expect(html).toContain('.c-primary { fill: var(--primary); }')
+    expect(html).toContain('class="c-primary"')
+    expect(html).not.toMatch(/fill: (#|rgb|oklch)/)
+    expect(html).toContain('.cover-text { font-family: system-ui, sans-serif;')
   })
 })

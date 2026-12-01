@@ -409,3 +409,12 @@ Decisions that the work changed. Each has the reason.
   and the controls. So it works on builds made with an older Jig, such as the Joinery and
   Formwright stories. A preview is a static rendition, because Jig components are Ember, not
   React. The build does not list the actions of a story, so the export does not have them.
+- **The docs page lists actions, and the export reads them (2026-12-01).** This replaces the
+  last sentence of the entry above. Each story on a docs page has an "Actions" table (name and
+  description) next to its "Controls" table, and `createStoryActions` takes
+  `{ descriptions }` as a second argument. A docs page section has
+  `data-jig-docs-actions-listed`, so the export can tell an older build. For an older build,
+  "Not exported" lists the actions, as before. The cover is now a plan from the tokens
+  (`coverPlan`): unequal blocks in the identity colours, without the state colours, a pattern
+  that the radius chooses, and a name size that fits 440px. The e2e test gives the Google
+  Fonts requests an empty stylesheet, so it does not need the network.

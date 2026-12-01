@@ -39,6 +39,18 @@ Each control has a `label`, a `defaultValue` and an optional `description`. A ch
 the story in place: the component keeps its state. The URL holds the values, so a link opens
 the same state.
 
+## Actions
+
+Each action of `createStoryActions` returns the line for the Actions panel. A second argument
+gives each action a description, and the docs page shows it next to the action's name:
+
+```ts
+createStoryActions(
+  { onChange: (count: number) => `count is ${count}` },
+  { descriptions: { onChange: 'Called with the new count.' } },
+)
+```
+
 ## Parameters and decorators
 
 `parameters`: `layout` (`padded`, `centered` or `fullscreen`), `viewport`, `background`,
@@ -47,6 +59,6 @@ the same state.
 
 ## Docs pages
 
-Each folder of stories gets a **Docs** page with its stories, controls and source. A
+Each folder of stories gets a **Docs** page with its stories, controls, actions and source. A
 `*.docs.md` file with `title: <folder>` in its front matter adds prose. A docs file whose
 title has no stories is a page of its own, as this one is.

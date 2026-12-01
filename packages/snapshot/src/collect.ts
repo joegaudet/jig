@@ -7,6 +7,7 @@ import {
   mapTokens,
   tokenName,
   writeDesignSystem,
+  type ComponentAction,
   type ComponentControl,
   type ComponentModel,
   type ComponentStory,
@@ -43,6 +44,10 @@ interface DocsSection {
   name: string
   prose: string
   controls: string[][]
+  /** Each row of its actions table: the name and the description. */
+  actions: string[][]
+  /** The docs page lists actions. The docs pages of an older Jig do not. */
+  actionsListed: boolean
 }
 
 /** What the canvas page shows: the story, or a docs page. Runs in the browser. */
@@ -65,9 +70,14 @@ function readStory(): {
         sections: [...docs.querySelectorAll('[data-jig-docs-story]')].map(section => ({
           name: section.getAttribute('data-jig-docs-story') ?? '',
           prose: text(section.querySelector('[data-jig-docs-story-prose] p')),
-          controls: [...section.querySelectorAll(':scope > table tbody tr')].map(row =>
-            [...row.querySelectorAll('td')].map(cell => text(cell)),
-          ),
+          // An older Jig has one table, the controls, without an attribute.
+          controls: [
+            ...section.querySelectorAll(':scope > table:not([data-jig-docs-actions]) tbody tr'),
+          ].map(row => [...row.querySelectorAll('td')].map(cell => text(cell))),
+          actions: [
+            ...section.querySelectorAll(':scope > table[data-jig-docs-actions] tbody tr'),
+          ].map(row => [...row.querySelectorAll('td')].map(cell => text(cell))),
+          actionsListed: section.hasAttribute('data-jig-docs-actions-listed'),
         })),
       },
     }
@@ -448,7 +458,7 @@ export async function exportDesignSystem({
         if (used.has(id)) id = identifier(group) + id
         for (let n = 2; used.has(id); n++) id = `${componentName(path)}${n}`
         used.add(id)
-        component = { name: id, group, path, stories: [], controls: [] }
+        component = { name: id, group, path, stories: [], controls: [], actions: [] }
         components.set(path, component)
       }
       component.stories.push(story)
@@ -473,10 +483,27 @@ export async function exportDesignSystem({
           },
         ),
       )
+      component.actions = component.stories.flatMap(story =>
+        (sections.get(story.name)?.actions ?? []).map(
+          ([action = '', description = '']): ComponentAction => ({
+            story: story.name,
+            name: action,
+            description,
+          }),
+        ),
+      )
     }
 
     for (const story of failed) notExported.push(`The story "${story}": it failed in the canvas.`)
-    notExported.push('The actions of the stories: the static build does not list them.')
+    const unlisted = stories.filter(story => !sections.get(story.name)?.actionsListed)
+    if (unlisted.length === stories.length && stories.length)
+      notExported.push(
+        'The actions of the stories: the docs pages of this build do not list them. ' +
+          'Build the stories again with a newer Jig to export them.',
+      )
+    else
+      for (const story of unlisted)
+        notExported.push(`The actions of the story "${story.name}": it has no docs page.`)
     const files = writeDesignSystem(out, {
       title: name,
       tokens,

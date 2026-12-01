@@ -8,9 +8,10 @@ export const story = {
     size: { type: 'select', label: 'Size', defaultValue: 'md', options: ['sm', 'md', 'lg'] },
     disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
   }),
-  actions: createStoryActions({
-    onClick: () => 'clicked',
-  }),
+  actions: createStoryActions(
+    { onClick: () => 'clicked' },
+    { descriptions: { onClick: 'Called when the button is clicked.' } },
+  ),
 }
 
 export const template = <template>

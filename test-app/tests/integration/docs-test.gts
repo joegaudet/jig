@@ -45,13 +45,32 @@ module('Integration | docs pages', function (hooks) {
     assert.dom('[data-jig-docs-story="UI/Button"] button.demo-button').hasText('Save')
     assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('href', './#/story/UI/Button')
     assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('target', '_top')
-    assert.dom('[data-jig-docs-story="UI/Button"] tbody tr').exists({ count: 3 })
+    assert.dom('[data-jig-docs-story="UI/Button"] [data-jig-docs-controls] tbody tr').exists({ count: 3 })
     assert
-      .dom('[data-jig-docs-story="UI/Button"] tbody tr:first-child')
+      .dom('[data-jig-docs-story="UI/Button"] [data-jig-docs-controls] tbody tr:first-child')
       .includesText('label')
       .includesText('string')
       .includesText('Save')
     assert.dom('[data-jig-docs-story="UI/Button"] details pre').includesText("name: 'UI/Button'")
+  })
+
+  test('a docs page lists the actions of each story, with their descriptions', async function (assert) {
+    await show(this.owner, 'UI/Docs')
+    const button = '[data-jig-docs-story="UI/Button"]'
+    assert.dom(`${button} [data-jig-docs-actions] caption`).hasText('Actions')
+    assert.dom(`${button} [data-jig-docs-actions] tbody tr`).exists({ count: 1 })
+    assert
+      .dom(`${button} [data-jig-docs-actions] tbody tr`)
+      .includesText('onClick')
+      .includesText('Called when the button is clicked.')
+    assert.dom(`${button} [data-jig-docs-controls] caption`).hasText('Controls')
+    const counter = '[data-jig-docs-story="UI/Counter"]'
+    assert.dom(`${counter} [data-jig-docs-actions] tbody tr`).exists({ count: 1 })
+    assert.dom(`${counter} [data-jig-docs-actions] tbody td:last-child`).hasText('')
+    assert
+      .dom('[data-jig-docs-story="UI/Disclosure"]')
+      .hasAttribute('data-jig-docs-actions-listed', '', 'a story without actions says so too')
+    assert.dom('[data-jig-docs-story="UI/Disclosure"] [data-jig-docs-actions]').doesNotExist()
   })
 
   test('a story with setup is not shown inline: the page links to it', async function (assert) {

@@ -253,6 +253,12 @@ export interface ComponentControl {
   options?: string[]
 }
 
+export interface ComponentAction {
+  story: string
+  name: string
+  description: string
+}
+
 export interface ComponentModel {
   name: string
   group: string
@@ -262,6 +268,8 @@ export interface ComponentModel {
   summary?: string
   stories: ComponentStory[]
   controls: ComponentControl[]
+  /** The actions of its stories, from the docs pages. */
+  actions: ComponentAction[]
 }
 
 export interface DesignSystemModel {
@@ -299,12 +307,25 @@ const fontLinks = (fonts: string[]) =>
 
 const MAX_PREVIEW = 256 * 1024
 
-/** The page colours: the `background` and `foreground` tokens, else the system colours. */
+const BACKGROUND = /^(?:[\w.]+-)?(?:background|bg)$/
+const INK = /^(?:[\w.]+-)?(?:foreground|fg|ink)$/
+
+/** The token with the shortest name that matches: `fw-fg` before `fw-accent-fg`. */
+function shortest(names: string[], pattern: RegExp): string | undefined {
+  return names.filter(name => pattern.test(name)).sort((a, b) => a.length - b.length)[0]
+}
+
+/**
+ * The page colours: the `background` and `foreground` tokens (or `*-bg` and `*-fg`), else the
+ * system colours.
+ */
 function pageColors(tokens: TokensJson): { background: string; foreground: string } {
-  const has = (name: string) => tokens.color.tokens.some(token => token.name === name)
+  const names = tokens.color.tokens.map(token => token.name)
+  const background = shortest(names, BACKGROUND)
+  const foreground = shortest(names, INK)
   return {
-    background: has('background') ? 'var(--background)' : 'Canvas',
-    foreground: has('foreground') ? 'var(--foreground)' : 'CanvasText',
+    background: background ? `var(--${background})` : 'Canvas',
+    foreground: foreground ? `var(--${foreground})` : 'CanvasText',
   }
 }
 
@@ -366,6 +387,14 @@ function componentReadme(component: ComponentModel): string {
     for (const control of component.controls) {
       lines.push(
         `| ${cell(caption(component, control.story))} | \`${cell(control.name)}\` | \`${cell(control.type)}\` | \`${cell(control.defaultValue)}\` | ${cell((control.options ?? []).join(', '))} | ${cell(control.description)} |`,
+      )
+    }
+  }
+  if (component.actions.length) {
+    lines.push('', '## Actions', '', '| Story | Action | Description |', '|---|---|---|')
+    for (const action of component.actions) {
+      lines.push(
+        `| ${cell(caption(component, action.story))} | \`${cell(action.name)}\` | ${cell(action.description)} |`,
       )
     }
   }
@@ -442,59 +471,223 @@ function readme(model: DesignSystemModel): string {
   return lines.join('\n')
 }
 
-const PREFERRED = [
-  'primary',
-  'secondary',
-  'accent',
-  'destructive',
-  'ring',
-  'muted',
-  'foreground',
-  'border',
+const STATE = /destructive|error|danger|warning|success/
+const TEXT = /(?:^|-)(?:foreground|fg)$/
+const PRIMARY = [/^(?:[\w.]+-)?primary$/, /^(?:[\w.]+-)?brand$/, /^(?:[\w.]+-)?accent$/]
+const ACCENT = /(?:^|-)(?:accent|secondary|ring|focus|highlight|info|link|chart-\d+)$/
+const TINT = /(?:^|-)(?:muted|tint|subtle|card|surface|border|input)$/
+
+/** A length token in px: `0.625rem` is 10. A value that is not a length is NaN. */
+function px(value: Token['value']): number {
+  const text = String(value).trim()
+  const n = parseFloat(text)
+  return /r?em$/.test(text) ? n * 16 : /(?:px|\d)$/.test(text) ? n : NaN
+}
+
+/** A rectangle of the cover, in the 960 × 288 layout. */
+export interface CoverShape {
+  x: number
+  y: number
+  w: number
+  h: number
+  rx: number
+}
+
+export interface CoverPlan {
+  /** The colour blocks, largest first. `token` is a colour token. */
+  blocks: (CoverShape & { token: string; role: string })[]
+  arrangement: string
+  pattern: {
+    kind: 'pills' | 'dots'
+    token: string
+    step: number
+    why: string
+    units: CoverShape[]
+  }
+  /** The spacing step that the sides are multiples of, in px. */
+  unit: number
+  /** The corner radius of the blocks, in px. */
+  radius: number
+  /** The lines of the name, its size in px, and the width of one character in em. */
+  name: { lines: string[]; fontSize: number; em: number }
+}
+
+// The slots of "a tall slab with satellites", largest first, for a unit of 8px. The slab
+// bleeds off the top edge. The last slot bleeds off the top and the right edges.
+const SLOTS = [
+  { x: 528, y: -24, w: 192, h: 280 },
+  { x: 744, y: 40, w: 144, h: 128 },
+  { x: 744, y: 192, w: 88, h: 72 },
+  { x: 904, y: -24, w: 96, h: 56 },
 ]
+// The pattern is in this box, below the second block.
+const PATTERN_BOX = { x: 848, y: 192, w: 104, h: 80 }
+const NAME_WIDTH = 440
+// A wide estimate of the width of one bold character, in em, so that the name fits.
+const NAME_EM = 0.62
+
+function patternUnits(kind: 'pills' | 'dots', step: number): CoverShape[] {
+  const units: CoverShape[] = []
+  const { x, y, w, h } = PATTERN_BOX
+  if (kind === 'dots') {
+    const d = Math.max(2, Math.round(step / 4))
+    for (let top = 0; top + d <= h; top += step)
+      for (let left = 0; left + d <= w; left += step)
+        units.push({ x: x + left, y: y + top, w: d, h: d, rx: d / 2 })
+  } else {
+    // Rows of pills. Each second row moves one step to the right.
+    const ph = Math.round(step / 2)
+    const pw = Math.round(step * 1.5)
+    for (let row = 0, top = 0; top + ph <= h; row++, top += step)
+      for (let left = (row % 2) * step; left + pw <= w; left += step * 2)
+        units.push({ x: x + left, y: y + top, w: pw, h: ph, rx: ph / 2 })
+  }
+  return units
+}
+
+/** Puts the words of the name in lines of `max` characters or fewer. */
+function wrap(text: string, max: number): string[] {
+  const lines: string[] = []
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines.at(-1)
+    if (last !== undefined && last.length + 1 + word.length <= max)
+      lines[lines.length - 1] = `${last} ${word}`
+    else lines.push(word)
+  }
+  return lines.length ? lines : [text]
+}
+
+/**
+ * The cover, from the tokens: the identity colours as blocks of unequal size, one pattern
+ * that the radius chooses, and the size of the name. The renderer only draws this plan.
+ */
+export function coverPlan(model: DesignSystemModel): CoverPlan {
+  const tokens = model.tokens.color.tokens
+  const byName = new Map(tokens.map(token => [token.name, token]))
+  const resolve = (name: string, depth = 0): Token['value'] | undefined => {
+    const value = byName.get(name)?.value
+    const alias = typeof value === 'string' ? /^\{(.+)\}$/.exec(value)?.[1] : undefined
+    return alias && depth < 8 ? resolve(alias, depth + 1) : value
+  }
+  const valueOf = (name: string) => JSON.stringify(resolve(name))
+  const themes = model.tokens.color.themes.map(theme => theme.id)
+  const inTheme = (name: string, theme: string) => {
+    const value = resolve(name)
+    return typeof value === 'string' ? value : (value?.[theme] ?? value?.[themes[0] ?? ''])
+  }
+  const names = tokens.map(token => token.name)
+  const ink = shortest(names, INK)
+  const page = shortest(names, BACKGROUND)
+  // The page colour and the text colour of another colour (`primary-foreground`) are not
+  // identity colours.
+  // A block in the colour of the page, in one of the themes, does not show.
+  const onPage = (name: string) =>
+    page !== undefined && themes.some(theme => inTheme(name, theme) === inTheme(page, theme))
+  const usable = names.filter(
+    name => name !== page && !onPage(name) && !(TEXT.test(name) && name !== ink),
+  )
+  const plain = usable.filter(name => !STATE.test(name))
+  const primary = PRIMARY.map(pattern => shortest(plain, pattern)).find(Boolean)
+  const picked: { token: string; role: string }[] = []
+  const seen = new Set<string>()
+  const add = (token: string | undefined, role: string) => {
+    if (!token || picked.length >= SLOTS.length || seen.has(valueOf(token))) return
+    seen.add(valueOf(token))
+    picked.push({ token, role })
+  }
+  add(primary, 'primary')
+  add(ink, 'ink')
+  add(
+    plain.find(name => ACCENT.test(name) && !seen.has(valueOf(name))),
+    'accent',
+  )
+  add(
+    plain.find(name => TINT.test(name) && !seen.has(valueOf(name))),
+    'tint',
+  )
+  for (const name of plain) add(name, 'other')
+  // A state colour is on the cover only when there are too few other colours. Then it is
+  // last, in the smallest slot.
+  for (const name of usable.filter(name => STATE.test(name)))
+    if (picked.length < 3) add(name, 'state')
+
+  const steps = model.tokens.spacing.tokens
+    .map(token => px(token.value))
+    .filter(n => n >= 2)
+    .sort((a, b) => a - b)
+  let unit = steps[0] ?? 8
+  while (unit > 24) unit /= 2
+  const radii = model.tokens.radius.tokens.map(token => px(token.value)).filter(n => n >= 0)
+  const radius = radii.length ? Math.max(...radii) : 0
+  const snap = (n: number) => Math.max(unit, Math.round(n / unit) * unit)
+  const blocks = picked.map(({ token, role }, i) => {
+    const slot = SLOTS[i]!
+    const w = snap(slot.w)
+    const h = snap(slot.h)
+    return {
+      token,
+      role,
+      x: Math.ceil(slot.x / unit) * unit,
+      y: Math.round(slot.y / unit) * unit,
+      w,
+      h,
+      rx: Math.min(radius, w / 2, h / 2),
+    }
+  })
+
+  const kind = radius >= 12 ? 'pills' : 'dots'
+  const fits = (step: number) => {
+    const count = patternUnits(kind, step).length
+    return count >= 12 && count <= 60
+  }
+  const step = [...steps, 16].find(fits) ?? 16
+
+  const lines = wrap(model.title, Math.floor(NAME_WIDTH / (NAME_EM * 64)))
+  const longest = Math.max(...lines.map(line => line.length))
+  // shortcut: a word of more than 11 characters stays at 64px and can be wider than 440px.
+  // Break the word if a system has such a name.
+  const fontSize = Math.min(120, Math.max(64, Math.floor(NAME_WIDTH / (NAME_EM * longest))))
+  return {
+    blocks,
+    arrangement: 'a tall slab with satellites',
+    pattern: {
+      kind,
+      token: ink ?? blocks[0]?.token ?? '',
+      step,
+      why: `the largest radius is ${radius}px, so the corners are ${kind === 'pills' ? 'round' : 'small'}`,
+      units: patternUnits(kind, step),
+    },
+    unit,
+    radius,
+    name: { lines, fontSize, em: NAME_EM },
+  }
+}
+
+const fillClass = (token: string) => `c-${token.replace(/[^A-Za-z0-9_-]/g, '-')}`
+const shape = (box: CoverShape, token: string) =>
+  `<rect class="${fillClass(token)}" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="${box.rx}"/>`
 
 function cover(model: DesignSystemModel): string {
-  const colors = model.tokens.color.tokens.map(token => token.name)
-  const has = (name: string) => colors.includes(name)
-  const picks = [
-    ...PREFERRED.filter(has),
-    ...colors.filter(name => !PREFERRED.includes(name) && name !== 'background'),
-  ]
-  // Blocks of the same colour show nothing new.
-  const seen = new Set<string>()
-  const blocks = picks
-    .filter(name => {
-      const value = JSON.stringify(
-        model.tokens.color.tokens.find(token => token.name === name)?.value,
-      )
-      if (seen.has(value)) return false
-      seen.add(value)
-      return true
-    })
-    .slice(0, 5)
-  const radiusToken = model.tokens.radius.tokens[0]
-  const radius = radiusToken
-    ? String(radiusToken.value).endsWith('rem')
-      ? parseFloat(String(radiusToken.value)) * 16
-      : parseFloat(String(radiusToken.value)) || 0
-    : 8
-  const fill = (name: string | undefined, fallback: string) => (name ? `var(--${name})` : fallback)
+  const plan = coverPlan(model)
   const { background, foreground } = pageColors(model.tokens)
-  const muted = fill(
-    has('muted-foreground') ? 'muted-foreground' : has('foreground') ? 'foreground' : undefined,
-    'CanvasText',
+  const names = model.tokens.color.tokens.map(token => token.name)
+  const muted = shortest(names, /^(?:[\w.]+-)?muted-(?:foreground|fg)$/)
+  const used = [...new Set([...plan.blocks.map(block => block.token), plan.pattern.token])].filter(
+    Boolean,
   )
-  const width = blocks.length ? (448 - 12 * (blocks.length - 1)) / blocks.length : 0
-  const rects = blocks
-    .map(
-      (name, i) =>
-        `<rect x="${(480 + i * (width + 12)).toFixed(1)}" y="32" width="${width.toFixed(1)}" height="160" rx="${radius}" style="fill: var(--${name})"/>`,
-    )
+  const classes = used.map(token => `.${fillClass(token)} { fill: var(--${token}); }`).join('\n')
+  const { pattern } = plan
+  const { families } = model.tokens.type
+  const derivation = [
+    'Cover derivation (Jig).',
+    `Blocks, largest first: ${plan.blocks.map(block => `${block.token} (${block.role}, ${block.w}x${block.h})`).join(', ')}.`,
+    `Arrangement: ${plan.arrangement}, right of x = 480. The slab and the last block bleed off the edges.`,
+    `Pattern: ${pattern.kind === 'pills' ? 'rows of pills' : 'a dot grid'}, ${pattern.units.length} units in ${pattern.token}, at a step of ${pattern.step}px, because ${pattern.why}.`,
+    `Scales: the sides are multiples of ${plan.unit}px (${model.tokens.spacing.tokens.length ? 'the smallest spacing token' : 'there are no spacing tokens, so 8px'}). The corners are ${plan.radius}px (the largest radius token).`,
+    `Name: ${plan.name.fontSize}px, so that its longest line fits in 440px.`,
+  ]
     .join('\n')
-  const dots = Array.from({ length: 12 }, (_, i) => {
-    const size = 8 + (i % 4) * 4
-    return `<rect x="${480 + i * 38}" y="${232 - size / 2}" width="${size}" height="${size}" rx="${Math.min(radius, size / 2)}" style="fill: ${fill(blocks[i % Math.max(1, blocks.length)], 'CanvasText')}"/>`
-  }).join('\n')
+    .replace(/--/g, '-')
   return `<!-- @dsCard height=288 -->
 <!doctype html>
 <html lang="en">
@@ -504,18 +697,24 @@ function cover(model: DesignSystemModel): string {
 ${fontLinks(model.fonts)}
 <style>
 body { margin: 0; width: 960px; height: 288px; position: relative; overflow: hidden; background: ${background}; }
-.cover-text { position: absolute; left: 40px; bottom: 32px; max-width: 440px; }
-.cover-name { margin: 0; font-size: 64px; line-height: 1; font-weight: 700; color: ${foreground}; }
-.cover-tagline { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: ${muted}; }
+svg { position: absolute; left: 0; top: 0; }
+${classes}
+.cover-pattern { opacity: 0.5; }
+.cover-text { font-family: ${families.display ?? families.sans ?? 'system-ui, sans-serif'}; position: absolute; left: 40px; bottom: 32px; max-width: 440px; }
+.cover-name { margin: 0; font-size: ${plan.name.fontSize}px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; color: ${foreground}; }
+.cover-tagline { margin: 12px 0 0; font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ${muted ? `var(--${muted})` : foreground}; }
 </style>
 </head>
 <body>
+<!-- ${derivation} -->
 <svg width="960" height="288" viewBox="0 0 960 288" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-${rects}
-${dots}
+${plan.blocks.map(block => shape(block, block.token)).join('\n')}
+<g class="cover-pattern">
+${pattern.units.map(unit => shape(unit, pattern.token)).join('\n')}
+</g>
 </svg>
 <div class="cover-text">
-<h1 class="cover-name">${escape(model.title)}</h1>
+<h1 class="cover-name">${plan.name.lines.map(escape).join('<br>')}</h1>
 <p class="cover-tagline">${escape(`${plural(model.components.length, 'component')} and ${plural(model.tokens.color.tokens.length, 'colour token')}, exported by Jig.`)}</p>
 </div>
 </body>

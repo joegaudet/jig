@@ -31,6 +31,7 @@ const DOCS_CSS = `
 [data-jig-docs] table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.9rem; }
 [data-jig-docs] th, [data-jig-docs] td { padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
 [data-jig-docs] th { font-weight: 600; border-bottom-width: 2px; }
+[data-jig-docs] caption { padding-bottom: 0.25rem; font-weight: 600; text-align: left; }
 `
 
 const lastSegment = (path: string) => path.slice(path.lastIndexOf('/') + 1)
@@ -45,6 +46,12 @@ const controlsOf = (module: StoryModule) =>
     defaultValue: JSON.stringify(control.defaultValue),
     description: control.description ?? '',
   }))
+
+const actionsOf = (module: StoryModule) => {
+  const actions = module.story.actions
+  const descriptions = actions?.__descriptions ?? {}
+  return Object.keys(actions ?? {}).map(name => ({ name, description: descriptions[name] ?? '' }))
+}
 
 const asComponent = (value: unknown) => value as ComponentLike
 const hasSetup = (module: StoryModule) => module.story.setup !== undefined
@@ -97,7 +104,8 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
         </div>
       {{/if}}
       {{#each @stories key="name" as |entry|}}
-        <section data-jig-docs-story={{entry.name}} style="margin-top: 2.5rem;">
+        {{! data-jig-docs-actions-listed: this page lists the actions, so a story without the table has none. }}
+        <section data-jig-docs-story={{entry.name}} data-jig-docs-actions-listed style="margin-top: 2.5rem;">
           <h2 style="display: flex; gap: 1rem; align-items: baseline;">
             {{lastSegment entry.name}}
             <a href={{hrefFor entry.name}} target="_top" style="font-size: 0.875rem; font-weight: 400;">Open the story</a>
@@ -112,7 +120,8 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
           </div>
           {{#let (controlsOf entry.module) as |controls|}}
             {{#if controls.length}}
-              <table>
+              <table data-jig-docs-controls>
+                <caption>Controls</caption>
                 <thead>
                   <tr><th scope="col">Control</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr>
                 </thead>
@@ -124,6 +133,21 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
                       <td><code>{{control.defaultValue}}</code></td>
                       <td>{{control.description}}</td>
                     </tr>
+                  {{/each}}
+                </tbody>
+              </table>
+            {{/if}}
+          {{/let}}
+          {{#let (actionsOf entry.module) as |actions|}}
+            {{#if actions.length}}
+              <table data-jig-docs-actions>
+                <caption>Actions</caption>
+                <thead>
+                  <tr><th scope="col">Action</th><th scope="col">Description</th></tr>
+                </thead>
+                <tbody>
+                  {{#each actions as |action|}}
+                    <tr><td><code>{{action.name}}</code></td><td>{{action.description}}</td></tr>
                   {{/each}}
                 </tbody>
               </table>

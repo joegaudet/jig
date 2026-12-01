@@ -25,9 +25,21 @@ after(async () => {
   server?.close()
 })
 
+/**
+ * A new page. A request to Google Fonts gets an empty stylesheet, so the tests do not use the
+ * network: the pages keep their font links, and offline a failed font is not an error.
+ */
+async function newPage(options) {
+  const next = await browser.newPage(options)
+  await next.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, route =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  )
+  return next
+}
+
 /** A new page for each test, with the errors that the page logs. */
 async function open(hash = '') {
-  page = await browser.newPage()
+  page = await newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(url + hash)
@@ -124,7 +136,7 @@ test('a link in a story does not replace the story', async () => {
 })
 
 test('the canvas page alone shows one story: the URL for screenshots', async () => {
-  page = await browser.newPage()
+  page = await newPage()
   await page.goto(
     `${url}?jig-canvas&story=UI/Button&args=${encodeURIComponent('{"label":"Alone"}')}`,
   )
@@ -301,13 +313,22 @@ test('jig-design-system exports the stories and tokens, and a kitchen sink that 
     /^<!-- @dsCard group="UI" height=\d+ subtitle="Counter, Adds twice" -->$/,
   )
   assert.match(read('components/Counter/README.md'), /\| `step` \| `number` \| `1` \|/)
+  assert.match(
+    read('components/Button/README.md'),
+    /## Actions[\s\S]*\| Button \| `onClick` \| Called when the button is clicked\. \|/,
+  )
+  assert.match(read('components/Counter/README.md'), /\| Counter \| `onChange` \|/)
+  assert.ok(!report.notExported.some(item => item.includes('actions')), report.notExported)
+  assert.match(read('components/Cover/preview.html'), /<!-- Cover derivation/)
   const all = readdirSync(project, { recursive: true }).map(String)
   for (const name of ['manifest.json', 'tokens.css', 'api']) assert.ok(!all.includes(name), name)
 
-  page = await browser.newPage()
+  page = await newPage()
   const errors = []
   page.on('console', message => message.type() === 'error' && errors.push(message.text()))
   page.on('pageerror', error => errors.push(error.message))
+  const sink = readFileSync(join(out, 'kitchen-sink.html'), 'utf8')
+  assert.match(sink, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\//)
   await page.goto(pathToFileURL(join(out, 'kitchen-sink.html')).href)
   const shown = await page
     .locator('[data-jig-ks-story]')
@@ -321,7 +342,7 @@ test('jig-design-system exports the stories and tokens, and a kitchen sink that 
 })
 
 test('the showcase mode plays a story at a visible pace, with a caption and a cursor, in a loop', async () => {
-  page = await browser.newPage()
+  page = await newPage()
   await page.goto(`${url}?jig-canvas&showcase&story=${encodeURIComponent('UI/Counter/Adds twice')}`)
   const caption = page.locator('[data-jig-caption]')
   await caption.getByText('counter.add(2)').waitFor()
@@ -334,7 +355,7 @@ test('the showcase mode plays a story at a visible pace, with a caption and a cu
 })
 
 test('with reduced motion, the showcase plays once and stops', async () => {
-  page = await browser.newPage({ reducedMotion: 'reduce' })
+  page = await newPage({ reducedMotion: 'reduce' })
   await page.goto(`${url}?jig-canvas&showcase&story=${encodeURIComponent('UI/Counter/Adds twice')}`)
   await page.getByRole('status').getByText('4').waitFor()
   await page.waitForTimeout(4000)
@@ -343,7 +364,7 @@ test('with reduced motion, the showcase plays once and stops', async () => {
 })
 
 test('<jig-showcase> embeds a story of a Jig build in any page', async () => {
-  page = await browser.newPage()
+  page = await newPage()
   await page.setContent(
     `<jig-showcase src="${url}" story="UI/Button" args='{"label":"Embedded"}' title="A button"></jig-showcase>`,
   )
@@ -364,7 +385,7 @@ test('the landing page plays its hero story from the guide build', async () => {
   assert.ok(existsSync(resolve(site, 'guide/index.html')), 'Run `pnpm site:build` first.')
   const { server: siteServer, url: siteUrl } = await serve(site, '/jig/')
   try {
-    page = await browser.newPage()
+    page = await newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(siteUrl)

@@ -31,5 +31,7 @@ The command opens each story's canvas alone, and writes:
 - `design-system/kitchen-sink.html`: one page with every story and the CSS in it. It opens from
   the file system.
 
-A story that fails, a value that the format does not take and the stories' actions are listed
-under "Not exported" in the README. In code: `exportDesignSystem({ dist, out, title })`.
+Each component README lists the controls and the actions of its stories, from the docs pages.
+A story that fails and a value that the format does not take are listed under "Not exported"
+in the README. A build from an older Jig has docs pages without actions, so its actions are
+listed there too. In code: `exportDesignSystem({ dist, out, title })`.

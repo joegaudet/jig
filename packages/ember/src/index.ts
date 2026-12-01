@@ -1,4 +1,9 @@
-export { createStoryActions, type StoryAction, type StoryActionsOf } from './actions.ts'
+export {
+  createStoryActions,
+  type StoryAction,
+  type StoryActionsOf,
+  type StoryActionsOptions,
+} from './actions.ts'
 export { createStoryProps, type StoryPropsOf } from './props.ts'
 export { Story, withDocs, type DocsOptions } from './docs.gts'
 export { mockServices } from './service-mocks.ts'

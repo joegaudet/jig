@@ -62,7 +62,11 @@ export type StoryProps<T extends ControlDefinitions = ControlDefinitions> = Reco
 > & { readonly __controls: T }
 
 /** The callbacks from `createStoryActions`. */
-export type StoryActions = Record<string, unknown> & { readonly __log: LogEntry[] }
+export type StoryActions = Record<string, unknown> & {
+  readonly __log: LogEntry[]
+  /** What each action means, by name, for the docs page. */
+  readonly __descriptions?: Record<string, string>
+}
 
 /** The `story` export of a `*.story.gts` file. */
 export interface StoryDefinition {
