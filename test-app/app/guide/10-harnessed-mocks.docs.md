@@ -64,9 +64,9 @@ export const story = {
 ## The Network panel and the guard
 
 The **Network** panel lists each request of the story: the method, the path, the status, the
-handler that answered and the time. A request that no handler answers goes on to the network
-guard. If `block` matches it, the guard blocks it: the row is red, the shell lists it, and the
-story test fails. Make sure that `block` covers your API.
+handler that answered and the time. A request that no handler answers fails at the network
+level, as the network guard does it: the row is red, the shell lists the request, and the
+story test fails. This is true also for a URL that `block` does not name.
 
 ## One mock system for each story
 

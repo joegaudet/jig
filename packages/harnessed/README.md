@@ -59,8 +59,8 @@ export const story = {
   come with any story that has mocks. A change installs the mocks again and shows the story
   again.
 - `play` receives the mock as `mocks`. `jigStoryTests` gives it too.
-- A request that no handler answers goes on to Jig's network guard. The guard blocks it, the
-  shell shows it, and the story test fails, as for a request with no mock.
+- A request that no handler answers fails at the network level. The shell shows it as
+  blocked, and the story test fails, as for a request that the network guard blocks.
 - The Network panel lists each request: method, path, status, handler and time. A blocked
   request is red.
 - A story with `mocks` and an `msw(...)` or `mirage(...)` setup fails: use one mock system.

@@ -15,3 +15,6 @@ export const story = {
 ```
 
 The server starts before the story renders and shuts down when the story goes.
+
+A story uses one mock system. A story with harnessed `mocks` (`@jig-ts/harnessed/mock`) and
+this setup fails with a clear message.

@@ -17,3 +17,7 @@ jigStoryTests({
 ```
 
 A story opts out with `parameters: { test: { skip: true } }`.
+
+With `harnessedMocks()` from `@jig-ts/harnessed/mock` in `plugins`, `play` receives the mock
+of the story as `mocks`, and `mocks: [...]` gives mocks to every story, as `startJig({ mocks })`
+does on the Jig page.

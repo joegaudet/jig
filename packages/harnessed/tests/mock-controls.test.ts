@@ -58,16 +58,18 @@ describe('mocksFor', () => {
 describe('mockOptionsFor', () => {
   const guard = () => {}
 
-  it('sends an unanswered request on to the network guard, and takes the latency control', () => {
-    expect(mockOptionsFor({ mockOptions: { latency: 200 } }, { [LATENCY_CONTROL]: 50 })).toEqual({
-      onUnhandled: 'bypass',
-      latency: 50,
-    })
+  it('uses the given unhandled policy, and takes the latency control', () => {
+    expect(
+      mockOptionsFor({ mockOptions: { latency: 200 } }, { [LATENCY_CONTROL]: 50 }, guard),
+    ).toEqual({ onUnhandled: guard, latency: 50 })
   })
 
   it('keeps the options of the story, and its own onUnhandled', () => {
-    expect(mockOptionsFor({ mockOptions: { onUnhandled: guard, scope: '/api/**' } }, {})).toEqual({
-      onUnhandled: guard,
+    const own = () => {}
+    expect(
+      mockOptionsFor({ mockOptions: { onUnhandled: own, scope: '/api/**' } }, {}, guard),
+    ).toEqual({
+      onUnhandled: own,
       scope: '/api/**',
     })
   })

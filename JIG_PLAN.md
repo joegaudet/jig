@@ -425,10 +425,11 @@ Decisions that the work changed. Each has the reason.
   - The mocks install from a new plugin hook, `setup(story, runner)`. It runs in the mocking
     phase of each story, before the setup functions of the app and the story. The `canvas` hook
     runs once only, so it cannot do the work for each story.
-  - `onUnhandled` is `'bypass'`. A request that no handler answers goes on to the network
-    guard, and the guard blocks it and reports it as it does today. The `'error'` policy makes
-    `resetMocks()` throw in the cleanup, and then the next story fails. So a request that
-    `block` does not match goes to the network: the guide tells the app to cover its API.
+  - `onUnhandled` is a policy of the plugin. It reports the request as `blocked` through the
+    runner, and fails it at the network level. The shell shows the alert and a red row, and
+    `jigStoryTests` fails the test, also for a URL that `block` does not name. The policy
+    makes `resetMocks()` throw in the cleanup, so the cleanup catches that error and logs it:
+    the failure belongs to the story that goes, not to the next story.
   - A change of the scenario, latency or offline control shows the story again from the canvas
     (`runner.show`). The shell's `loading` event now comes from any phase and starts a new run.
   - The Network panel is a component of `@jig-ts/ember` (`NetworkPanel`), because tsup in

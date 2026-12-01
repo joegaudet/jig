@@ -80,8 +80,7 @@ export const story = {
   the story's own mocks come after them and win.
 - A harness with `get mocks()` gives its mocks to each story that names it in `harness`.
 - `scenarios` adds a `mockScenario` select control. The first scenario is the default.
-- A request that no handler answers goes to the network guard. Make sure that `block` covers
-  the API, so that the guard blocks the request and the story test fails.
+- A request that no handler answers is blocked: the shell shows it, and the story test fails.
 - Do not use `mocks` and `msw(...)` or `mirage(...)` in one story. The story fails.
 
 ## Play functions and harnesses

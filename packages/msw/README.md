@@ -15,3 +15,6 @@ export const story = {
 The handlers run in the page through `@mswjs/interceptors`: no service worker file, so it
 works from any folder and in tests. A request that no handler answers goes on to Jig's
 network guard.
+
+A story uses one mock system. A story with harnessed `mocks` (`@jig-ts/harnessed/mock`) and
+this setup fails with a clear message.

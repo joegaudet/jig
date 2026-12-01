@@ -88,7 +88,7 @@ module('Integration | harnessed mocks', function (hooks) {
     }
     const requests = () =>
       reports.flatMap(r => (r.type === 'request' ? [r.request] : [])) as NetworkRequest[]
-    return { runner, show, finished, requests }
+    return { runner, show, finished, requests, reports }
   }
 
   test('a story whose mock answers: the component gets the data, the panel gets the request', async function (assert) {
@@ -119,22 +119,20 @@ module('Integration | harnessed mocks', function (hooks) {
     }
   })
 
-  test('a request that no handler answers goes to the network guard, which blocks it', async function (assert) {
-    const blocked: string[] = []
-    const restore = installNetworkGuard({
-      block: [/^\/api\//],
-      onBlocked: (method, url) => blocked.push(`${method} ${new URL(url).pathname}`),
-    })
-    try {
-      const { runner, show } = await stage(this.owner)
-      await show('Mock/Unhandled')
-      assert.dom('[data-testid="list-status"]').hasText('failed: 404')
-      assert.deepEqual(blocked, ['GET /api/other'])
-      await runner.clear()
-      runner.machine.stop()
-    } finally {
-      restore()
-    }
+  test('a request that no handler answers is blocked and reported, with no guard', async function (assert) {
+    const { runner, show, reports, requests } = await stage(this.owner)
+    await show('Mock/Unhandled')
+    assert.true(
+      find('[data-testid="list-status"]')?.textContent?.startsWith('failed:'),
+      'the request fails at the network level',
+    )
+    assert.deepEqual(
+      reports.flatMap(r => (r.type === 'blocked' ? [`${r.method} ${new URL(r.url).pathname}`] : [])),
+      ['GET /api/other'],
+    )
+    assert.deepEqual(requests(), [], 'the blocked report is its only row')
+    await runner.clear()
+    runner.machine.stop()
   })
 
   test('play receives the mock, and asserts on its calls', async function (assert) {

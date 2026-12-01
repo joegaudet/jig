@@ -94,6 +94,10 @@ export function jigStoryTests(options: StoryTestsOptions): void {
         const runner = new StoryRunner({
           owner: this.owner,
           registry,
+          // A request that no mock answers (`harnessedMocks()`) is blocked, as for the guard.
+          report: message => {
+            if (message.type === 'blocked') blocked.push(`${message.method} ${message.url}`)
+          },
           plugins: options.plugins ?? [],
           setup: options.setup ?? [],
           decorators: options.decorators ?? [],

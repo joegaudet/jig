@@ -65,14 +65,15 @@ export function mocksFor(story: MockedStory, args: Args, global: readonly unknow
   ]
 }
 
-/**
- * The options of the mock. A request that no handler answers goes on (`'bypass'`) to Jig's
- * network guard, which blocks it and reports it as it does a request with no mock.
- */
-export function mockOptionsFor(story: MockedStory, args: Args): Record<string, unknown> {
+/** The options of the mock: `onUnhandled`, the options of the story, then the latency control. */
+export function mockOptionsFor(
+  story: MockedStory,
+  args: Args,
+  onUnhandled?: unknown,
+): Record<string, unknown> {
   const latency = args[LATENCY_CONTROL]
   return {
-    onUnhandled: 'bypass',
+    ...(onUnhandled === undefined ? {} : { onUnhandled }),
     ...story.mockOptions,
     ...(typeof latency === 'number' ? { latency } : {}),
   }

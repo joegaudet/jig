@@ -29,7 +29,9 @@ import {
   resetMocks,
   type ApiMock,
   type Mockable,
+  type MockOptions,
   type MockTransport,
+  type RawRequest,
 } from '@harnessed-ts/dom/mock'
 import { inPageTransport } from '@harnessed-ts/mock/in-page'
 import { NetworkPanel } from '@jig-ts/ember'
@@ -53,6 +55,21 @@ export interface MockPlayContext<H extends ScopedHarness = ScopedHarness> extend
 /** The runner whose story the mock serves now: it receives a report for each request. */
 let serving: { runner: StoryRunner; api: ApiMock; key: string } | undefined
 
+/** The requests that no handler answered: the blocked report is their only row. */
+const unanswered = new WeakSet<RawRequest>()
+
+/**
+ * Jig's policy for a request that no handler answers: it fails at the network level, and the
+ * runner reports it as blocked. The shell shows it, and a story test fails, as for the guard.
+ */
+const blockIn =
+  (runner: StoryRunner): NonNullable<MockOptions['onUnhandled']> =>
+  (raw, decide) => {
+    unanswered.add(raw)
+    runner.report({ type: 'blocked', method: raw.method.toUpperCase(), url: raw.url })
+    decide.error()
+  }
+
 /** The in-page transport, with a report to the Network panel after each request. */
 function reported(transport: MockTransport): MockTransport {
   return {
@@ -63,12 +80,12 @@ function reported(transport: MockTransport): MockTransport {
         dispatch: async raw => {
           const result = await dispatcher.dispatch(raw)
           const now = serving
-          if (!now) return result
+          if (!now || unanswered.has(raw)) return result
           const url = new URL(raw.url)
           const call = [...now.api.calls()]
             .reverse()
             .find(c => c.url === url.href && c.method === raw.method.toUpperCase())
-          // No handler, and it goes on: the network guard reports it, if it blocks it.
+          // No handler, and it goes on: out of scope, so not a request of the mock.
           if (result.kind === 'passthrough' && call?.handler === undefined) return result
           now.runner.report({
             type: 'request',
@@ -125,7 +142,10 @@ export function harnessedMocks(): JigPlugin {
       const mocks = mocksFor(definition, args, runner.mocks)
       if (mocks.length === 0 && !declaredBy(definition.harness)) return undefined
 
-      const api = mock(storyEnv(runner.element ?? document.body), mockOptionsFor(definition, args))
+      const api = mock(
+        storyEnv(runner.element ?? document.body),
+        mockOptionsFor(definition, args, blockIn(runner)),
+      )
       if (declaredBy(definition.harness)) await api.useFor(definition.harness as object)
       await api.use(...(mocks as Mockable[]))
       if (args[OFFLINE_CONTROL] === true) api.offline()
