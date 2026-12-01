@@ -1,0 +1,51 @@
+{
+  "name": "@jig-ts/warp-drive",
+  "version": "0.0.0",
+  "description": "Records in the WarpDrive (ember-data) store for each Jig story, removed after it.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "warp-drive",
+    "ember-data",
+    "fixtures"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/warp-drive"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@jig-ts/core": "workspace:^"
+  }
+}

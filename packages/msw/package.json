@@ -1,0 +1,58 @@
+{
+  "name": "@jig-ts/msw",
+  "version": "0.0.0",
+  "description": "Mock requests in Jig stories with MSW handlers, in the page, with no service worker.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "msw",
+    "mock",
+    "api"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/msw"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@jig-ts/core": "workspace:^",
+    "@mswjs/interceptors": "^0.40.0"
+  },
+  "devDependencies": {
+    "msw": "^2.12.0"
+  },
+  "peerDependencies": {
+    "msw": ">= 2.0.0"
+  }
+}

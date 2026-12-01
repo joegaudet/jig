@@ -12,6 +12,15 @@
     },
     {
       "path": "./packages/showcase"
+    },
+    {
+      "path": "./packages/msw"
+    },
+    {
+      "path": "./packages/mirage"
+    },
+    {
+      "path": "./packages/warp-drive"
     }
   ]
 }

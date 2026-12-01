@@ -1,0 +1,17 @@
+# @jig-ts/mirage
+
+A story setup for [Jig](https://joegaudet.com/jig/).
+
+```gts
+import { createServer } from 'miragejs'
+import { mirage } from '@jig-ts/mirage'
+
+export const story = {
+  name: 'Examples/People',
+  setup: mirage(() =>
+    createServer({ environment: 'test', routes() { this.get('/api/people', () => [{ name: 'Ada' }]) } }),
+  ),
+}
+```
+
+The server starts before the story renders and shuts down when the story goes.

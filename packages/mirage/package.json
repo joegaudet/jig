@@ -1,0 +1,57 @@
+{
+  "name": "@jig-ts/mirage",
+  "version": "0.0.0",
+  "description": "A Mirage server for each Jig story: it starts before the story and shuts down after it.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "mirage",
+    "mock",
+    "api"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/mirage"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@jig-ts/core": "workspace:^"
+  },
+  "devDependencies": {
+    "miragejs": "^0.1.48"
+  },
+  "peerDependencies": {
+    "miragejs": ">= 0.1.40"
+  }
+}
