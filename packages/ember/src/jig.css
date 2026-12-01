@@ -24,6 +24,7 @@
   --jig-danger-bg: #fef2f2;
   --jig-warn-bg: #fffbeb;
   --jig-ok: #15803d;
+  /* The corner of the shell's parts. A pill is this times 999, so 0 makes every corner square. */
   --jig-radius: 8px;
   /* The shadow of a raised surface: the sized canvas, a story preview. */
   --jig-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px -4px rgb(15 23 42 / 12%);
@@ -225,7 +226,7 @@ body:has(> .jig-root) {
   color: var(--jig-sidebar-muted);
   pointer-events: none;
   border: 1px solid var(--jig-sidebar-border);
-  border-radius: 4px;
+  border-radius: calc(var(--jig-radius) / 2);
   transition: opacity var(--jig-motion) ease;
 }
 
@@ -297,7 +298,7 @@ body:has(> .jig-root) {
   padding: 0.25rem 0.5rem 0.25rem 0.375rem;
   font-size: 13px;
   line-height: 1.3;
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
   transition:
     background-color var(--jig-motion) ease,
     color var(--jig-motion) ease;
@@ -440,7 +441,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
 .jig-toolbar__sep {
   margin: 0 0.375rem;
   font-weight: 400;
-  color: var(--jig-border-strong);
+  color: var(--jig-muted);
 }
 
 .jig-toolbar__tools {
@@ -508,7 +509,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   cursor: pointer;
   background: var(--jig-bg);
   border: 1px solid var(--jig-border);
-  border-radius: 999px;
+  border-radius: calc(var(--jig-radius) * 999);
   appearance: none;
   field-sizing: content;
   transition:
@@ -601,7 +602,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   box-sizing: content-box;
   margin: 0 auto;
   border: 1px solid var(--jig-border);
-  border-radius: 12px;
+  border-radius: calc(var(--jig-radius) * 1.5);
   box-shadow: var(--jig-shadow);
 }
 
@@ -627,7 +628,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   color: var(--jig-accent);
   background: var(--jig-bg);
   border: 1px solid var(--jig-border);
-  border-radius: 12px;
+  border-radius: calc(var(--jig-radius) * 1.5);
   box-shadow: var(--jig-shadow);
 }
 
@@ -737,7 +738,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
 
 .jig-tabs__tab:focus-visible {
   outline-offset: -4px;
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
 }
 
 .jig-tabs__toggle {
@@ -752,7 +753,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
   transition:
     background-color var(--jig-motion) ease,
     color var(--jig-motion) ease;
@@ -782,7 +783,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   line-height: 1;
   color: var(--jig-muted);
   background: var(--jig-hover);
-  border-radius: 999px;
+  border-radius: calc(var(--jig-radius) * 999);
 }
 
 .jig-tabs__tab[aria-selected='true'] .jig-badge {
@@ -816,7 +817,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   background: var(--jig-hover)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E")
     center / 16px no-repeat;
-  border-radius: 8px;
+  border-radius: var(--jig-radius);
 }
 
 .jig-button {
@@ -832,7 +833,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   cursor: pointer;
   background: var(--jig-bg);
   border: 1px solid var(--jig-border-strong);
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
   box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
   transition:
     background-color var(--jig-motion) ease,
@@ -849,7 +850,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   padding: 0;
   color: var(--jig-muted);
   border-color: var(--jig-border);
-  border-radius: 999px;
+  border-radius: calc(var(--jig-radius) * 999);
   box-shadow: none;
 }
 
@@ -937,7 +938,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   min-height: 30px;
   padding: 0.25rem 0.625rem;
   font-size: 13px;
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
 }
 
 .jig-controls .fw-checkbox {
@@ -1113,7 +1114,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   font-weight: 600;
   color: var(--jig-danger);
   background: var(--jig-danger-bg);
-  border-radius: 999px;
+  border-radius: calc(var(--jig-radius) * 999);
 }
 
 .jig-a11y__targets {
@@ -1127,7 +1128,7 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   cursor: pointer;
   background: none;
   border: 1px dashed transparent;
-  border-radius: 6px;
+  border-radius: calc(var(--jig-radius) - 2px);
 }
 
 .jig-a11y__target:hover,

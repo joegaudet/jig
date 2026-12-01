@@ -9,7 +9,9 @@ The shell uses `--jig-*` custom properties. Set them on `:root` to give it your 
 `--jig-accent`, `--jig-accent-fg`, `--jig-bg`, `--jig-fg`, `--jig-border` and others. The
 **Jig** menu in the toolbar selects the light, dark or system theme of the shell.
 
-These tokens set the details of the shell. Each one has a light and a dark value.
+These tokens set the details of the shell. The sidebar tokens and `--jig-motion` have one
+value for the two themes. The other tokens have a light and a dark value. `--jig-radius` sets
+every corner: a pill is `--jig-radius` times 999, so `--jig-radius: 0` makes all corners square.
 
 | Token                       | What it sets                                               |
 | --------------------------- | ---------------------------------------------------------- |
