@@ -6,10 +6,29 @@ const send = (light: TrafficLight, event: 'next' | 'halt') => () => light[event]
 const value = (light: TrafficLight) => String(light.state.value)
 
 const TrafficLightView: TOC<{ Args: { light: TrafficLight } }> = <template>
-  <div data-testid="traffic-light">
-    <p role="status">The light is {{value @light}}.</p>
-    <button type="button" {{on "click" (send @light "next")}}>Next</button>
-    <button type="button" {{on "click" (send @light "halt")}}>Halt</button>
+  {{! A Joinery card, with Joinery's default and outline buttons. }}
+  <div data-testid="traffic-light" class="traffic-light jn-card group/card" data-slot="card" data-size="sm">
+    <div class="jn-card-content" data-slot="card-content">
+      <p role="status">The light is <strong>{{value @light}}</strong>.</p>
+    </div>
+    <div class="jn-card-footer" data-slot="card-footer">
+      <button
+        type="button"
+        class="jn-button group/button jn-button-variant-default jn-button-size-default"
+        data-slot="button"
+        data-variant="default"
+        data-size="default"
+        {{on "click" (send @light "next")}}
+      >Next</button>
+      <button
+        type="button"
+        class="jn-button group/button jn-button-variant-outline jn-button-size-default"
+        data-slot="button"
+        data-variant="outline"
+        data-size="default"
+        {{on "click" (send @light "halt")}}
+      >Halt</button>
+    </div>
   </div>
 </template>
 

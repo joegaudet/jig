@@ -39,7 +39,12 @@ module('Integration | StoryRunner', function (hooks) {
   test('it renders a story with its default args', async function (assert) {
     const { show, reports } = await stage(this.owner)
     await show('UI/Button')
-    assert.dom('button.demo-button').hasText('Save').isNotDisabled()
+    assert
+      .dom('button.demo-button.jn-button.jn-button-variant-default.jn-button-size-default')
+      .hasText('Save')
+      .isNotDisabled()
+      .hasAttribute('data-slot', 'button')
+      .hasAttribute('data-variant', 'default')
     assert.deepEqual(
       reports.map(r => (r.type === 'phase' ? r.phase : r.type)),
       ['loading', 'mocking', 'rendering', 'ready'],
@@ -49,7 +54,7 @@ module('Integration | StoryRunner', function (hooks) {
   test('it applies the args it is given, normalized', async function (assert) {
     const { show } = await stage(this.owner)
     await show('UI/Button', { label: 'Go', size: 'huge', disabled: 'true' })
-    assert.dom('button.demo-button').hasText('Go').isDisabled().doesNotHaveClass('demo-button--huge')
+    assert.dom('button.demo-button').hasText('Go').isDisabled().hasAttribute('data-size', 'default')
   })
 
   test('an arg change updates the story and keeps its state', async function (assert) {

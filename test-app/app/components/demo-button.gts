@@ -9,10 +9,20 @@ interface Signature {
 
 const noop = () => {}
 const or = <T,>(a: T | undefined, b: T) => a ?? b
-const sizeClass = (size: string | undefined) => (size && size !== 'md' ? `demo-button--${size}` : '')
+/** Joinery's size names: `md`, and any size that Joinery does not have, is `default`. */
+const joinerySize = (size: string | undefined) => (size === 'sm' || size === 'lg' ? size : 'default')
 
+/** The markup of Joinery's button, with the default variant. */
 const DemoButton: TOC<Signature> = <template>
-  <button type="button" class="demo-button {{sizeClass @size}}" ...attributes {{on "click" (or @onClick noop)}}>
+  <button
+    type="button"
+    class="demo-button jn-button group/button jn-button-variant-default jn-button-size-{{joinerySize @size}}"
+    data-slot="button"
+    data-variant="default"
+    data-size={{joinerySize @size}}
+    ...attributes
+    {{on "click" (or @onClick noop)}}
+  >
     {{yield}}
   </button>
 </template>

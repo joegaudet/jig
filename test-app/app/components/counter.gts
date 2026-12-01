@@ -17,9 +17,18 @@ export default class Counter extends Component<Signature> {
   }
 
   <template>
-    <div data-testid="counter">
-      <output aria-label="Count">{{this.count}}</output>
-      <DemoButton {{on "click" this.add}}>Add {{if @step @step 1}}</DemoButton>
+    {{! The markup of Joinery's card, with a header, a content and a footer. }}
+    <div data-testid="counter" class="counter jn-card group/card" data-slot="card">
+      <div class="jn-card-header" data-slot="card-header">
+        <div class="jn-card-title" data-slot="card-title">Counter</div>
+        <div class="jn-card-description" data-slot="card-description">Adds {{if @step @step 1}} on each click.</div>
+      </div>
+      <div class="jn-card-content" data-slot="card-content">
+        <output class="counter-count" aria-label="Count">{{this.count}}</output>
+      </div>
+      <div class="jn-card-footer" data-slot="card-footer">
+        <DemoButton {{on "click" this.add}}>Add {{if @step @step 1}}</DemoButton>
+      </div>
     </div>
   </template>
 }

@@ -79,7 +79,7 @@ test('the app styles reach the canvas, and the shell styles do not', async () =>
   await button.waitFor()
   assert.equal(
     await button.evaluate(el => getComputedStyle(el).backgroundColor),
-    'rgb(3, 105, 161)',
+    'oklch(0.205 0 0)',
   )
   assert.equal(await canvas().locator('.jig-shell').count(), 0)
   assert.equal(
