@@ -128,6 +128,38 @@ test('a request to the API is blocked and listed', async () => {
   await page.close()
 })
 
+test('harnessed mocks: the Network panel lists a request, and the scenario control changes the story', async () => {
+  const errors = await open('#/story/Examples/Data/Harnessed')
+  await canvas().getByText('Grace').waitFor()
+  await page.getByRole('tab', { name: /Network/ }).click()
+  const row = page.locator('[data-jig-request="GET /api/crew"]')
+  await row.getByText('200').waitFor()
+  await row.getByText('GET /api/crew').last().waitFor()
+  // The mock patches the canvas window only: the shell keeps its own fetch.
+  assert.ok(await page.evaluate(() => /native code/.test(String(globalThis.fetch))))
+  assert.ok(
+    !(await page
+      .frame({ url: /jig-canvas/ })
+      .evaluate(() => /native code/.test(String(globalThis.fetch)))),
+  )
+
+  await page.getByRole('tab', { name: /Controls/ }).click()
+  await page.locator('[data-jig-controls] select').selectOption('error')
+  await canvas().getByText('failed: 500').waitFor()
+  await page.getByRole('tab', { name: /Network/ }).click()
+  await page.locator('[data-jig-request="GET /api/crew"]').getByText('500').waitFor()
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
+test('the Network panel shows a blocked request in red', async () => {
+  await open('#/story/Examples/Blocked%20request')
+  await canvas().getByText('the API answered 404').waitFor()
+  await page.getByRole('tab', { name: /Network/ }).click()
+  await page.locator('[data-jig-request][data-jig-blocked="true"]').getByText('Blocked').waitFor()
+  await page.close()
+})
+
 test('a link in a story does not replace the story', async () => {
   await open('#/story/UI/Link')
   await canvas().getByRole('link', { name: 'About' }).click()
@@ -432,6 +464,7 @@ test('the guide opens on its first page, and lists its pages in order', async ()
     'Guide/Themes and translation',
     'Guide/Markdown pages and stories',
     'Guide/Export a design system',
+    'Guide/Mock the backend with harnessed',
   ])
   await page.close()
 })

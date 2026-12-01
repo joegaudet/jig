@@ -6,6 +6,7 @@ import type {
   RegisteredStory,
   ShellMessage,
   StoryContext,
+  StorySetup,
 } from '@jig-ts/core'
 
 /** What every `play` function receives. A plugin can add to it. */
@@ -44,6 +45,11 @@ export interface JigPlugin {
   messages?: Record<string, string>
   /** Runs once in the canvas. Returns a handler for the shell messages it knows. */
   canvas?: (runner: StoryRunner) => void | ((message: ShellMessage) => void)
+  /**
+   * Runs in the mocking phase of each story, before the setup functions of the app and the
+   * story. It can return a function that runs when the story goes.
+   */
+  setup?: (story: RegisteredStory, runner: StoryRunner) => ReturnType<StorySetup>
   /** Adds to what a `play` function receives. */
   playContext?: (
     context: PlayContext,

@@ -27,6 +27,8 @@ export interface RunnerOptions {
   /** Components that wrap every story, outermost first. */
   decorators?: unknown[]
   plugins?: JigPlugin[]
+  /** Mocks for every story, for `harnessedMocks()` from `@jig-ts/harnessed/mock`. */
+  mocks?: readonly unknown[]
 }
 
 /**
@@ -50,6 +52,7 @@ export class StoryRunner implements StageHooks {
   readonly registry: Registry
   readonly decorators: unknown[]
   readonly plugins: JigPlugin[]
+  readonly mocks: readonly unknown[]
 
   #next: RegisteredStory | null = null
   #args: Args = {}
@@ -65,11 +68,13 @@ export class StoryRunner implements StageHooks {
     setup = [],
     decorators = [],
     plugins = [],
+    mocks = [],
   }: RunnerOptions) {
     this.owner = owner
     this.registry = registry
     this.decorators = decorators
     this.plugins = plugins
+    this.mocks = mocks
     this.#setup = setup
     this.#report = report ?? (() => {})
     this.machine = new Canvas(this).start()
@@ -164,7 +169,11 @@ export class StoryRunner implements StageHooks {
     story.module.story.actions?.__log.splice(0)
     setActionSink(entry => this.#report({ type: 'action', entry }))
     const own = story.module.story.setup
-    const setups = [...this.#setup, ...(own === undefined ? [] : Array.isArray(own) ? own : [own])]
+    const setups: StorySetup[] = [
+      ...this.plugins.flatMap(plugin => (plugin.setup ? [() => plugin.setup!(story, this)] : [])),
+      ...this.#setup,
+      ...(own === undefined ? [] : Array.isArray(own) ? own : [own]),
+    ]
     for (const setup of setups) {
       const cleanup = await setup(this.context)
       if (cleanup) this.#cleanups.push(cleanup)

@@ -1,6 +1,7 @@
 import compatModules from '@embroider/virtual/compat-modules'
 import { startJig } from '@jig-ts/ember'
 import { harnessed } from '@jig-ts/harnessed'
+import { harnessedMocks } from '@jig-ts/harnessed/mock'
 import App from 'test-app/app'
 import config from 'test-app/config/environment'
 
@@ -12,7 +13,7 @@ void startJig({
   docs: import.meta.glob('../app/**/*.docs.md', { eager: true }),
   block: [/^\/api\//],
   start: 'Guide/Install',
-  plugins: [harnessed()],
+  plugins: [harnessed(), harnessedMocks()],
   routes() {
     this.route('about')
   },

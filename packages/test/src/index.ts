@@ -59,6 +59,8 @@ export interface StoryTestsOptions {
   setup?: StorySetup[]
   /** Components that wrap every story, as on the Jig page. */
   decorators?: unknown[]
+  /** Mocks for every story, as on the Jig page (`harnessedMocks()`). */
+  mocks?: readonly unknown[]
   /** What a story must not reach. A request that matches fails the story's test. */
   block?: (string | RegExp)[]
   /** The name of the QUnit module. */
@@ -95,6 +97,7 @@ export function jigStoryTests(options: StoryTestsOptions): void {
           plugins: options.plugins ?? [],
           setup: options.setup ?? [],
           decorators: options.decorators ?? [],
+          mocks: options.mocks ?? [],
         })
         try {
           await render(storyViewFor(runner))

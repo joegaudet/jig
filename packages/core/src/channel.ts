@@ -41,6 +41,20 @@ export interface MachineView {
   svg: string
 }
 
+/** One request of a story, as the Network panel shows it. */
+export interface NetworkRequest {
+  method: string
+  url: string
+  /** The status of the reply. There is none for a blocked or failed request. */
+  status?: number
+  /** The name of the mock handler that answered. */
+  handler?: string
+  /** True when the network guard stopped the request: no mock answered it. */
+  blocked?: boolean
+  /** Milliseconds since the epoch. */
+  time: number
+}
+
 /** The phases of a story in the canvas, in order. */
 export type StoryPhase = 'loading' | 'mocking' | 'rendering' | 'ready' | 'playing' | 'played'
 
@@ -65,6 +79,7 @@ export type CanvasMessage =
   | { type: 'a11y:failed'; message: string }
   | { type: 'machines'; machines: MachineView[] }
   | { type: 'blocked'; method: string; url: string }
+  | { type: 'request'; request: NetworkRequest }
 
 /** The part of `Window` that a channel uses. */
 export interface ChannelWindow {

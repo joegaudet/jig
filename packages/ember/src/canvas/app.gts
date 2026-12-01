@@ -79,6 +79,7 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
     setup: options.setup ?? [],
     decorators: options.decorators ?? [],
     plugins,
+    mocks: options.mocks ?? [],
   })
   const handlers = plugins.map(plugin => plugin.canvas?.(runner))
 

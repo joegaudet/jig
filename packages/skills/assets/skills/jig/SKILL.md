@@ -55,6 +55,35 @@ match its `block` option, so mock each request that the story sends.
 - `setup: storeRecords({ data: { type: 'user', id: '1', attributes: {} } })` from `@jig-ts/warp-drive`.
 - An array of setups runs in order.
 
+## Mock the backend with harnessed
+
+If the app has harnessed tests, use their mocks in the stories. Add `harnessedMocks()` from
+`@jig-ts/harnessed/mock` to `plugins` in `jig/main.ts` and in the story tests. The app must
+install `@harnessed-ts/mock` and `@mswjs/interceptors`.
+
+```gts
+import { http, json, notFound } from '@jig-ts/harnessed/mock'
+import type { MockPlayContext } from '@jig-ts/harnessed/mock'
+
+export const story = {
+  name: 'App/User card',
+  mocks: [UsersApi], // route handlers, API harnesses, MSW handlers
+  mockOptions: { latency: 200 },
+  scenarios: { found: [], missing: [http.get('/api/users/:id', () => notFound())] },
+  play: async ({ mocks }: MockPlayContext) => {
+    await mocks.waitFor('GET /api/users/:id')
+  },
+}
+```
+
+- `mocks` takes what `api.use()` takes. `startJig({ mocks })` gives mocks to every story;
+  the story's own mocks come after them and win.
+- A harness with `get mocks()` gives its mocks to each story that names it in `harness`.
+- `scenarios` adds a `mockScenario` select control. The first scenario is the default.
+- A request that no handler answers goes to the network guard. Make sure that `block` covers
+  the API, so that the guard blocks the request and the story test fails.
+- Do not use `mocks` and `msw(...)` or `mirage(...)` in one story. The story fails.
+
 ## Play functions and harnesses
 
 With the `harnessed()` plugin of `@jig-ts/harnessed`, a story names a harness and `play`

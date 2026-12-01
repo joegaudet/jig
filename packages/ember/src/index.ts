@@ -17,6 +17,7 @@ export { StoryRunner, type RunnerOptions } from './canvas/runner.ts'
 export { default as StoryView } from './canvas/story-view.gts'
 export { storyViewFor } from './canvas/story-view-for.gts'
 export { ShellController } from './shell/controller.ts'
+export { default as NetworkPanel } from './shell/network-panel.gts'
 export { defaultMessages, type MessageKey, type Messages } from './messages.ts'
 export type { JigPlugin, Panel, PlayContext, Tool } from './plugin.ts'
 export type {
@@ -26,6 +27,7 @@ export type {
   ControlDefinitions,
   Globals,
   LogEntry,
+  NetworkRequest,
   StoryContext,
   StoryDefinition,
   StoryModule,

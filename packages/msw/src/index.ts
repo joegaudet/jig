@@ -2,7 +2,7 @@ import { BatchInterceptor } from '@mswjs/interceptors'
 import { FetchInterceptor } from '@mswjs/interceptors/fetch'
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest'
 import { getResponse, type RequestHandler } from 'msw'
-import type { StorySetup } from '@jig-ts/core'
+import { MOCK_SYSTEM, type StorySetup } from '@jig-ts/core'
 
 /**
  * A story setup that answers requests with MSW handlers while the story is on the stage. It
@@ -12,7 +12,7 @@ import type { StorySetup } from '@jig-ts/core'
  *     setup: msw(http.get('/api/things', () => HttpResponse.json([{ id: 1 }])))
  */
 export function msw(...handlers: RequestHandler[]): StorySetup {
-  return () => {
+  const setup: StorySetup = () => {
     const interceptor = new BatchInterceptor({
       name: 'jig-msw',
       interceptors: [new FetchInterceptor(), new XMLHttpRequestInterceptor()],
@@ -24,4 +24,5 @@ export function msw(...handlers: RequestHandler[]): StorySetup {
     interceptor.apply()
     return () => interceptor.dispose()
   }
+  return Object.assign(setup, { [MOCK_SYSTEM]: 'msw' })
 }

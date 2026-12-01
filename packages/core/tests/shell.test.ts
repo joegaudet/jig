@@ -233,6 +233,42 @@ describe('Shell machine', () => {
     expect(shell.linkError).toMatch(/did not answer/)
   })
 
+  it('lists the requests of the story, and a blocked request as a blocked row', () => {
+    const { shell } = connected()
+    shell.select('UI/Button')
+    const request = {
+      method: 'GET',
+      url: '/api/users/1',
+      status: 200,
+      handler: 'GET /api/users/:id',
+      time: 1,
+    }
+    shell.requested(request)
+    shell.blockedRequest('GET', 'http://localhost/api/other')
+    expect(shell.requests).toEqual([
+      request,
+      { method: 'GET', url: 'http://localhost/api/other', blocked: true, time: expect.any(Number) },
+    ])
+    expect(shell.blocked).toEqual([{ method: 'GET', url: 'http://localhost/api/other' }])
+  })
+
+  it('starts a new run when the canvas loads the story again by itself', () => {
+    const { shell } = connected()
+    shell.select('App/Chat')
+    shell.phase('App/Chat', 'ready')
+    shell.phase('App/Chat', 'playing')
+    shell.step({ id: 1, label: 'one', status: 'passed' })
+    shell.requested({ method: 'GET', url: '/api/a', time: 1 })
+    shell.phase('App/Chat', 'played')
+    // A scenario control changed: the canvas shows the story again.
+    shell.phase('App/Chat', 'loading')
+    expect(shell.matches(Phase.Loading)).toBe(true)
+    expect(shell.steps).toEqual([])
+    expect(shell.requests).toEqual([])
+    shell.phase('App/Chat', 'mocking')
+    expect(shell.matches(Phase.Mocking)).toBe(true)
+  })
+
   it('can reach every phase of a story from a fresh shell (model paths)', () => {
     const paths = shortestPaths(
       () => {

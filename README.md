@@ -35,7 +35,7 @@ npm run jig            # the dev server, at /jig/
 | [`@jig-ts/ember`](packages/ember)                                                                               | The shell, the canvas, story helpers, docs pages                   |
 | [`@jig-ts/vite`](packages/vite)                                                                                 | The Jig page on the dev server, the static build, story sources    |
 | [`@jig-ts/core`](packages/core)                                                                                 | Controls, the registry, the Shell and Canvas machines (Switchyard) |
-| [`@jig-ts/harnessed`](packages/harnessed)                                                                       | Play functions through harnesses, harness states, shell harnesses  |
+| [`@jig-ts/harnessed`](packages/harnessed)                                                                       | Play functions, harness states, shell harnesses, harnessed mocks   |
 | [`@jig-ts/test`](packages/test)                                                                                 | One QUnit test for each story                                      |
 | [`@jig-ts/snapshot`](packages/snapshot)                                                                         | `jig-snapshot`, `jig-design-system`: screenshots, a design system  |
 | [`@jig-ts/showcase`](packages/showcase)                                                                         | `<jig-showcase>`: a story that plays itself, in any page           |

@@ -222,6 +222,9 @@ export class ShellController {
       case 'blocked':
         m.blockedRequest(message.method, message.url)
         break
+      case 'request':
+        m.requested(message.request)
+        break
     }
     for (const handle of this.#handlers) handle?.(message)
   }

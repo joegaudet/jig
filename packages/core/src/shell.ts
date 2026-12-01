@@ -1,7 +1,14 @@
 // The state of the Jig shell, as one Switchyard machine with parallel regions. It has no
 // Ember and no DOM: it receives events, and sends messages to the canvas through `post`.
 import { after, always, Machine, region, State, transition } from '@switchyard-ts/core'
-import type { A11yViolation, Globals, MachineView, ShellMessage, StoryPhase } from './channel.js'
+import type {
+  A11yViolation,
+  Globals,
+  MachineView,
+  NetworkRequest,
+  ShellMessage,
+  StoryPhase,
+} from './channel.js'
 import { defaultArgs, normalizeArg, type Args } from './controls.js'
 import { leaves, storyTree } from './registry.js'
 import type { LogEntry, PlayStep, StoryInfo } from './story.js'
@@ -106,6 +113,8 @@ export class Shell extends Machine<Regions> {
   machines: MachineView[] = []
   /** Requests that the network guard stopped in the current story. */
   blocked: { method: string; url: string }[] = []
+  /** The requests of the current story, for the Network panel. */
+  requests: NetworkRequest[] = []
 
   readonly #post: (message: ShellMessage) => void
   readonly #a11y: boolean
@@ -215,8 +224,11 @@ export class Shell extends Machine<Regions> {
     this.error = `There is no story named "${name}".`
   }
 
-  @transition({ in: 'story', from: [Phase.Loading], to: Phase.Loading })
-  loading() {}
+  /** The canvas loads the story: after a selection, or again by itself (a scenario change). */
+  @transition({ in: 'story', from: Phase.values as Phase[], to: Phase.Loading })
+  loading() {
+    this.#clearRun()
+  }
 
   @transition({ in: 'story', from: [Phase.Loading], to: Phase.Mocking })
   mocking() {}
@@ -301,6 +313,12 @@ export class Shell extends Machine<Regions> {
   @transition(CONTEXT)
   blockedRequest(method: string, url: string) {
     this.blocked = [...this.blocked, { method, url }]
+    this.requests = [...this.requests, { method, url, blocked: true, time: Date.now() }]
+  }
+
+  @transition(CONTEXT)
+  requested(request: NetworkRequest) {
+    this.requests = [...this.requests, request]
   }
 
   @transition(CONTEXT)
@@ -419,6 +437,7 @@ export class Shell extends Machine<Regions> {
     this.error = null
     this.machines = []
     this.blocked = []
+    this.requests = []
   }
 
   /** The canvas gets the whole selection: it can be a fresh page. */

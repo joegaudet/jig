@@ -229,7 +229,7 @@ served under `joegaudet.com/ember-joinery/`. Fix what this real use shows in Jig
 The landing page comes last because its live demo needs Phases 9 and 11. A plain landing page
 without the demo can go live after Phase 1 if an earlier public page is wanted.
 
-### Phase 13: harnessed mocks (planned, 2026-12-01)
+### Phase 13: harnessed mocks (built, 2026-12-01)
 
 **Goal.** A story declares the backend that it needs with `@harnessed-ts/mock`, the same
 handlers that the app's harnessed tests use under Playwright, Cypress or QUnit. A story mock
@@ -294,14 +294,17 @@ with a clear message if a story has both `mocks` and an `msw(...)` or `mirage(..
   the story.
 - A guide page, "Mock the backend with harnessed", and a section in the `jig` skill.
 
-**Open items.**
+**Open items (resolved 2026-12-01).**
 
-- Confirm that `@harnessed-ts/dom/mock` installs in the canvas iframe and not in the shell
-  window. The canvas is its own document and realm.
-- Confirm the version of `@harnessed-ts/mock` (0.8.x) that has `resetMocks` and `useMsw`, and
-  set the peer range from it.
-- Decide if WebSocket mocks (`api.ws`) are in scope. Proposal: they are not in the first
-  release of this phase.
+- The iframe: confirmed. The canvas is the same page in an iframe, so it loads its own copy of
+  every module. The in-page transport patches `globalThis` of the module that installs it, and
+  only the canvas runner installs. The e2e test checks that the shell's `fetch` stays native
+  while a mocked story is on the stage.
+- The version: `@harnessed-ts/mock` 0.10.0 (not 0.8.x) has `resetMocks` and `useMsw`. The
+  peer range is `^0.10.0`. Its in-page transport imports `@mswjs/interceptors/XMLHttpRequest/web`,
+  which starts in `@mswjs/interceptors` 0.45, so that peer range is `>=0.45.0`.
+- WebSocket mocks (`api.ws`): not in this phase. The in-page transport supports them, so a
+  `play` function can call `mocks.ws(...)` already, but Jig does not document or test it.
 
 ## Risks and open items
 
@@ -418,3 +421,23 @@ Decisions that the work changed. Each has the reason.
   (`coverPlan`): unequal blocks in the identity colours, without the state colours, a pattern
   that the radius chooses, and a name size that fits 440px. The e2e test gives the Google
   Fonts requests an empty stylesheet, so it does not need the network.
+- **Harnessed mocks (Phase 13, 2026-12-01).** The build changed these parts of the plan:
+  - The mocks install from a new plugin hook, `setup(story, runner)`. It runs in the mocking
+    phase of each story, before the setup functions of the app and the story. The `canvas` hook
+    runs once only, so it cannot do the work for each story.
+  - `onUnhandled` is `'bypass'`. A request that no handler answers goes on to the network
+    guard, and the guard blocks it and reports it as it does today. The `'error'` policy makes
+    `resetMocks()` throw in the cleanup, and then the next story fails. So a request that
+    `block` does not match goes to the network: the guide tells the app to cover its API.
+  - A change of the scenario, latency or offline control shows the story again from the canvas
+    (`runner.show`). The shell's `loading` event now comes from any phase and starts a new run.
+  - The Network panel is a component of `@jig-ts/ember` (`NetworkPanel`), because tsup in
+    `@jig-ts/harnessed` cannot compile a template. `harnessedMocks()` adds it to the shell.
+    The time column is the time of the request, as in the Actions log.
+  - `@harnessed-ts/dom` already depends on `@harnessed-ts/mock`, so the optional peer saves an
+    install of `@mswjs/interceptors` only.
+  - `msw(...)` and `mirage(...)` mark their setup functions with `MOCK_SYSTEM`, so that the
+    plugin can find a story that mixes mock systems.
+  - Not done: mocks for every story under a docs folder. Front matter cannot hold handler
+    functions, and `docs.gts` changed on another branch at the same time. `startJig({ mocks })`
+    gives mocks to every story for now.

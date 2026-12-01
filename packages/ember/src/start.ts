@@ -31,6 +31,11 @@ export interface JigOptions {
   routes?: (this: { route(name: string, ...rest: unknown[]): void }) => void
   /** Setup functions that run before each story. */
   setup?: StorySetup[]
+  /**
+   * Mocks for every story, for `harnessedMocks()` from `@jig-ts/harnessed/mock`. The mocks of
+   * a story come after them, so they win.
+   */
+  mocks?: readonly unknown[]
   /** Components that wrap every story, outermost first. Each yields the story. */
   decorators?: unknown[]
   /** Translations or other text for the shell. */

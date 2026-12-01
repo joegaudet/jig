@@ -486,6 +486,33 @@ body:has(> .jig-root) {
   color: var(--jig-accent);
 }
 
+.jig-network {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px/1.6 var(--jig-mono);
+  text-align: left;
+}
+
+.jig-network th,
+.jig-network td {
+  padding: 0.15rem 0.75rem 0.15rem 0;
+  border-bottom: 1px solid var(--jig-border);
+}
+
+.jig-network th {
+  color: var(--jig-muted);
+  font-weight: 500;
+}
+
+.jig-network time {
+  color: var(--jig-muted);
+}
+
+.jig-network__row--blocked td {
+  color: var(--jig-danger);
+  background: var(--jig-danger-bg);
+}
+
 .jig-steps {
   display: grid;
   gap: 0.5rem;

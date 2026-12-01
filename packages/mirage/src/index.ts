@@ -1,4 +1,4 @@
-import type { StorySetup } from '@jig-ts/core'
+import { MOCK_SYSTEM, type StorySetup } from '@jig-ts/core'
 
 /** The part of a Mirage server that the setup uses. */
 interface Server {
@@ -14,8 +14,9 @@ interface Server {
  *     )
  */
 export function mirage(makeServer: () => Server): StorySetup {
-  return () => {
+  const setup: StorySetup = () => {
     const server = makeServer()
     return () => server.shutdown()
   }
+  return Object.assign(setup, { [MOCK_SYSTEM]: 'mirage' })
 }

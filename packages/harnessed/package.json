@@ -1,7 +1,7 @@
 {
   "name": "@jig-ts/harnessed",
   "version": "0.0.0",
-  "description": "Jig with harnessed: play functions that drive a component through its harness, and harnesses for the Jig shell.",
+  "description": "Jig with harnessed: play functions that drive a component through its harness, harnesses for the Jig shell, and backend mocks for stories.",
   "keywords": [
     "ember",
     "storybook",
@@ -24,6 +24,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./mock": {
+      "types": "./dist/mock.d.ts",
+      "default": "./dist/mock.js"
     },
     "./package.json": "./package.json"
   },
@@ -52,9 +56,21 @@
     "@testing-library/user-event": "^14.6.1"
   },
   "devDependencies": {
-    "@jig-ts/ember": "workspace:^"
+    "@jig-ts/ember": "workspace:^",
+    "@harnessed-ts/mock": "^0.10.0",
+    "@mswjs/interceptors": "^0.45.10"
   },
   "peerDependencies": {
-    "@jig-ts/ember": "workspace:^"
+    "@jig-ts/ember": "workspace:^",
+    "@harnessed-ts/mock": "^0.10.0",
+    "@mswjs/interceptors": ">=0.45.0"
+  },
+  "peerDependenciesMeta": {
+    "@harnessed-ts/mock": {
+      "optional": true
+    },
+    "@mswjs/interceptors": {
+      "optional": true
+    }
   }
 }

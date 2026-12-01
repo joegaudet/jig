@@ -55,6 +55,12 @@ export type StorySetup = (
   context: StoryContext,
 ) => void | (() => void | Promise<void>) | Promise<void | (() => void | Promise<void>)>
 
+/**
+ * The property that marks a setup function of a mock system: `msw(...)` sets it to `'msw'`,
+ * and `mirage(...)` to `'mirage'`. A story uses one mock system only.
+ */
+export const MOCK_SYSTEM = 'jigMockSystem'
+
 /** The reactive args object from `createStoryProps`. */
 export type StoryProps<T extends ControlDefinitions = ControlDefinitions> = Record<
   keyof T,
@@ -81,6 +87,15 @@ export interface StoryDefinition {
   play?: (context: never) => void | Promise<void>
   /** The harness class that `play` receives as `harness`. */
   harness?: unknown
+  /**
+   * The backend of the story, for `harnessedMocks()` from `@jig-ts/harnessed/mock`: route
+   * handlers, API harnesses, MSW handlers and HAR recordings, as `api.use()` takes them.
+   */
+  mocks?: readonly unknown[]
+  /** Options for the mock of the story, for example `{ latency: 200 }`. */
+  mockOptions?: Record<string, unknown>
+  /** Named sets of mocks. `harnessedMocks()` adds a `mockScenario` control to select one. */
+  scenarios?: Record<string, readonly unknown[]>
   /** Machines for the Machines panel, by name. */
   machines?: (context: StoryContext) => Record<string, unknown>
   parameters?: StoryParameters
