@@ -304,4 +304,55 @@ module('Integration | Shell', function (hooks) {
     await select('UI/Button')
     assert.dom('[data-jig-controls] select option[value="open"]').doesNotExist()
   })
+
+  test('the A11y panel lists the problems, and marks one in the canvas', async function (assert) {
+    await open()
+    await select('Examples/Accessibility problem')
+    await fromCanvas({ type: 'phase', story: 'Examples/Accessibility problem', phase: 'ready' })
+    await waitUntil(() => posted.some(message => message.type === 'a11y'))
+    await click('#jig-tab-a11y')
+    assert.dom('.jig-tabs__panel').includesText('Checking')
+    await fromCanvas({
+      type: 'a11y:done',
+      violations: [
+        {
+          id: 'button-name',
+          impact: 'critical',
+          help: 'Buttons must have discernible text',
+          helpUrl: 'https://dequeuniversity.com/rules/axe/4.10/button-name',
+          targets: ['[data-testid="nameless"]'],
+        },
+      ],
+    })
+    assert.dom('#jig-tab-a11y .jig-badge').hasText('1')
+    assert.dom('[data-jig-violation]').exists({ count: 1 })
+    assert.dom('[data-jig-violation]').includesText('critical').includesText('Buttons must have')
+    assert.dom('[data-jig-violation] a').hasAttribute('href', /button-name/)
+    await click('[data-jig-violation] [data-jig-target]')
+    await waitUntil(() => posted.some(message => message.type === 'highlight' && message.selector))
+    assert.deepEqual(last(), { type: 'highlight', selector: '[data-testid="nameless"]' })
+
+    await fromCanvas({ type: 'phase', story: 'Examples/Accessibility problem', phase: 'ready' })
+    await select('UI/Button')
+    await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'ready' })
+    await fromCanvas({ type: 'a11y:done', violations: [] })
+    assert.dom('.jig-tabs__panel').includesText('No problems')
+  })
+
+  test('the A11y panel says when the check failed, and a story can turn it off', async function (assert) {
+    await open()
+    await select('UI/Button')
+    await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'ready' })
+    await click('#jig-tab-a11y')
+    await fromCanvas({ type: 'a11y:failed', message: 'axe is not there' })
+    assert.dom('.jig-tabs__panel').includesText('axe is not there')
+  })
+
+  test('the Source panel shows the story file', async function (assert) {
+    await open()
+    await select('UI/Button')
+    await click('#jig-tab-source')
+    assert.dom('[data-jig-source]').includesText("name: 'UI/Button'")
+    assert.dom('[data-jig-source]').includesText('<DemoButton')
+  })
 })

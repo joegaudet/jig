@@ -237,7 +237,10 @@ export class Shell extends Machine<Regions> {
   playing() {}
 
   @transition({ in: 'story', from: Phase.Playing, to: Phase.Played })
-  played() {}
+  played() {
+    // The play function changed the story: check it again.
+    this.#recheck()
+  }
 
   @transition({ in: 'story', from: ACTIVE, to: Phase.Failed })
   fail(message: string) {

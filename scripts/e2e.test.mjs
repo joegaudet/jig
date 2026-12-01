@@ -79,7 +79,7 @@ test('the app styles reach the canvas, and the shell styles do not', async () =>
   await button.waitFor()
   assert.equal(
     await button.evaluate(el => getComputedStyle(el).backgroundColor),
-    'rgb(2, 132, 199)',
+    'rgb(3, 105, 161)',
   )
   assert.equal(await canvas().locator('.jig-shell').count(), 0)
   assert.equal(
@@ -172,5 +172,27 @@ test('a play function runs in the canvas, and its steps show in the Interactions
   await select('Examples/Failing play')
   await phase().getByText('Failed').waitFor()
   await page.locator('[data-jig-step="failed"]').getByText('expected 5, saw 1').waitFor()
+  await page.close()
+})
+
+test('the A11y panel lists real axe-core problems, and marks one in the canvas', async () => {
+  await open('#/story/Examples/Accessibility%20problem')
+  await page.getByRole('tab', { name: /Accessibility/ }).click()
+  const rule = page.locator('[data-jig-violation="button-name"]')
+  await rule.waitFor()
+  await rule.locator('[data-jig-target]').first().click()
+  await canvas()
+    .locator('[data-jig-highlight][data-testid="nameless"]')
+    .waitFor({ state: 'attached' })
+
+  await select('UI/Button')
+  await page.getByText(/No problems found/).waitFor()
+  await page.close()
+})
+
+test('the Source panel shows the story file', async () => {
+  await open('#/story/UI/Button')
+  await page.getByRole('tab', { name: 'Source' }).click()
+  await page.locator('[data-jig-source]').getByText("name: 'UI/Button'").waitFor()
   await page.close()
 })

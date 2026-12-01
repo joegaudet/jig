@@ -7,6 +7,7 @@ import Resolver from 'ember-resolver'
 import { createChannel, decodeArgs, defaultBackgrounds, installNetworkGuard } from '@jig-ts/core'
 import type { CanvasMessage, Registry, ShellMessage } from '@jig-ts/core'
 import type { JigOptions } from '../start.ts'
+import { checkA11y, highlight } from './a11y.ts'
 import { applyGlobals } from './globals.ts'
 import { StoryRunner } from './runner.ts'
 import StoryView from './story-view.gts'
@@ -61,6 +62,18 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
     if (message.type === 'select') runner.show(message.story, message.args)
     else if (message.type === 'args') runner.setArgs(message.args)
     else if (message.type === 'play') runner.machine.replay()
+    else if (message.type === 'highlight') highlight(document, message.selector)
+    else if (message.type === 'a11y') {
+      const element = runner.element
+      if (!element) runner.report({ type: 'a11y:failed', message: 'There is no story.' })
+      else {
+        checkA11y(element).then(
+          violations => runner.report({ type: 'a11y:done', violations }),
+          (error: unknown) =>
+            runner.report({ type: 'a11y:failed', message: error instanceof Error ? error.message : String(error) }),
+        )
+      }
+    }
     for (const handle of handlers) handle?.(message)
   })
 

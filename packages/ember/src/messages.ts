@@ -35,6 +35,15 @@ export const defaultMessages = {
   'interactions.pending': 'In progress',
   'interactions.passed': 'Passed',
   'interactions.failed': 'Failed',
+  'a11y.title': 'Accessibility',
+  'a11y.off': 'This story turns the check off.',
+  'a11y.idle': 'The check runs when the story is ready.',
+  'a11y.running': 'Checking…',
+  'a11y.failed': 'The check failed:',
+  'a11y.none':
+    'No problems found. A check finds some problems only: test with a screen reader too.',
+  'source.title': 'Source',
+  'source.none': 'There is no source for this story.',
 } as const
 
 export type MessageKey = keyof typeof defaultMessages

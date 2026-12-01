@@ -280,3 +280,15 @@ Decisions that the work changed. Each has the reason.
   (and `reenter` on a transition with no `from`) puts the first state of other regions in the
   configuration a second time. Each event of `Shell` names its region and source states. The
   test "has one active state in each region" guards this. Report it to Switchyard.
+- **Phase order after Phase 4: 5, 6, 9, 12, 8, 7, 10, then 11.** The landing page demo uses
+  test-app stories ("Jig documents Jig"), not Joinery stories, so the site depends on Phase 9
+  only. Phase 11 changes another repo and needs Joinery on npm, so it is last.
+- **Harness names in step labels.** A production build shortens class names, so a step label
+  names a harness by a static `displayName`, else by the test id of its host:
+  `counter.add(2)`.
+- **The GitHub setup** is `~/dev/setup-jig.sh`. It copies switchyard's settings, turns on
+  Pages, and opens the joegaudet.github.io PR. It publishes nothing.
+- **Accent for text: `#0369a1`.** The A11y panel found that white text on `#0284c7` has a
+  contrast of about 4.1:1, below the 4.5:1 minimum. The shell and the demo app use
+  `#0369a1` (sky-700) where text sits on the accent. The logo keeps `#0284c7`: a graphic
+  needs 3:1 only.

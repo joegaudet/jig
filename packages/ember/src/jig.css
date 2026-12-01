@@ -4,7 +4,7 @@
  */
 .jig-root {
   color-scheme: light;
-  --jig-accent: #0284c7;
+  --jig-accent: #0369a1;
   --jig-accent-fg: #fff;
   --jig-bg: #fff;
   --jig-bg-muted: #f4f6f9;
@@ -520,6 +520,65 @@ body:has(> .jig-root) {
 
 .jig-steps__error {
   grid-column: 2;
+}
+
+.jig-a11y__list,
+.jig-a11y__targets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jig-a11y__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--jig-border);
+}
+
+.jig-a11y__impact {
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  color: var(--jig-danger);
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+}
+
+.jig-a11y__targets {
+  flex-basis: 100%;
+}
+
+.jig-a11y__target {
+  padding: 0.1rem 0.3rem;
+  font: 12px/1.5 var(--jig-mono);
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px dashed transparent;
+  border-radius: var(--jig-radius);
+}
+
+.jig-a11y__target:hover,
+.jig-a11y__target:focus-visible {
+  border-color: var(--jig-accent);
+}
+
+.jig-ok {
+  color: var(--jig-ok);
+}
+
+.jig-error {
+  margin: 0;
+  color: var(--jig-danger);
+}
+
+.jig-source {
+  margin: 0;
+  font: 12px/1.6 var(--jig-mono);
+  white-space: pre;
+  tab-size: 2;
 }
 
 @media (max-width: 720px) {
