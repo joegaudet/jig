@@ -42,6 +42,7 @@
     "@jig-ts/core": "workspace:*",
     "@jig-ts/ember": "workspace:*",
     "@jig-ts/harnessed": "workspace:*",
+    "@jig-ts/test": "workspace:*",
     "@jig-ts/vite": "workspace:*",
     "@rollup/plugin-babel": "^7.1.0",
     "@switchyard-ts/core": "^0.5.0",

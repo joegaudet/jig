@@ -1,7 +1,7 @@
 import type { TOC } from '@ember/component/template-only'
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, render, settled } from '@ember/test-helpers'
+import { click, find, render, settled, waitUntil } from '@ember/test-helpers'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { CanvasMessage, StoryModule } from '@jig-ts/core'
@@ -153,5 +153,30 @@ module('Integration | StoryRunner', function (hooks) {
     const failed = reports.find(r => r.type === 'step' && r.step.status === 'failed')
     assert.strictEqual(failed?.type === 'step' && failed.step.error, 'expected 5, saw 1')
     assert.dom('[data-jig-error]').hasText('expected 5, saw 1')
+  })
+
+  test('a harness state from a control puts the component in that state', async function (assert) {
+    const { show, runner } = await stage(this.owner)
+    await show('UI/Disclosure')
+    assert.dom('[role="region"]').doesNotExist()
+    runner.setArgs({ harnessState: 'open' })
+    await settled()
+    await waitUntil(() => find('[role="region"]'))
+    assert.dom('[role="region"]').hasText('Arrives in two days.')
+
+    runner.setArgs({ harnessState: 'open', title: 'Delivery' })
+    await settled()
+    assert.dom('[role="region"]').exists('another arg does not apply the state again')
+    assert.dom('button').hasText('Delivery')
+
+    runner.setArgs({ harnessState: 'closed', title: 'Delivery' })
+    await waitUntil(() => !find('[role="region"]'))
+    assert.dom('[role="region"]').doesNotExist()
+  })
+
+  test('a link with a harness state opens the story in that state', async function (assert) {
+    const { show } = await stage(this.owner)
+    await show('UI/Disclosure', { harnessState: 'open' })
+    assert.dom('[role="region"]').exists()
   })
 })

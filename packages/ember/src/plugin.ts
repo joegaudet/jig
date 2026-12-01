@@ -1,5 +1,12 @@
 import type { ComponentLike } from '@glint/template'
-import type { CanvasMessage, RegisteredStory, ShellMessage, StoryContext } from '@jig-ts/core'
+import type {
+  Args,
+  CanvasMessage,
+  ControlDefinitions,
+  RegisteredStory,
+  ShellMessage,
+  StoryContext,
+} from '@jig-ts/core'
 
 /** What every `play` function receives. A plugin can add to it. */
 export interface PlayContext extends StoryContext {
@@ -43,6 +50,10 @@ export interface JigPlugin {
     story: RegisteredStory,
     runner: StoryRunner,
   ) => object | Promise<object>
+  /** Controls of a story that are not in its props. The plugin applies their values in `args`. */
+  controls?: (story: RegisteredStory) => ControlDefinitions
+  /** Runs in the canvas after a story renders, and after each change of its args. */
+  args?: (args: Args, story: RegisteredStory, runner: StoryRunner) => void | Promise<void>
   /** Runs once in the shell. Returns a handler for the canvas messages it knows. */
   shell?: (jig: ShellController) => void | ((message: CanvasMessage) => void)
 }

@@ -15,6 +15,8 @@ import { setActionSink } from '../actions.ts'
 import { holding, settled } from '../settled.ts'
 import type { JigPlugin } from '../plugin.ts'
 
+const reasonOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
 export interface RunnerOptions {
   owner: object
   registry: Registry
@@ -106,7 +108,10 @@ export class StoryRunner implements StageHooks {
   setArgs(args: Args): void {
     this.#args = args
     const story = this.current ?? this.#next
-    if (story) this.#apply(story)
+    if (!story) return
+    this.#apply(story)
+    if (this.current)
+      void this.#pluginArgs(story).catch(error => this.machine.crash(reasonOf(error)))
   }
 
   /** Removes the story, and runs the cleanup of its setup functions. */
@@ -143,6 +148,7 @@ export class StoryRunner implements StageHooks {
       this.current = this.#next
       this.run++
       await settled()
+      await this.#pluginArgs(this.current!)
     })
   }
 
@@ -191,10 +197,16 @@ export class StoryRunner implements StageHooks {
       this.#report({ type: 'step', step: { id, label, status: 'passed' } })
       return result
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
+      const reason = reasonOf(error)
       this.#report({ type: 'step', step: { id, label, status: 'failed', error: reason } })
       throw error
     }
+  }
+
+  /** The plugins apply the args that are theirs: the ones for controls they added. */
+  async #pluginArgs(story: RegisteredStory): Promise<void> {
+    for (const plugin of this.plugins) await plugin.args?.(this.#args, story, this)
+    await settled()
   }
 
   /** Every control gets a value: the given one, normalized, or its default. */

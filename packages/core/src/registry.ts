@@ -1,3 +1,4 @@
+import type { ControlDefinitions } from './controls.js'
 import type { StoryInfo, StoryModule } from './story.js'
 
 export interface RegisteredStory {
@@ -38,13 +39,19 @@ export function buildRegistry(modules: Record<string, StoryModule>): Registry {
   }
 }
 
-/** The plain data of every story, for the shell machine. */
-export function storyInfos(registry: Registry): StoryInfo[] {
-  return registry.all().map(({ name, module }) => ({
-    name,
-    controls: module.story.props?.__controls ?? {},
-    hasPlay: Boolean(module.story.play),
-    parameters: module.story.parameters ?? {},
+/**
+ * The plain data of every story, for the shell machine. `extra` adds controls that are not in
+ * the story's props: a plugin supplies them.
+ */
+export function storyInfos(
+  registry: Registry,
+  extra: (story: RegisteredStory) => ControlDefinitions = () => ({}),
+): StoryInfo[] {
+  return registry.all().map(story => ({
+    name: story.name,
+    controls: { ...story.module.story.props?.__controls, ...extra(story) },
+    hasPlay: Boolean(story.module.story.play),
+    parameters: story.module.story.parameters ?? {},
   }))
 }
 

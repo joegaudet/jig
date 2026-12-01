@@ -97,7 +97,9 @@ export class ShellController {
       peer: () => this.#frame?.contentWindow ?? null,
     })
     this.machine = new Shell({
-      stories: storyInfos(registry),
+      stories: storyInfos(registry, story =>
+        Object.assign({}, ...this.plugins.map(plugin => plugin.controls?.(story) ?? {})),
+      ),
       post: message => this.#channel.post(message),
       globals: stored<Globals>('globals', {}),
       panel: stored('panel', this.panels[0]?.id ?? 'controls'),
@@ -112,7 +114,7 @@ export class ShellController {
     const fromUrl = () => {
       const { story, args } = readHash()
       if (story !== null && (story !== this.machine.selected || args !== this.#encodedArgs())) {
-        const controls = registry.get(story)?.module.story.props?.__controls ?? {}
+        const controls = this.machine.stories.find(info => info.name === story)?.controls ?? {}
         this.machine.select(story, decodeArgs(controls, args))
       }
     }

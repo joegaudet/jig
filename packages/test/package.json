@@ -1,0 +1,64 @@
+{
+  "name": "@jig-ts/test",
+  "version": "0.0.0",
+  "description": "Jig stories as tests: one QUnit test for each story, with its play function.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "testing",
+    "qunit"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/test"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@jig-ts/core": "workspace:^",
+    "@switchyard-ts/core": "^0.5.0"
+  },
+  "devDependencies": {
+    "@ember/test-helpers": "^5.8.0",
+    "@jig-ts/ember": "workspace:^",
+    "@types/qunit": "^2.19.14",
+    "ember-qunit": "^9.2.1",
+    "ember-source": "~7.3.1",
+    "qunit": "^2.26.0"
+  },
+  "peerDependencies": {
+    "@ember/test-helpers": ">= 5.0.0",
+    "@jig-ts/ember": "workspace:^",
+    "ember-qunit": ">= 9.0.0",
+    "qunit": ">= 2.20.0"
+  }
+}

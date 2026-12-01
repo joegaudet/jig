@@ -156,6 +156,34 @@ importers:
         specifier: workspace:^
         version: link:../ember
 
+  packages/test:
+    dependencies:
+      '@jig-ts/core':
+        specifier: workspace:^
+        version: link:../core
+      '@switchyard-ts/core':
+        specifier: ^0.5.0
+        version: 0.5.0(@real-enums/core@2.3.0)
+    devDependencies:
+      '@ember/test-helpers':
+        specifier: ^5.8.0
+        version: 5.8.1(@babel/core@7.29.16(supports-color@7.2.0))
+      '@jig-ts/ember':
+        specifier: workspace:^
+        version: link:../ember
+      '@types/qunit':
+        specifier: ^2.19.14
+        version: 2.19.14
+      ember-qunit:
+        specifier: ^9.2.1
+        version: 9.2.1(@ember/test-helpers@5.8.1(@babel/core@7.29.16(supports-color@7.2.0)))(qunit@2.26.0)
+      ember-source:
+        specifier: ~7.3.1
+        version: 7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0)
+      qunit:
+        specifier: ^2.26.0
+        version: 2.26.0
+
   packages/vite:
     devDependencies:
       vite:
@@ -242,6 +270,9 @@ importers:
       '@jig-ts/harnessed':
         specifier: workspace:*
         version: link:../packages/harnessed
+      '@jig-ts/test':
+        specifier: workspace:*
+        version: link:../packages/test
       '@jig-ts/vite':
         specifier: workspace:*
         version: link:../packages/vite

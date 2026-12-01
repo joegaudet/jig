@@ -15,6 +15,7 @@ import { buildRegistry, Shell } from '@jig-ts/core'
 import type { CanvasMessage, ShellMessage, StoryModule } from '@jig-ts/core'
 import { ShellController, type JigOptions } from '@jig-ts/ember'
 import { ShellView, builtInPlugins } from '@jig-ts/ember/shell'
+import { harnessed } from '@jig-ts/harnessed'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -290,5 +291,17 @@ module('Integration | Shell', function (hooks) {
     assert.dom('[data-jig-step]').doesNotExist()
     await waitUntil(() => posted.some(message => message.type === 'play'))
     assert.ok(true, 'the shell asked the canvas to play')
+  })
+
+  test('a harness with states adds a control for them', async function (assert) {
+    await open({ plugins: [harnessed()] })
+    await select('UI/Disclosure')
+    assert.dom('[data-jig-controls] select').exists({ count: 1 })
+    assert.dom('[data-jig-controls] select option[value="open"]').exists()
+    assert.dom('[data-jig-controls] select option[value="closed"]').exists()
+    await fillIn('[data-jig-controls] select', 'open')
+    assert.strictEqual(jig.machine.args['harnessState'], 'open')
+    await select('UI/Button')
+    assert.dom('[data-jig-controls] select option[value="open"]').doesNotExist()
   })
 })

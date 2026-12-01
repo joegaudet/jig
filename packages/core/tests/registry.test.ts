@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildRegistry, leaves, matchesFilter, storySlug, storyTree } from '../src/index'
+import {
+  buildRegistry,
+  leaves,
+  matchesFilter,
+  storyInfos,
+  storySlug,
+  storyTree,
+} from '../src/index'
+import type { ControlDefinitions } from '../src/index'
 
 const modules = {
   './ui/button.story.gts': { story: { name: 'UI/Button' }, template: {} },
@@ -57,5 +65,27 @@ describe('registry', () => {
 
   it('makes an attribute-safe id from a story name', () => {
     expect(storySlug('UI/Date picker (new)')).toBe('ui-date-picker-new')
+  })
+
+  it('gives the shell the controls of the props, and the ones a plugin adds', () => {
+    const label = { type: 'string', label: 'Label', defaultValue: 'Save' } as const
+    const state = {
+      type: 'select',
+      label: 'State',
+      defaultValue: 'a',
+      options: ['a', 'b'],
+    } as const
+    const props = Object.defineProperty({}, '__controls', { value: { label } })
+    const registry = buildRegistry({
+      a: { story: { name: 'A', props: props as never, play: () => {} }, template: {} },
+      b: { story: { name: 'B' }, template: {} },
+    })
+    const extra = (story: { name: string }): ControlDefinitions =>
+      story.name === 'A' ? { state } : {}
+    const infos = storyInfos(registry, extra)
+    expect(infos).toEqual([
+      { name: 'A', controls: { label, state }, hasPlay: true, parameters: {} },
+      { name: 'B', controls: {}, hasPlay: false, parameters: {} },
+    ])
   })
 })

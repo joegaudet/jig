@@ -1,0 +1,19 @@
+# @jig-ts/test
+
+[Jig](https://joegaudet.com/jig/) stories as tests. Each story becomes one QUnit test in the
+app's own test run: it renders, runs its play function, and fails on an error or on a
+request that the story did not mock.
+
+```ts
+// tests/stories-test.ts
+import { jigStoryTests } from '@jig-ts/test'
+import { harnessed } from '@jig-ts/harnessed'
+
+jigStoryTests({
+  stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
+  plugins: [harnessed()],
+  block: [/^\/api\//],
+})
+```
+
+A story opts out with `parameters: { test: { skip: true } }`.

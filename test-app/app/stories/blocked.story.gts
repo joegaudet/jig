@@ -15,6 +15,10 @@ class Loader extends Component {
   <template><p data-testid="status">{{this.status}}</p></template>
 }
 
-export const story = { name: 'Examples/Blocked request' }
+export const story = {
+  name: 'Examples/Blocked request',
+  // Story tests skip this one: it sends a request with no mock on purpose.
+  parameters: { test: { skip: true } },
+}
 
 export const template = <template><Loader /></template>
