@@ -188,6 +188,10 @@ importers:
         version: 2.26.0
 
   packages/vite:
+    dependencies:
+      marked:
+        specifier: ^16.4.2
+        version: 16.4.2
     devDependencies:
       vite:
         specifier: ^8.3.4
@@ -4357,6 +4361,11 @@ packages:
 
   markdown-it@14.3.3:
     resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
+    hasBin: true
+
+  marked@16.4.2:
+    resolution: {integrity: sha512-TI3V8YYWvkVf3KJe1dRkpnjs68JUPyEa5vjKrp1XEEJUAOaQc+Qj+L1qWbPd0SJuAdQkFU0h73sXXqwDYxsiDA==}
+    engines: {node: '>= 20'}
     hasBin: true
 
   matcher-collection@1.1.2:
@@ -10509,6 +10518,8 @@ snapshots:
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
+
+  marked@16.4.2: {}
 
   matcher-collection@1.1.2:
     dependencies:

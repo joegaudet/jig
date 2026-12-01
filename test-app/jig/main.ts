@@ -9,6 +9,7 @@ void startJig({
   config,
   modules: compatModules,
   stories: import.meta.glob('../app/**/*.story.gts', { eager: true }),
+  docs: import.meta.glob('../app/**/*.docs.md', { eager: true }),
   block: [/^\/api\//],
   plugins: [harnessed()],
   routes() {

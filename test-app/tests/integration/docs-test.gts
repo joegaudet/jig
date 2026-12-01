@@ -1,0 +1,68 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render, settled } from '@ember/test-helpers'
+import { waitFor } from '@switchyard-ts/core'
+import { buildRegistry, Stage } from '@jig-ts/core'
+import type { StoryModule } from '@jig-ts/core'
+import { StoryRunner, StoryView, withDocs } from '@jig-ts/ember'
+
+const stories = import.meta.glob('../../app/stories/*.story.gts', { eager: true })
+const docs = import.meta.glob('../../app/stories/*.docs.md', { eager: true })
+
+module('Integration | docs pages', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('each folder with stories gets a Docs entry', function (assert) {
+    const names = buildRegistry(withDocs(stories, docs) as Record<string, StoryModule>).names
+    assert.true(names.includes('UI/Docs'))
+    assert.true(names.includes('UI/Counter/Docs'))
+    assert.true(names.includes('App/Greeting/Docs'))
+    assert.false(names.includes('Docs'), 'not for stories at the top level')
+  })
+
+  test('autodocs off keeps only the folders with a docs file', function (assert) {
+    const names = buildRegistry(
+      withDocs(stories, docs, { autodocs: false }) as Record<string, StoryModule>,
+    ).names
+    assert.deepEqual(
+      names.filter(name => name.endsWith('/Docs')),
+      ['UI/Docs'],
+    )
+  })
+
+  test('a docs page shows the prose, each story, and its controls', async function (assert) {
+    const registry = buildRegistry(withDocs(stories, docs) as Record<string, StoryModule>)
+    const runner = new StoryRunner({ owner: this.owner, registry })
+    await render(<template><StoryView @runner={{runner}} /></template>)
+    runner.show('UI/Docs')
+    await waitFor(runner.machine, m => m.matches(Stage.Ready))
+    await settled()
+
+    assert.dom('[data-jig-docs] h1').hasText('UI')
+    assert.dom('[data-jig-docs-prose] strong').hasText('UI')
+    assert.dom('[data-jig-docs-story]').exists({ count: 4 }, 'Button, Counter, Disclosure, Link')
+    assert.dom('[data-jig-docs-story="UI/Button"] button.demo-button').hasText('Save')
+    assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('href', './#/story/UI/Button')
+    assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('target', '_top')
+    assert.dom('[data-jig-docs-story="UI/Button"] tbody tr').exists({ count: 3 })
+    assert
+      .dom('[data-jig-docs-story="UI/Button"] tbody tr:first-child')
+      .includesText('label')
+      .includesText('string')
+      .includesText('Save')
+    assert.dom('[data-jig-docs-story="UI/Button"] details pre').includesText("name: 'UI/Button'")
+  })
+
+  test('a story with setup is not shown inline: the page links to it', async function (assert) {
+    const registry = buildRegistry(withDocs(stories, docs) as Record<string, StoryModule>)
+    const runner = new StoryRunner({ owner: this.owner, registry })
+    await render(<template><StoryView @runner={{runner}} /></template>)
+    runner.show('App/Greeting/Docs')
+    await waitFor(runner.machine, m => m.matches(Stage.Ready))
+    await settled()
+    assert
+      .dom('[data-jig-docs-story="App/Greeting/Signed in"]')
+      .includesText('This story has a setup')
+    assert.dom('[data-jig-docs-story="App/Greeting/Signed out"] [data-testid="greeting"]').exists()
+  })
+})

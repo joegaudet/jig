@@ -7,17 +7,17 @@ import type { StoryRunner } from './runner.ts'
 type Wrapper = ComponentLike<{ Blocks: { default: [] } }>
 
 interface WrapSignature {
-  Args: { wrappers: unknown[] }
+  Args: { wrappers: unknown[] | undefined }
   Blocks: { default: [] }
 }
 
 /** Nests the story in its decorators, outermost first. */
-class Wrap extends Component<WrapSignature> {
+export class Wrap extends Component<WrapSignature> {
   get first() {
-    return this.args.wrappers[0] as Wrapper | undefined
+    return this.args.wrappers?.[0] as Wrapper | undefined
   }
   get rest() {
-    return this.args.wrappers.slice(1)
+    return (this.args.wrappers ?? []).slice(1)
   }
   <template>
     {{#if this.first}}

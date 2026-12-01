@@ -138,3 +138,23 @@ describe('app entrypoint', () => {
     ).toBeNull()
   })
 })
+
+describe('docs files', () => {
+  const docs = () => jig().find(p => p.name === 'jig:docs')!
+
+  it('turns a *.docs.md file into its title and HTML', () => {
+    const md = '---\ntitle: UI/Button\n---\n\nA **button** starts an action.\n'
+    const out = hook(docs(), 'transform')(md, '/app/button.docs.md') as string
+    expect(out).toContain('export const title = "UI/Button"')
+    expect(out).toContain('<strong>button</strong>')
+    expect(out).not.toContain('title: UI/Button')
+  })
+
+  it('names the file when it has no title', () => {
+    expect(() => hook(docs(), 'transform')('# Hi', '/app/x.docs.md')).toThrow(/x\.docs\.md.*title/)
+  })
+
+  it('leaves other files alone', () => {
+    expect(hook(docs(), 'transform')('# Hi', '/app/README.md')).toBeNull()
+  })
+})

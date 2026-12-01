@@ -196,3 +196,17 @@ test('the Source panel shows the story file', async () => {
   await page.locator('[data-jig-source]').getByText("name: 'UI/Button'").waitFor()
   await page.close()
 })
+
+test('a docs page shows the stories of a folder, and its links open a story in the shell', async () => {
+  await open('#/story/UI/Docs')
+  await canvas().locator('[data-jig-docs-prose]').getByText('UI').first().waitFor()
+  await canvas().locator('[data-jig-docs-story="UI/Button"] button.demo-button').waitFor()
+  await canvas()
+    .locator('[data-jig-docs-story="UI/Counter"]')
+    .getByRole('link', { name: 'Open the story' })
+    .click()
+  await page.waitForURL(/#\/story\/UI\/Counter$/)
+  await page.locator('[data-jig-shell]').waitFor()
+  await canvas().getByRole('button', { name: 'Add 1' }).waitFor()
+  await page.close()
+})

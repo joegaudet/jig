@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { marked } from 'marked'
 import type { Plugin, UserConfig } from 'vite'
 
 export interface JigOptions {
@@ -13,6 +14,8 @@ export interface JigOptions {
 }
 
 const STORY_FILE = /\.story\.(gts|gjs|ts|js)$/
+const DOCS_FILE = /\.docs\.md$/
+const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n?/
 const STORY_MODULE = /\.story(\.(gts|gjs|ts|js))?$/
 
 /** Whether the build is the Jig static build: `JIG_BUILD=1 vite build`. */
@@ -64,6 +67,21 @@ export function jig({
         return imports.replace(/^\s*"[^"]+": (amdModule\d+),\s*$/gm, (line, name: string) =>
           dropped.has(name) ? '' : line,
         )
+      },
+    },
+    {
+      // Prose for a docs page: `title:` in the front matter names the story folder.
+      name: 'jig:docs',
+      enforce: 'pre',
+      transform(code, id) {
+        const file = id.split('?')[0]!
+        if (!DOCS_FILE.test(file)) return null
+        const front = FRONT_MATTER.exec(code)
+        const title = front?.[1]?.match(/^title:\s*(.+)$/m)?.[1]?.trim()
+        if (!title)
+          throw new Error(`${file} needs a title in its front matter: ---\ntitle: UI/Button\n---`)
+        const html = marked.parse(code.slice(front![0].length), { async: false })
+        return `export const title = ${JSON.stringify(title)}\nexport default ${JSON.stringify(html)}`
       },
     },
     {

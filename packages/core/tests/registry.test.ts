@@ -3,6 +3,7 @@ import {
   buildRegistry,
   leaves,
   matchesFilter,
+  docsGroups,
   storyInfos,
   storySlug,
   storyTree,
@@ -86,6 +87,30 @@ describe('registry', () => {
     expect(infos).toEqual([
       { name: 'A', controls: { label, state }, hasPlay: true, parameters: {} },
       { name: 'B', controls: {}, hasPlay: false, parameters: {} },
+    ])
+  })
+
+  it('finds each folder that holds stories, for its docs page', () => {
+    expect(
+      docsGroups(['UI/Button', 'UI/Counter', 'UI/Counter/Adds twice', 'App/Chat/Empty', 'Loose']),
+    ).toEqual(['App/Chat', 'UI', 'UI/Counter'])
+  })
+
+  it('puts the docs page of a folder before its stories', () => {
+    const story = (name: string) => ({ story: { name }, template: {} })
+    const registry = buildRegistry({
+      a: story('UI/Button'),
+      b: story('UI/Docs'),
+      c: story('UI/Counter/Adds'),
+      d: story('UI/Counter/Docs'),
+      e: story('App/X'),
+    })
+    expect(registry.names).toEqual([
+      'App/X',
+      'UI/Docs',
+      'UI/Button',
+      'UI/Counter/Docs',
+      'UI/Counter/Adds',
     ])
   })
 })

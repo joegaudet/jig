@@ -1,6 +1,7 @@
 import type Application from '@ember/application'
 import { buildRegistry } from '@jig-ts/core'
 import type { Background, StoryModule, StorySetup, Viewport } from '@jig-ts/core'
+import { withDocs } from './docs.gts'
 import type { Messages } from './messages.ts'
 import type { JigPlugin } from './plugin.ts'
 
@@ -13,6 +14,10 @@ export interface JigOptions {
   modules: Record<string, unknown>
   /** `import.meta.glob('./**\/*.story.gts', { eager: true })`. */
   stories: Record<string, unknown>
+  /** `import.meta.glob('../app/**\/*.docs.md', { eager: true })`: prose for the docs pages. */
+  docs?: Record<string, unknown>
+  /** A docs page for every folder with stories (the default), or only for folders with a docs file. */
+  autodocs?: boolean
   /** The name in the sidebar header. */
   title?: string
   /** What a story must not reach: API origins, or patterns for same-origin paths. */
@@ -46,7 +51,8 @@ export const CANVAS_QUERY = 'jig-canvas'
  * iframe with `?jig-canvas`, and that copy is the canvas.
  */
 export async function startJig(options: JigOptions): Promise<void> {
-  const registry = buildRegistry(options.stories as Record<string, StoryModule>)
+  const stories = withDocs(options.stories, options.docs, { autodocs: options.autodocs ?? true })
+  const registry = buildRegistry(stories as Record<string, StoryModule>)
   if (new URLSearchParams(window.location.search).has(CANVAS_QUERY)) {
     const { startCanvas } = await import('./canvas/app.gts')
     startCanvas(options, registry)

@@ -31,7 +31,7 @@ export function buildRegistry(modules: Record<string, StoryModule>): Registry {
     }
     byName.set(name, { name, file, module })
   }
-  const names = [...byName.keys()].sort((a, b) => a.localeCompare(b))
+  const names = docsFirst([...byName.keys()].sort((a, b) => a.localeCompare(b)))
   return {
     names,
     get: name => byName.get(name),
@@ -104,4 +104,32 @@ export function storySlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+}
+
+/** The folders that hold stories directly, sorted: each one gets a docs page. */
+export function docsGroups(names: readonly string[]): string[] {
+  const groups = new Set<string>()
+  for (const name of names) {
+    const at = name.lastIndexOf('/')
+    if (at > 0) groups.add(name.slice(0, at))
+  }
+  return [...groups].sort((a, b) => a.localeCompare(b))
+}
+
+/** The stories directly in a folder, in sidebar order. */
+export function storiesIn(names: readonly string[], group: string): string[] {
+  return names.filter(
+    name => name.startsWith(`${group}/`) && !name.slice(group.length + 1).includes('/'),
+  )
+}
+
+/** Moves each `<folder>/Docs` entry before the other stories of its folder. */
+function docsFirst(sorted: string[]): string[] {
+  const out = sorted.filter(name => !name.endsWith('/Docs'))
+  for (const docs of sorted.filter(name => name.endsWith('/Docs'))) {
+    const prefix = docs.slice(0, -'Docs'.length)
+    const at = out.findIndex(name => name.startsWith(prefix))
+    out.splice(at === -1 ? out.length : at, 0, docs)
+  }
+  return out
 }
