@@ -4,6 +4,7 @@ import type { Background, StoryModule, StorySetup, Viewport } from '@jig-ts/core
 import { withDocs } from './docs.gts'
 import type { Messages } from './messages.ts'
 import type { JigPlugin } from './plugin.ts'
+import { addFavicon } from './favicon.ts'
 
 export interface JigOptions {
   /** The host app's Application class: `import App from 'my-app/app'`. */
@@ -55,6 +56,7 @@ export const CANVAS_QUERY = 'jig-canvas'
 export async function startJig(options: JigOptions): Promise<void> {
   const stories = withDocs(options.stories, options.docs, { autodocs: options.autodocs ?? true })
   const registry = buildRegistry(stories as Record<string, StoryModule>)
+  addFavicon()
   if (new URLSearchParams(window.location.search).has(CANVAS_QUERY)) {
     const { startCanvas } = await import('./canvas/app.gts')
     startCanvas(options, registry)

@@ -7,19 +7,26 @@
   --jig-accent: #0369a1;
   --jig-accent-fg: #fff;
   --jig-bg: #fff;
-  --jig-bg-muted: #f4f6f9;
-  --jig-stage: #eef1f5;
+  --jig-bg-muted: #f8fafc;
+  --jig-stage: #f1f5f9;
   --jig-fg: #0f172a;
   --jig-muted: #5b6577;
-  --jig-border: #d7dce4;
+  --jig-border: #e2e8f0;
   --jig-danger: #b91c1c;
   --jig-danger-bg: #fef2f2;
   --jig-warn-bg: #fffbeb;
   --jig-ok: #15803d;
-  --jig-radius: 6px;
-  --jig-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --jig-radius: 8px;
+  /* The landing page's type: Inter where the page has it, else the system font. */
+  --jig-font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --jig-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --jig-sidebar-width: 260px;
+  /* The sidebar is dark in both schemes, like the landing page's hero. */
+  --jig-sidebar-bg: #0b0b14;
+  --jig-sidebar-fg: #e2e8f0;
+  --jig-sidebar-muted: #94a3b8;
+  --jig-sidebar-eyebrow: #38bdf8;
+  --jig-sidebar-border: rgb(255 255 255 / 10%);
   --jig-panels-height: auto;
 }
 
@@ -27,12 +34,12 @@
   color-scheme: dark;
   --jig-accent: #38bdf8;
   --jig-accent-fg: #082f49;
-  --jig-bg: #12151b;
-  --jig-bg-muted: #1a1e26;
-  --jig-stage: #0c0e12;
+  --jig-bg: #0f172a;
+  --jig-bg-muted: #111827;
+  --jig-stage: #0b0b14;
   --jig-fg: #e7eaf0;
   --jig-muted: #9aa3b5;
-  --jig-border: #2c323d;
+  --jig-border: #1e293b;
   --jig-danger: #fca5a5;
   --jig-danger-bg: #3a1414;
   --jig-warn-bg: #3a2e0c;
@@ -44,12 +51,12 @@
     color-scheme: dark;
     --jig-accent: #38bdf8;
     --jig-accent-fg: #082f49;
-    --jig-bg: #12151b;
-    --jig-bg-muted: #1a1e26;
-    --jig-stage: #0c0e12;
+    --jig-bg: #0f172a;
+    --jig-bg-muted: #111827;
+    --jig-stage: #0b0b14;
     --jig-fg: #e7eaf0;
     --jig-muted: #9aa3b5;
-    --jig-border: #2c323d;
+    --jig-border: #1e293b;
     --jig-danger: #fca5a5;
     --jig-danger-bg: #3a1414;
     --jig-warn-bg: #3a2e0c;
@@ -110,14 +117,40 @@ body:has(> .jig-root) {
   min-height: 0;
   padding: 1rem 0.75rem;
   overflow-y: auto;
-  background: var(--jig-bg-muted);
-  border-right: 1px solid var(--jig-border);
+  color: var(--jig-sidebar-fg);
+  background: var(--jig-sidebar-bg);
+  border-right: 1px solid var(--jig-sidebar-border);
+  color-scheme: dark;
 }
 
 .jig-sidebar__title {
-  margin: 0;
-  font-size: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 0.25rem;
+  padding: 0 0.25rem;
+  font-size: 1.0625rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.jig-sidebar__mark {
+  flex: none;
+  border-radius: 6px;
+}
+
+.jig-sidebar .jig-input {
+  color: var(--jig-sidebar-fg);
+  background: rgb(255 255 255 / 6%);
+  border-color: var(--jig-sidebar-border);
+}
+
+.jig-sidebar .jig-input::placeholder {
+  color: var(--jig-sidebar-muted);
+}
+
+.jig-sidebar .jig-empty {
+  color: var(--jig-sidebar-muted);
 }
 
 .jig-input {
@@ -143,7 +176,7 @@ body:has(> .jig-root) {
 .jig-tree__folder {
   padding: 0.25rem 0.4rem;
   font-weight: 600;
-  color: var(--jig-muted);
+  color: var(--jig-sidebar-muted);
   cursor: pointer;
   border-radius: var(--jig-radius);
 }
@@ -157,12 +190,23 @@ body:has(> .jig-root) {
 }
 
 .jig-tree__story:hover {
-  background: color-mix(in srgb, var(--jig-accent) 12%, transparent);
+  background: rgb(255 255 255 / 8%);
 }
 
 .jig-tree__story[aria-current='page'] {
-  color: var(--jig-accent-fg);
-  background: var(--jig-accent);
+  font-weight: 500;
+  color: #fff;
+  background: #0369a1;
+}
+
+/* A top-level folder reads like the landing page's eyebrows. */
+.jig-sidebar > .jig-tree > li > details > .jig-tree__folder {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--jig-sidebar-eyebrow);
+  text-transform: uppercase;
 }
 
 /* ---- Main ---- */
@@ -178,8 +222,9 @@ body:has(> .jig-root) {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.75rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--jig-bg);
   border-bottom: 1px solid var(--jig-border);
 }
 
@@ -223,65 +268,22 @@ body:has(> .jig-root) {
 }
 
 .jig-phase {
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem 0.6rem;
   font-size: 0.75rem;
+  font-weight: 500;
   color: var(--jig-muted);
   white-space: nowrap;
   border: 1px solid var(--jig-border);
   border-radius: 999px;
 }
 
-[data-jig-phase='failed'] .jig-select {
-  max-width: 11rem;
-  padding: 0.25rem 0.4rem;
-  font: inherit;
-  font-size: 0.8125rem;
-  color: inherit;
-  background: var(--jig-bg);
-  border: 1px solid var(--jig-border);
-  border-radius: var(--jig-radius);
-}
-
-.jig-tool .jig-button {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.8125rem;
-}
-
-.jig-button[aria-pressed='true'] {
-  color: var(--jig-accent-fg);
-  background: var(--jig-accent);
-  border-color: var(--jig-accent);
-}
-
-.jig-phase {
+[data-jig-phase='failed'] .jig-phase {
   color: var(--jig-danger);
   border-color: currentcolor;
 }
 
 [data-jig-phase='ready'] .jig-phase,
-[data-jig-phase='played'] .jig-select {
-  max-width: 11rem;
-  padding: 0.25rem 0.4rem;
-  font: inherit;
-  font-size: 0.8125rem;
-  color: inherit;
-  background: var(--jig-bg);
-  border: 1px solid var(--jig-border);
-  border-radius: var(--jig-radius);
-}
-
-.jig-tool .jig-button {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.8125rem;
-}
-
-.jig-button[aria-pressed='true'] {
-  color: var(--jig-accent-fg);
-  background: var(--jig-accent);
-  border-color: var(--jig-accent);
-}
-
-.jig-phase {
+[data-jig-phase='played'] .jig-phase {
   color: var(--jig-ok);
   border-color: currentcolor;
 }
@@ -397,6 +399,7 @@ body:has(> .jig-root) {
 }
 
 .jig-tabs__tab[aria-selected='true'] {
+  font-weight: 500;
   color: var(--jig-fg);
   border-bottom-color: var(--jig-accent);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { decodeArgs, defaultArgs, encodeArgs, normalizeArg } from '../src/index'
-import type { ArgsOf, ControlDefinitions } from '../src/index'
+import type { ControlDefinitions } from '../src/index'
 
 const controls = {
   label: { type: 'string', label: 'Label', defaultValue: 'Save' },
@@ -58,7 +58,9 @@ describe('ArgsOf', () => {
       day: { type: 'date', label: 'Day', defaultValue: '2026-01-01' },
       size: { type: 'select', label: 'Size', defaultValue: 'sm', options: ['sm', 'lg'] },
     } as const
-    expectTypeOf<ArgsOf<typeof controls>>().toEqualTypeOf<{
+    const args = defaultArgs(controls)
+    expect(args).toEqual({ open: false, count: 2, label: 'Save', day: '2026-01-01', size: 'sm' })
+    expectTypeOf(args).toEqualTypeOf<{
       open: boolean
       count: number
       label: string

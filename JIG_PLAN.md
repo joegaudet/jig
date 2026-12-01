@@ -229,6 +229,80 @@ served under `joegaudet.com/ember-joinery/`. Fix what this real use shows in Jig
 The landing page comes last because its live demo needs Phases 9 and 11. A plain landing page
 without the demo can go live after Phase 1 if an earlier public page is wanted.
 
+### Phase 13: harnessed mocks (planned, 2026-12-01)
+
+**Goal.** A story declares the backend that it needs with `@harnessed-ts/mock`, the same
+handlers that the app's harnessed tests use under Playwright, Cypress or QUnit. A story mock
+and a test mock are then one definition.
+
+**Where.** In `@jig-ts/harnessed`, as the subpath `@jig-ts/harnessed/mock`, the same shape as
+`@harnessed-ts/storybook/mock`. `@harnessed-ts/mock` and `@mswjs/interceptors` are optional
+peers, so an app without mocks does not install them.
+
+**Story API.**
+
+```ts
+import { harnessedMocks } from '@jig-ts/harnessed/mock' // jig/main.ts: plugins: [harnessed(), harnessedMocks()]
+
+export const story = {
+  name: 'App/User card/Not found',
+  mocks: [UsersApi, http.get('/api/users/:id', () => notFound())], // handlers, API harnesses, MSW handlers
+  mockOptions: { latency: 200 },
+  play: async ({ harness, mocks }) => {
+    await harness.reload()
+    expect(mocks.lastCall('GET /api/users/:id')).toBeTruthy()
+  },
+}
+```
+
+- `mocks` takes everything that `api.use()` takes: route handlers, `ApiHarness` classes, MSW
+  handlers and HAR recordings. A docs folder or `startJig({ mocks })` can give mocks to every
+  story under it, and a story's own mocks come after them, so they win.
+- A harness or a page with `get mocks()` gives its backend to each story that uses it.
+
+**How it works.**
+
+1. The Canvas machine already has a `mocking` phase. The plugin's `canvas` hook calls
+   `mock(env, options)` and `await api.use(...mocks)` in that phase, before the story renders.
+   When the story changes, it calls `resetMocks()`.
+2. The network guard stays. A request that no handler answers is "unhandled" in harnessed and
+   "blocked" in Jig. The plugin maps `onUnhandled` to the guard, so the story fails with the
+   blocked-request alert and story tests fail as they do today.
+3. `play` receives `mocks` (the `ApiMock`) to override a route, `waitFor` a request, or assert
+   on calls. `jigStoryTests` gets the same context.
+4. **A Network panel** (a `JigPlugin` panel) lists each request of the story: method, path,
+   status, the handler that answered, and the time. A blocked request is red. It is the
+   network form of the Actions log.
+5. **Scenarios as controls.** A story can name sets of mocks:
+   `scenarios: { loaded: [UsersApi], empty: [...], error: [http.get(..., () => serverError())] }`.
+   The plugin adds a `mockScenario` select control, like the harness-state control of Phase 4.
+   A change resets the mocks, installs the chosen set, and renders the story again.
+   `latency` and `offline` are boolean and number controls in the same group.
+
+**Relation to Phase 7.** `@jig-ts/msw` and `@jig-ts/mirage` stay. `@harnessed-ts/mock` can
+also run MSW handlers (`api.useMsw`) and a Mirage server, so the guide recommends harnessed mocks
+when an app already uses harnessed. One story uses one mock system; the plugin fails the story
+with a clear message if a story has both `mocks` and an `msw(...)` or `mirage(...)` setup.
+
+**Tests (TDD).**
+
+- Unit tests for the scenario control and the option mapping.
+- QUnit tests in test-app for these cases: a story whose mock answers; a story with an
+  unhandled request that fails; `play` that asserts on `mocks.calls`; and a scenario change
+  that installs other handlers.
+- A browser test that the Network panel lists a request and that the scenario control changes
+  the story.
+- A guide page, "Mock the backend with harnessed", and a section in the `jig` skill.
+
+**Open items.**
+
+- Confirm that `@harnessed-ts/dom/mock` installs in the canvas iframe and not in the shell
+  window. The canvas is its own document and realm.
+- Confirm the version of `@harnessed-ts/mock` (0.8.x) that has `resetMocks` and `useMsw`, and
+  set the peer range from it.
+- Decide if WebSocket mocks (`api.ws`) are in scope. Proposal: they are not in the first
+  release of this phase.
+
 ## Risks and open items
 
 - **npm scope.** The packages are free, but the `@jig-ts` org check gave no clear answer.
@@ -313,3 +387,7 @@ Decisions that the work changed. Each has the reason.
   harnessed, real-enums, ember-formwright, ember-joinery and switchyard
   (`~/dev/wt-<repo>-jig-links`), and the Jig card waits in `~/dev/wt-site-jig`. All are
   uncommitted; step 6 and step 7 of `~/dev/setup-jig.sh` commit them, push them and open PRs.
+- **The shell has the landing page's look (2026-12-01).** Inter, a dark sidebar in the colour
+  of the hero with the Jig mark, top-level folders as eyebrows, and 8px corners. The
+  `--jig-sidebar-*` tokens set the sidebar. `startJig` adds the Jig mark as the favicon when
+  the page has no icon of its own.

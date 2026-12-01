@@ -7,6 +7,7 @@ import { modifier } from 'ember-modifier'
 import type { ShellController } from './controller.ts'
 import Tabs from './tabs.gts'
 import Tree from './tree.gts'
+import { JIG_MARK_URL } from '../favicon.ts'
 
 interface Signature {
   Args: { jig: ShellController }
@@ -91,7 +92,7 @@ export default class ShellView extends Component<Signature> {
       {{tid "jig-shell"}}
     >
       <nav class="jig-sidebar" aria-label={{@jig.t "sidebar.label"}} data-jig-sidebar>
-        <h1 class="jig-sidebar__title">{{@jig.title}}</h1>
+        <h1 class="jig-sidebar__title"><img class="jig-sidebar__mark" src={{JIG_MARK_URL}} alt="" width="24" height="24" />{{@jig.title}}</h1>
         <input
           type="search"
           class="jig-input"
