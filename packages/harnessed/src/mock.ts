@@ -144,7 +144,7 @@ export function harnessedMocks(): JigPlugin {
 
       const api = mock(
         storyEnv(runner.element ?? document.body),
-        mockOptionsFor(definition, args, blockIn(runner)),
+        mockOptionsFor(definition, args, blockIn(runner), location.origin),
       )
       if (declaredBy(definition.harness)) await api.useFor(definition.harness as object)
       await api.use(...(mocks as Mockable[]))

@@ -64,6 +64,13 @@ describe('mockOptionsFor', () => {
     ).toEqual({ onUnhandled: guard, latency: 50 })
   })
 
+  it("is responsible for the app's own origin only, so a font or a CDN is not blocked", () => {
+    expect(mockOptionsFor({}, {}, guard, 'http://localhost:4200')).toEqual({
+      onUnhandled: guard,
+      scope: 'http://localhost:4200/**',
+    })
+  })
+
   it('keeps the options of the story, and its own onUnhandled', () => {
     const own = () => {}
     expect(

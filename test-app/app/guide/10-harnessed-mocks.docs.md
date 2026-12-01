@@ -68,6 +68,10 @@ handler that answered and the time. A request that no handler answers fails at t
 level, as the network guard does it: the row is red, the shell lists the request, and the
 story test fails. This is true also for a URL that `block` does not name.
 
+The mocks answer for the app's own origin only. A request to another host, such as a font or a
+CDN script, goes on as usual. To change that, set `scope` in `mockOptions`, for example
+`mockOptions: { scope: ['/api/**', 'https://api.example.com/**'] }`.
+
 ## One mock system for each story
 
 `@jig-ts/msw` and `@jig-ts/mirage` stay. A harnessed mock can also run MSW handlers, so use
