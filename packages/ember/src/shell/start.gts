@@ -33,7 +33,7 @@ export const corePlugin: JigPlugin = {
       id: 'a11y',
       title: 'a11y.title',
       component: A11yPanel,
-      badge: jig => jig.m.violations.length || undefined,
+      badge: jig => jig.m.violations.filter(v => !v.known).length || undefined,
     },
     {
       id: 'machines',

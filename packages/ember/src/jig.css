@@ -624,3 +624,9 @@ body:has(> .jig-root) {
     border-bottom: 1px solid var(--jig-border);
   }
 }
+
+.jig-a11y__reason {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  color: var(--jig-muted);
+}

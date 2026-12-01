@@ -42,6 +42,7 @@ export const defaultMessages = {
   'a11y.failed': 'The check failed:',
   'a11y.none':
     'No problems found. A check finds some problems only: test with a screen reader too.',
+  'a11y.known': 'Known exceptions: the story accepts these, for the reason shown.',
   'machines.title': 'Machines',
   'machines.none': 'This story names no machines. Add `machines: () => ({ name: machine })` to it.',
   'machines.active': 'Active:',

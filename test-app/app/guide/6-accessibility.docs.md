@@ -28,6 +28,26 @@ of a control or a toolbar value. Point at a problem, and Jig marks the element i
 Page-level rules (landmarks, a level-one heading) are off: a story is a part of a page.
 `parameters: { a11y: { disable: true } }` turns the check off for one story.
 
+A story can also accept one known problem and keep every other check. Give the axe rule, a
+selector for the elements, and the reason:
+
+```ts
+parameters: {
+  a11y: {
+    known: [
+      {
+        rule: 'color-contrast',
+        selector: '[data-slot="kbd"]',
+        reason: 'Upstream draws the key text at 4.3:1. The app can darken it.',
+      },
+    ],
+  },
+},
+```
+
+The Accessibility panel shows a known problem under "Known exceptions", with its reason, and
+does not count it in the tab's badge. Other elements and other rules stay problems.
+
 ## What a check cannot find
 
 axe finds some problems only. It cannot tell if a label is clear, if the focus order makes

@@ -95,7 +95,7 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
       const element = runner.element
       if (!element) runner.report({ type: 'a11y:failed', message: 'There is no story.' })
       else {
-        checkA11y(element).then(
+        checkA11y(element, runner.current?.module.story.parameters?.a11y?.known).then(
           violations => runner.report({ type: 'a11y:done', violations }),
           (error: unknown) =>
             runner.report({ type: 'a11y:failed', message: error instanceof Error ? error.message : String(error) }),

@@ -1,4 +1,5 @@
 import type { Args, ControlDefinitions } from './controls.js'
+import type { KnownA11yIssue } from './channel.js'
 
 /** One line in the Actions panel. */
 export interface LogEntry {
@@ -26,7 +27,9 @@ export interface StoryParameters {
   background?: string
   /** How the canvas places the story. */
   layout?: 'padded' | 'centered' | 'fullscreen'
-  a11y?: { disable?: boolean }
+  /** `disable` turns the checks off. `known` lists problems the story accepts, with the
+   * reason: the Accessibility panel shows them apart and does not count them. */
+  a11y?: { disable?: boolean; known?: KnownA11yIssue[] }
   snapshot?: { skip?: boolean }
   test?: { skip?: boolean }
   /** The place in its folder. Stories with an order come first, by order, and their folder

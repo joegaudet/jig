@@ -19,6 +19,15 @@ export interface A11yViolation {
   helpUrl: string
   /** CSS selectors of the elements with the problem. */
   targets: string[]
+  /** The reason, when the story lists these targets as a known exception (`a11y.known`). */
+  known?: string
+}
+
+/** A problem that a story accepts: axe's `rule` on the elements of `selector`, and why. */
+export interface KnownA11yIssue {
+  rule: string
+  selector: string
+  reason: string
 }
 
 /** A machine that a story registered, as the Machines panel shows it. */

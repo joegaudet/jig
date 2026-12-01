@@ -23,6 +23,26 @@ module('Integration | checkA11y', function (hooks) {
     assert.true(rule!.helpUrl.startsWith('https://'))
   })
 
+  test('a known exception is kept apart, with its reason, and the other targets stay problems', async function (assert) {
+    await render(
+      <template>
+        <div data-testid="root">
+          <button type="button" class="upstream"></button>
+          <button type="button" data-testid="nameless"></button>
+        </div>
+      </template>,
+    )
+    const known = [{ rule: 'button-name', selector: '.upstream', reason: 'Upstream draws it so.' }]
+    const violations = await checkA11y(document.querySelector('[data-testid="root"]') as HTMLElement, known)
+    const rules = violations.filter(v => v.id === 'button-name')
+    const open = rules.find(v => !v.known)
+    const kept = rules.find(v => v.known)
+    assert.strictEqual(open?.targets.length, 1)
+    assert.strictEqual(document.querySelector(open!.targets[0]!)?.getAttribute('data-testid'), 'nameless')
+    assert.strictEqual(kept?.known, 'Upstream draws it so.')
+    assert.true(document.querySelector(kept!.targets[0]!)?.classList.contains('upstream'))
+  })
+
   test('an element with no problems gives an empty list', async function (assert) {
     await render(<template><div data-testid="ok"><button type="button">Save</button></div></template>)
     const violations = await checkA11y(document.querySelector('[data-testid="ok"]') as HTMLElement)

@@ -1,8 +1,44 @@
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
-import { A11yState } from '@jig-ts/core'
+import type { TOC } from '@ember/component/template-only'
+import { A11yState, type A11yViolation } from '@jig-ts/core'
 import type { ShellController } from './controller.ts'
 import { tid } from './test-id.ts'
+
+interface ViolationSignature {
+  Args: { violation: A11yViolation; mark: (selector: string | null) => () => void }
+}
+
+/** One problem: its rule, its help, the reason when it is known, and its targets. */
+const Violation: TOC<ViolationSignature> = <template>
+  <li
+    class="jig-a11y__item"
+    data-jig-violation={{@violation.id}}
+    data-impact={{@violation.impact}}
+    data-jig-known={{if @violation.known "true"}}
+  >
+    <span class="jig-a11y__impact">{{@violation.impact}}</span>
+    <span>{{@violation.help}}</span>
+    <a href={{@violation.helpUrl}} target="_blank" rel="noopener noreferrer">{{@violation.id}}</a>
+    {{#if @violation.known}}<p class="jig-a11y__reason">{{@violation.known}}</p>{{/if}}
+    <ul class="jig-a11y__targets">
+      {{#each @violation.targets as |target|}}
+        <li>
+          <button
+            type="button"
+            class="jig-a11y__target"
+            data-jig-target
+            {{on "click" (@mark target)}}
+            {{on "mouseenter" (@mark target)}}
+            {{on "focus" (@mark target)}}
+            {{on "mouseleave" (@mark null)}}
+            {{on "blur" (@mark null)}}
+          ><code>{{target}}</code></button>
+        </li>
+      {{/each}}
+    </ul>
+  </li>
+</template>
 
 interface Signature {
   Args: { jig: ShellController }
@@ -21,6 +57,14 @@ export default class A11yPanel extends Component<Signature> {
 
   is = (state: string) => this.state === state
 
+  get open() {
+    return this.args.jig.m.violations.filter(v => !v.known)
+  }
+
+  get known() {
+    return this.args.jig.m.violations.filter(v => v.known)
+  }
+
   mark = (selector: string | null) => () => this.args.jig.machine.highlight(selector)
 
   <template>
@@ -33,34 +77,24 @@ export default class A11yPanel extends Component<Signature> {
         <p class="jig-empty" role="status">{{@jig.t "a11y.running"}}</p>
       {{else if (this.is "failed")}}
         <p class="jig-error" role="alert">{{@jig.t "a11y.failed"}} {{@jig.m.a11yError}}</p>
-      {{else if @jig.m.violations.length}}
-        <ul class="jig-a11y__list">
-          {{#each @jig.m.violations key="id" as |violation|}}
-            <li class="jig-a11y__item" data-jig-violation={{violation.id}} data-impact={{violation.impact}}>
-              <span class="jig-a11y__impact">{{violation.impact}}</span>
-              <span>{{violation.help}}</span>
-              <a href={{violation.helpUrl}} target="_blank" rel="noopener noreferrer">{{violation.id}}</a>
-              <ul class="jig-a11y__targets">
-                {{#each violation.targets as |target|}}
-                  <li>
-                    <button
-                      type="button"
-                      class="jig-a11y__target"
-                      data-jig-target
-                      {{on "click" (this.mark target)}}
-                      {{on "mouseenter" (this.mark target)}}
-                      {{on "focus" (this.mark target)}}
-                      {{on "mouseleave" (this.mark null)}}
-                      {{on "blur" (this.mark null)}}
-                    ><code>{{target}}</code></button>
-                  </li>
-                {{/each}}
-              </ul>
-            </li>
-          {{/each}}
-        </ul>
       {{else}}
-        <p class="jig-empty jig-ok">{{@jig.t "a11y.none"}}</p>
+        {{#if this.open.length}}
+          <ul class="jig-a11y__list">
+            {{#each this.open as |violation|}}
+              <Violation @violation={{violation}} @mark={{this.mark}} />
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="jig-empty jig-ok">{{@jig.t "a11y.none"}}</p>
+        {{/if}}
+        {{#if this.known.length}}
+          <p class="jig-empty" data-jig-a11y-known-title>{{@jig.t "a11y.known"}}</p>
+          <ul class="jig-a11y__list jig-a11y__list--known" data-jig-a11y-known>
+            {{#each this.known as |violation|}}
+              <Violation @violation={{violation}} @mark={{this.mark}} />
+            {{/each}}
+          </ul>
+        {{/if}}
       {{/if}}
     </div>
   </template>
