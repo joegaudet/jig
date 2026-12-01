@@ -1,0 +1,144 @@
+// The real thing, end to end: the static build of test-app's stories, served from a
+// sub-folder by a plain file server, in a real browser. Run `pnpm test:e2e`.
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { after, before, test } from 'node:test'
+import { chromium } from 'playwright'
+import { serve } from './static-server.mjs'
+
+const dist = resolve(import.meta.dirname, '../test-app/dist-jig')
+
+let browser
+let server
+let url
+let page
+
+before(async () => {
+  assert.ok(existsSync(dist), 'Run `pnpm --filter test-app build:jig` first.')
+  ;({ server, url } = await serve(dist, '/sub/folder/'))
+  browser = await chromium.launch()
+})
+
+after(async () => {
+  await browser?.close()
+  server?.close()
+})
+
+/** A new page for each test, with the errors that the page logs. */
+async function open(hash = '') {
+  page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(url + hash)
+  await page.locator('[data-jig-shell]').waitFor()
+  return errors
+}
+
+const canvas = () => page.frameLocator('iframe.jig-frame')
+const phase = () => page.locator('[data-jig-phase-badge]')
+
+async function select(name) {
+  await page.locator(`[data-jig-story-link="${name}"]`).click()
+}
+
+test('the shell starts from a sub-folder and shows a story in the iframe', async () => {
+  const errors = await open()
+  await select('UI/Button')
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await phase().getByText('Ready').waitFor()
+  assert.equal(new URL(page.url()).hash, '#/story/UI/Button')
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
+test('a control change reaches the canvas, and an action comes back', async () => {
+  await open('#/story/UI/Button')
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await page.locator('[data-jig-controls] input[type="text"]').fill('Publish')
+  const button = canvas().getByRole('button', { name: 'Publish' })
+  await button.waitFor()
+  await button.click()
+  await page.locator('#jig-tab-actions .jig-badge').getByText('1').waitFor()
+  await page.close()
+})
+
+test('a link with args opens the story with those args', async () => {
+  await open(
+    '#/story/UI/Button?args=' + encodeURIComponent('{"label":"From a link","disabled":true}'),
+  )
+  const button = canvas().getByRole('button', { name: 'From a link' })
+  await button.waitFor()
+  assert.equal(await button.isDisabled(), true)
+  await page.close()
+})
+
+test('the app styles reach the canvas, and the shell styles do not', async () => {
+  await open('#/story/UI/Button')
+  const button = canvas().getByRole('button', { name: 'Save' })
+  await button.waitFor()
+  assert.equal(
+    await button.evaluate(el => getComputedStyle(el).backgroundColor),
+    'rgb(2, 132, 199)',
+  )
+  assert.equal(await canvas().locator('.jig-shell').count(), 0)
+  assert.equal(
+    await canvas()
+      .locator('body')
+      .evaluate(() => [...document.styleSheets].some(s => s.href?.includes('jig'))),
+    false,
+  )
+  await page.close()
+})
+
+test('a mocked service applies to one story only', async () => {
+  await open('#/story/App/Greeting/Signed%20in')
+  await canvas().getByText('Hello, Ada.').waitFor()
+  await select('App/Greeting/Signed out')
+  await canvas().getByText('You are signed out.').waitFor()
+  await page.close()
+})
+
+test('a broken story shows its error in the shell', async () => {
+  await open('#/story/Examples/Broken')
+  await page
+    .locator('[data-jig-story-error]')
+    .getByText(/fails in its setup/)
+    .waitFor()
+  await phase().getByText('Failed').waitFor()
+  await page.close()
+})
+
+test('a request to the API is blocked and listed', async () => {
+  await open('#/story/Examples/Blocked%20request')
+  await canvas().getByText('the API answered 404').waitFor()
+  await page.locator('.jig-alert--warn').getByText('/api/things').waitFor({ state: 'attached' })
+  await page.close()
+})
+
+test('a link in a story does not replace the story', async () => {
+  await open('#/story/UI/Link')
+  await canvas().getByRole('link', { name: 'About' }).click()
+  await canvas().getByText('A link to an app route renders').waitFor()
+  await page.close()
+})
+
+test('the canvas page alone shows one story: the URL for screenshots', async () => {
+  page = await browser.newPage()
+  await page.goto(
+    `${url}?jig-canvas&story=UI/Button&args=${encodeURIComponent('{"label":"Alone"}')}`,
+  )
+  await page.getByRole('button', { name: 'Alone' }).waitFor()
+  assert.equal(await page.locator('.jig-shell').count(), 0)
+  await page.close()
+})
+
+test('the back button returns to the story before', async () => {
+  await open('#/story/UI/Button')
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await select('UI/Counter')
+  await canvas().getByRole('button', { name: 'Add 1' }).waitFor()
+  await page.goBack()
+  await canvas().getByRole('button', { name: 'Save' }).waitFor()
+  await page.close()
+})

@@ -1,0 +1,143 @@
+import type Application from '@ember/application'
+import { getOwner } from '@ember/owner'
+import EmberRouter from '@ember/routing/router'
+import Route from '@ember/routing/route'
+import Component from '@glimmer/component'
+import Resolver from 'ember-resolver'
+import { createChannel, decodeArgs, installNetworkGuard } from '@jig-ts/core'
+import type { CanvasMessage, Registry, ShellMessage } from '@jig-ts/core'
+import type { JigOptions } from '../start.ts'
+import { StoryRunner } from './runner.ts'
+import StoryView from './story-view.gts'
+
+/** The route-level modules of the host app. The canvas has its own, and does not load these. */
+const routeModule = (prefix: string) => new RegExp(`^${prefix}/(routes|templates|controllers)/`)
+
+/** The host app's modules without its pages. `keep` lists the ones that components need. */
+export function canvasModules(
+  modules: Record<string, unknown>,
+  prefix: string,
+  keep: RegExp[] = [],
+): Record<string, unknown> {
+  const isRoute = routeModule(prefix)
+  return Object.fromEntries(
+    Object.entries(modules).filter(
+      ([name]) => !isRoute.test(name) || keep.some(pattern => pattern.test(name)),
+    ),
+  )
+}
+
+/** The whole page of the canvas: the story, and nothing more. */
+function rootTemplate(registry: Registry, options: JigOptions) {
+  return class CanvasRoot extends Component {
+    runner = connect(getOwner(this)!, registry, options)
+    <template><StoryView @runner={{this.runner}} /></template>
+  }
+}
+
+/** Makes the runner, and links it to the shell (or, without a shell, to the page URL). */
+function connect(owner: object, registry: Registry, options: JigOptions): StoryRunner {
+  const framed = window.parent !== window
+  const channel = createChannel<ShellMessage, CanvasMessage>({
+    self: window,
+    peer: () => (framed ? window.parent : null),
+  })
+  const runner = new StoryRunner({
+    owner,
+    registry,
+    report: message => channel.post(message),
+    setup: options.setup ?? [],
+    decorators: options.decorators ?? [],
+    plugins: options.plugins ?? [],
+  })
+  const handlers = (options.plugins ?? []).map(plugin => plugin.canvas?.(runner))
+
+  channel.on(message => {
+    if (message.type === 'select') {
+      runner.globals = message.globals
+      runner.show(message.story, message.args)
+    } else if (message.type === 'args') runner.setArgs(message.args)
+    else if (message.type === 'globals') runner.globals = message.globals
+    else if (message.type === 'play') runner.machine.replay()
+    for (const handle of handlers) handle?.(message)
+  })
+
+  // An error that Ember does not handle: the story is broken, and the shell must show it.
+  const crash = (reason: unknown) =>
+    runner.machine.crash(reason instanceof Error ? reason.message : String(reason))
+  window.addEventListener('error', event => crash(event.error ?? event.message))
+  window.addEventListener('unhandledrejection', event => crash(event.reason))
+
+  if (framed) channel.post({ type: 'ready' })
+  else {
+    // A page of its own: `?jig-canvas&story=UI/Button&args={...}`. Screenshots use this.
+    const query = new URLSearchParams(window.location.search)
+    const name = query.get('story')
+    const story = name === null ? undefined : registry.get(name)
+    if (name !== null) {
+      runner.show(
+        name,
+        story ? decodeArgs(story.module.story.props?.__controls ?? {}, query.get('args')) : {},
+      )
+    }
+  }
+  return runner
+}
+
+/** Starts the host app without its routes, with the story as its only page. */
+export function startCanvas(options: JigOptions, registry: Registry): Application {
+  const prefix = options.config.modulePrefix
+  if (options.block?.length) {
+    installNetworkGuard({
+      block: options.block,
+      onBlocked: (method, url) => {
+        console.warn(`[jig] Blocked ${method} ${url}: mock it in the story's setup.`)
+        if (window.parent !== window) {
+          createChannel<ShellMessage, CanvasMessage>({ self: window, peer: () => window.parent }).post({
+            type: 'blocked',
+            method,
+            url,
+          })
+        }
+      },
+    })
+  }
+
+  class CanvasRouter extends EmberRouter {
+    location = 'none'
+    rootURL = '/'
+  }
+  const routes = options.routes
+  CanvasRouter.map(function () {
+    // The app's route names, without their modules: links render, and go nowhere.
+    routes?.call(this)
+  })
+
+  /** A link in a story must not replace the story. */
+  class CanvasApplicationRoute extends Route {
+    constructor(...args: ConstructorParameters<typeof Route>) {
+      super(...args)
+      const router = (getOwner(this) as { lookup(name: string): unknown }).lookup('service:router') as {
+        on(event: string, fn: (transition: { to?: { name: string }; from?: unknown; abort(): void }) => void): void
+      }
+      router.on('routeWillChange', transition => {
+        const name = transition.to?.name
+        if (transition.from && name && name !== 'index' && name !== 'application') {
+          transition.abort()
+          console.info(`[jig] Ignored a transition to the "${name}" route.`)
+        }
+      })
+    }
+  }
+
+  const modules = {
+    ...canvasModules(options.modules, prefix, options.keep),
+    [`${prefix}/router`]: { default: CanvasRouter },
+    [`${prefix}/routes/application`]: { default: CanvasApplicationRoute },
+    [`${prefix}/templates/application`]: { default: rootTemplate(registry, options) },
+  }
+  class CanvasApp extends options.App {
+    Resolver = Resolver.withModules(modules)
+  }
+  return CanvasApp.create({ ...options.config.APP, autoboot: true })
+}

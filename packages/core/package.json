@@ -1,0 +1,54 @@
+{
+  "name": "@jig-ts/core",
+  "version": "0.0.0",
+  "description": "Jig without Ember: story types, controls, the story registry, the shell-canvas channel and the shell machine.",
+  "keywords": [
+    "ember",
+    "storybook",
+    "stories",
+    "component",
+    "workshop"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/jig.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://joegaudet.com/jig/",
+  "bugs": "https://github.com/joegaudet/jig/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@real-enums/core": "^2.2.1",
+    "@switchyard-ts/core": "^0.5.0"
+  },
+  "devDependencies": {
+    "@switchyard-ts/test": "^0.5.0"
+  }
+}

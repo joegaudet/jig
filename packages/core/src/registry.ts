@@ -1,0 +1,92 @@
+import type { StoryInfo, StoryModule } from './story.js'
+
+export interface RegisteredStory {
+  name: string
+  /** The key of the module in the glob: its file path. */
+  file: string
+  module: StoryModule
+}
+
+export interface Registry {
+  /** Story names, sorted. */
+  names: string[]
+  get(name: string): RegisteredStory | undefined
+  all(): RegisteredStory[]
+}
+
+/** Indexes the result of `import.meta.glob('./**\/*.story.gts', { eager: true })` by story name. */
+export function buildRegistry(modules: Record<string, StoryModule>): Registry {
+  const byName = new Map<string, RegisteredStory>()
+  for (const [file, module] of Object.entries(modules)) {
+    const name = module?.story?.name
+    if (!name || !module.template) {
+      throw new Error(
+        `${file} is not a story: it must export \`story\` (with a name) and \`template\`.`,
+      )
+    }
+    const other = byName.get(name)
+    if (other) {
+      throw new Error(`Two stories are named "${name}": ${other.file} and ${file}.`)
+    }
+    byName.set(name, { name, file, module })
+  }
+  const names = [...byName.keys()].sort((a, b) => a.localeCompare(b))
+  return {
+    names,
+    get: name => byName.get(name),
+    all: () => names.map(name => byName.get(name)!),
+  }
+}
+
+/** The plain data of every story, for the shell machine. */
+export function storyInfos(registry: Registry): StoryInfo[] {
+  return registry.all().map(({ name, module }) => ({
+    name,
+    controls: module.story.props?.__controls ?? {},
+    hasPlay: Boolean(module.story.play),
+    parameters: module.story.parameters ?? {},
+  }))
+}
+
+export interface TreeNode {
+  /** The last segment of the path. */
+  name: string
+  /** The full path: a story name for a leaf. */
+  path: string
+  isLeaf: boolean
+  children: TreeNode[]
+}
+
+/** Whether a story path contains every word of the filter, without case. */
+export function matchesFilter(path: string, filter: string): boolean {
+  const lower = path.toLowerCase()
+  return filter
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every(word => lower.includes(word))
+}
+
+/** The sidebar tree: one level for each `/` in a story name. */
+export function storyTree(names: readonly string[], filter = ''): TreeNode[] {
+  const roots: TreeNode[] = []
+  for (const name of names) {
+    if (!matchesFilter(name, filter)) continue
+    const parts = name.split('/').filter(Boolean)
+    let level = roots
+    parts.forEach((part, index) => {
+      const path = parts.slice(0, index + 1).join('/')
+      const isLeaf = index === parts.length - 1
+      let node = level.find(n => n.name === part && n.isLeaf === isLeaf)
+      if (!node)
+        level.push((node = { name: part, path: isLeaf ? name : path, isLeaf, children: [] }))
+      level = node.children
+    })
+  }
+  return roots
+}
+
+/** The story names of a tree, in the order the sidebar shows them. */
+export function leaves(tree: readonly TreeNode[]): string[] {
+  return tree.flatMap(node => (node.isLeaf ? [node.path] : leaves(node.children)))
+}

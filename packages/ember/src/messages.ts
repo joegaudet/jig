@@ -1,0 +1,42 @@
+/** Every string of the shell. Pass `messages` to `startJig` to translate or change them. */
+export const defaultMessages = {
+  'app.title': 'Jig',
+  'sidebar.label': 'Stories',
+  'sidebar.filter': 'Filter stories',
+  'sidebar.empty': 'No stories match “{filter}”.',
+  'sidebar.none': 'There are no stories. Add a *.story.gts file.',
+  'canvas.title': 'Story canvas',
+  'canvas.welcome.title': 'Select a story',
+  'canvas.welcome.text': 'Use the sidebar, or the up and down arrow keys.',
+  'canvas.error': 'The story failed',
+  'canvas.blocked': 'Requests that Jig blocked',
+  'phase.empty': 'No story',
+  'phase.loading': 'Loading',
+  'phase.mocking': 'Setup',
+  'phase.rendering': 'Rendering',
+  'phase.ready': 'Ready',
+  'phase.playing': 'Playing',
+  'phase.played': 'Played',
+  'phase.failed': 'Failed',
+  'panels.label': 'Panels',
+  'panels.collapse': 'Hide the panels',
+  'panels.expand': 'Show the panels',
+  'panels.resize': 'Resize the panels',
+  'toolbar.label': 'Canvas tools',
+  'controls.title': 'Controls',
+  'controls.none': 'This story has no controls.',
+  'controls.reset': 'Reset',
+  'actions.title': 'Actions',
+  'actions.none': 'No actions yet. Use the component.',
+  'actions.clear': 'Clear',
+} as const
+
+export type MessageKey = keyof typeof defaultMessages
+export type Messages = Partial<Record<MessageKey, string>> & Record<string, string>
+
+/** A lookup with `{name}` values. An unknown key shows as the key. */
+export function translator(overrides: Messages = {}) {
+  const all: Record<string, string> = { ...defaultMessages, ...overrides }
+  return (key: string, values: Record<string, unknown> = {}): string =>
+    (all[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''))
+}

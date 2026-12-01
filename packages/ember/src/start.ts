@@ -1,0 +1,51 @@
+import type Application from '@ember/application'
+import { buildRegistry } from '@jig-ts/core'
+import type { StoryModule, StorySetup } from '@jig-ts/core'
+import type { Messages } from './messages.ts'
+import type { JigPlugin } from './plugin.ts'
+
+export interface JigOptions {
+  /** The host app's Application class: `import App from 'my-app/app'`. */
+  App: typeof Application
+  /** The host app's `config/environment`. */
+  config: { modulePrefix: string; APP: Record<string, unknown> }
+  /** `import compatModules from '@embroider/virtual/compat-modules'`. */
+  modules: Record<string, unknown>
+  /** `import.meta.glob('./**\/*.story.gts', { eager: true })`. */
+  stories: Record<string, unknown>
+  /** The name in the sidebar header. */
+  title?: string
+  /** What a story must not reach: API origins, or patterns for same-origin paths. */
+  block?: (string | RegExp)[]
+  /** Route-level modules of the app that the canvas keeps, for example its application controller. */
+  keep?: RegExp[]
+  /** The app's route map, so that links in stories render: `function () { this.route('about') }`. */
+  routes?: (this: { route(name: string, ...rest: unknown[]): void }) => void
+  /** Setup functions that run before each story. */
+  setup?: StorySetup[]
+  /** Components that wrap every story, outermost first. Each yields the story. */
+  decorators?: unknown[]
+  /** Translations or other text for the shell. */
+  messages?: Messages
+  plugins?: JigPlugin[]
+  /** The page that the shell loads as the canvas. The default is this page with `?jig-canvas`. */
+  canvasUrl?: string
+}
+
+/** The query that makes the page a canvas. */
+export const CANVAS_QUERY = 'jig-canvas'
+
+/**
+ * Starts Jig on the stories page. The page is the shell; the shell loads the same page in an
+ * iframe with `?jig-canvas`, and that copy is the canvas.
+ */
+export async function startJig(options: JigOptions): Promise<void> {
+  const registry = buildRegistry(options.stories as Record<string, StoryModule>)
+  if (new URLSearchParams(window.location.search).has(CANVAS_QUERY)) {
+    const { startCanvas } = await import('./canvas/app.gts')
+    startCanvas(options, registry)
+  } else {
+    const { startShell } = await import('./shell/start.gts')
+    await startShell(options, registry)
+  }
+}

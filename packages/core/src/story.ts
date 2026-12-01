@@ -1,0 +1,93 @@
+import type { Args, ControlDefinitions } from './controls.js'
+
+/** One line in the Actions panel. */
+export interface LogEntry {
+  /** The action's name in `createStoryActions`. */
+  name: string
+  /** The text the action returned. */
+  message: string
+  /** Milliseconds since the epoch. */
+  time: number
+}
+
+/** A step of a `play` function, as the Interactions panel shows it. */
+export interface PlayStep {
+  id: number
+  label: string
+  status: 'pending' | 'passed' | 'failed'
+  error?: string
+}
+
+/** Options a story sets for the tools around it. */
+export interface StoryParameters {
+  /** The id of a viewport in the toolbar. */
+  viewport?: string
+  /** The id of a background in the toolbar. */
+  background?: string
+  /** How the canvas places the story. */
+  layout?: 'padded' | 'centered' | 'fullscreen'
+  a11y?: { disable?: boolean }
+  snapshot?: { skip?: boolean }
+  [key: string]: unknown
+}
+
+/** What a setup function and a `play` function receive. */
+export interface StoryContext {
+  /** The story name. */
+  name: string
+  /** The current args. */
+  args: Args
+  /** The Ember owner of the canvas app. */
+  owner: object
+  /** The element the story renders into. */
+  element: HTMLElement
+}
+
+/** Runs before the story renders. It can return a function that runs when the story goes. */
+export type StorySetup = (
+  context: StoryContext,
+) => void | (() => void | Promise<void>) | Promise<void | (() => void | Promise<void>)>
+
+/** The reactive args object from `createStoryProps`. */
+export type StoryProps<T extends ControlDefinitions = ControlDefinitions> = Record<
+  keyof T,
+  unknown
+> & { readonly __controls: T }
+
+/** The callbacks from `createStoryActions`. */
+export type StoryActions = Record<string, unknown> & { readonly __log: LogEntry[] }
+
+/** The `story` export of a `*.story.gts` file. */
+export interface StoryDefinition {
+  /** The path in the sidebar: `UI/Overlays/Tooltip`. */
+  name: string
+  props?: StoryProps
+  actions?: StoryActions
+  /** Components that wrap the story, outermost first. Each yields the story. */
+  decorators?: unknown[]
+  setup?: StorySetup | StorySetup[]
+  /** Runs after the story renders: the interaction test. */
+  play?: (context: never) => void | Promise<void>
+  /** The harness class that `play` receives as `harness`. */
+  harness?: unknown
+  /** Machines for the Machines panel, by name. */
+  machines?: (context: StoryContext) => Record<string, unknown>
+  parameters?: StoryParameters
+}
+
+/** A `*.story.gts` module. */
+export interface StoryModule {
+  story: StoryDefinition
+  /** The component that renders the story. */
+  template: unknown
+  /** The file's source, added by the Vite plugin for the Source panel. */
+  __jigSource?: string
+}
+
+/** What the shell needs to know about a story. It crosses the channel, so it is plain data. */
+export interface StoryInfo {
+  name: string
+  controls: ControlDefinitions
+  hasPlay: boolean
+  parameters: StoryParameters
+}

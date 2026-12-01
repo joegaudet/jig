@@ -1,0 +1,42 @@
+import type { ComponentLike } from '@glint/template'
+import type { CanvasMessage, RegisteredStory, ShellMessage, StoryContext } from '@jig-ts/core'
+import type { ShellController } from './shell/controller.ts'
+import type { StoryRunner } from './canvas/runner.ts'
+
+/** A tab below the canvas. */
+export interface Panel {
+  id: string
+  /** A message key, or the title itself. */
+  title: string
+  component: ComponentLike<{ Args: { jig: ShellController } }>
+  /** A count next to the title. */
+  badge?: (jig: ShellController) => number | undefined
+}
+
+/** A tool in the bar above the canvas. */
+export interface Tool {
+  id: string
+  component: ComponentLike<{ Args: { jig: ShellController } }>
+}
+
+/**
+ * A part of Jig that adds panels, tools or canvas behavior. This is the internal registry:
+ * the built-in panels use it, and it is not a stable public API yet.
+ */
+export interface JigPlugin {
+  name: string
+  panels?: Panel[]
+  tools?: Tool[]
+  /** Strings for the panels and tools. */
+  messages?: Record<string, string>
+  /** Runs once in the canvas. Returns a handler for the shell messages it knows. */
+  canvas?: (runner: StoryRunner) => void | ((message: ShellMessage) => void)
+  /** Adds to what a `play` function receives. */
+  playContext?: (
+    context: StoryContext,
+    story: RegisteredStory,
+    runner: StoryRunner,
+  ) => object | Promise<object>
+  /** Runs once in the shell. Returns a handler for the canvas messages it knows. */
+  shell?: (jig: ShellController) => void | ((message: CanvasMessage) => void)
+}
