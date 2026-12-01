@@ -26,6 +26,8 @@ export const defaultMessages = {
   'controls.title': 'Controls',
   'controls.none': 'This story has no controls.',
   'controls.reset': 'Reset',
+  'controls.name': 'Name',
+  'controls.control': 'Control',
   'actions.title': 'Actions',
   'actions.none': 'No actions yet. Use the component.',
   'actions.clear': 'Clear',

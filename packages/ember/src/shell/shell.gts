@@ -7,6 +7,7 @@ import { modifier } from 'ember-modifier'
 import type { ShellController } from './controller.ts'
 import Tabs from './tabs.gts'
 import Tree from './tree.gts'
+import Icon from './icons.gts'
 import { JIG_MARK_URL } from '../favicon.ts'
 
 interface Signature {
@@ -15,6 +16,8 @@ interface Signature {
 
 const MIN_PANELS = 120
 const concat = (...parts: unknown[]) => parts.join('')
+const folders = (name: string | null) => (name ?? '').split('/').slice(0, -1)
+const leaf = (name: string | null) => (name ?? '').split('/').pop()
 
 /** The whole shell: the sidebar, the toolbar, the canvas iframe and the panels. */
 export default class ShellView extends Component<Signature> {
@@ -93,16 +96,21 @@ export default class ShellView extends Component<Signature> {
     >
       <nav class="jig-sidebar" aria-label={{@jig.t "sidebar.label"}} data-jig-sidebar>
         <h1 class="jig-sidebar__title"><img class="jig-sidebar__mark" src={{JIG_MARK_URL}} alt="" width="24" height="24" />{{@jig.title}}</h1>
-        <input
-          type="search"
-          class="jig-input"
-          placeholder={{@jig.t "sidebar.filter"}}
-          aria-label={{@jig.t "sidebar.filter"}}
-          value={{@jig.m.filter}}
-          {{on "input" this.filter}}
-        />
+        <div class="jig-search">
+          <Icon @name="search" class="jig-search__icon" />
+          <input
+            type="search"
+            class="jig-input"
+            placeholder={{@jig.t "sidebar.filter"}}
+            aria-label={{@jig.t "sidebar.filter"}}
+            aria-keyshortcuts="/"
+            value={{@jig.m.filter}}
+            {{on "input" this.filter}}
+          />
+          <kbd class="jig-search__key" aria-hidden="true">/</kbd>
+        </div>
         {{#if @jig.tree.length}}
-          <Tree @nodes={{@jig.tree}} @selected={{@jig.m.selected}} @hrefFor={{@jig.hrefFor}} />
+          <Tree @nodes={{@jig.tree}} @selected={{@jig.m.selected}} @hrefFor={{@jig.hrefFor}} @isDocs={{@jig.isDocs}} />
         {{else if @jig.m.filter}}
           <p class="jig-empty">{{@jig.t "sidebar.empty" filter=@jig.m.filter}}</p>
         {{else}}
@@ -112,7 +120,13 @@ export default class ShellView extends Component<Signature> {
 
       <main class="jig-main">
         <header class="jig-toolbar">
-          <h2 class="jig-toolbar__name">{{@jig.m.selected}}</h2>
+          {{! No white space between the parts: the heading text is the full story name. }}
+          <h2 class="jig-toolbar__name">
+            {{~#each (folders @jig.m.selected) as |folder|~}}
+              <span class="jig-toolbar__folder">{{folder}}</span><span class="jig-toolbar__sep">/</span>
+            {{~/each~}}
+            <span class="jig-toolbar__story">{{leaf @jig.m.selected}}</span>
+          {{~! ~}}</h2>
           <div class="jig-toolbar__tools" role="toolbar" aria-label={{@jig.t "toolbar.label"}}>
             {{#each @jig.tools key="id" as |tool|}}
               <tool.component @jig={{@jig}} />
@@ -132,6 +146,7 @@ export default class ShellView extends Component<Signature> {
           ></iframe>
           {{#unless @jig.m.selected}}
             <div class="jig-welcome">
+              <span class="jig-welcome__icon"><Icon @name="pointer" /></span>
               <h2>{{@jig.t "canvas.welcome.title"}}</h2>
               <p>{{@jig.t "canvas.welcome.text"}}</p>
             </div>
