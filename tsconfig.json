@@ -21,6 +21,12 @@
     },
     {
       "path": "./packages/warp-drive"
+    },
+    {
+      "path": "./packages/cli"
+    },
+    {
+      "path": "./packages/skills"
     }
   ]
 }

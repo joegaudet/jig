@@ -1,0 +1,109 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { main, page, welcome } from './templates.js'
+
+export interface InitReport {
+  /** The files that init wrote or changed, from the app root. */
+  written: string[]
+  /** Steps that init could not do, for the person to do. */
+  manual: string[]
+  /** The command that installs the new dependencies. */
+  install: string
+}
+
+const VITE_CONFIGS = ['vite.config.mjs', 'vite.config.js', 'vite.config.mts', 'vite.config.ts']
+
+/** The version of this package: the Jig packages that init adds have the same version. */
+function ownVersion(): string {
+  const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json')
+  return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version
+}
+
+function installCommand(root: string): string {
+  if (existsSync(join(root, 'pnpm-lock.yaml'))) return 'pnpm install'
+  if (existsSync(join(root, 'yarn.lock'))) return 'yarn install'
+  return 'npm install'
+}
+
+/**
+ * Adds Jig to the Ember app in `root`. It changes nothing that is there already, so it is safe
+ * to run again.
+ */
+export function init(root: string): InitReport {
+  const report: InitReport = { written: [], manual: [], install: installCommand(root) }
+  const pkgFile = join(root, 'package.json')
+  const pkg = JSON.parse(readFileSync(pkgFile, 'utf8')) as {
+    name: string
+    scripts?: Record<string, string>
+    dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
+  }
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+  if (!deps['ember-source'])
+    throw new Error(`${root} is not an Ember app: ember-source is not in package.json.`)
+  const viteConfig = VITE_CONFIGS.find(file => existsSync(join(root, file)))
+  if (!viteConfig) {
+    throw new Error(`${root} has no vite.config: Jig needs an Ember app on Embroider and Vite.`)
+  }
+
+  const write = (file: string, content: string) => {
+    const path = join(root, file)
+    if (existsSync(path)) return
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, content)
+    report.written.push(file)
+  }
+  write('jig/index.html', page)
+  write('jig/main.ts', main(pkg.name))
+  write('app/stories/welcome.story.gts', welcome)
+
+  // The plugin goes first in the plugins list, before ember().
+  const vitePath = join(root, viteConfig)
+  const vite = readFileSync(vitePath, 'utf8')
+  if (!vite.includes('@jig-ts/vite')) {
+    const semi = /from ['"]vite['"];/.test(vite) ? ';' : ''
+    const withPlugin = vite.replace(/plugins:\s*\[/, match => `${match}\n    jig(),`)
+    if (withPlugin === vite) {
+      report.manual.push(`Add jig() from '@jig-ts/vite' first in the plugins of ${viteConfig}.`)
+    } else {
+      const lastImport = [...withPlugin.matchAll(/^import .*$/gm)].at(-1)
+      const at = lastImport ? lastImport.index + lastImport[0].length : 0
+      const line = `import { jig } from '@jig-ts/vite'${semi}`
+      writeFileSync(vitePath, `${withPlugin.slice(0, at)}\n${line}${withPlugin.slice(at)}`)
+      report.written.push(viteConfig)
+    }
+  }
+
+  const version = `^${ownVersion()}`
+  const before = JSON.stringify(pkg)
+  pkg.devDependencies = { ...pkg.devDependencies }
+  for (const name of ['@jig-ts/ember', '@jig-ts/vite']) {
+    if (!deps[name]) pkg.devDependencies[name] = version
+  }
+  pkg.devDependencies = Object.fromEntries(
+    Object.entries(pkg.devDependencies).sort(([a], [b]) => a.localeCompare(b)),
+  )
+  pkg.scripts = { ...pkg.scripts }
+  pkg.scripts['jig'] ??= 'vite --open /jig/'
+  pkg.scripts['build:jig'] ??= 'JIG_BUILD=1 vite build'
+  if (JSON.stringify(pkg) !== before) {
+    writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`)
+    report.written.push('package.json')
+  }
+
+  const tsconfigPath = join(root, 'tsconfig.json')
+  if (existsSync(tsconfigPath)) {
+    try {
+      const tsconfig = JSON.parse(readFileSync(tsconfigPath, 'utf8')) as { include?: string[] }
+      if (tsconfig.include && !tsconfig.include.includes('jig')) {
+        tsconfig.include.push('jig')
+        writeFileSync(tsconfigPath, `${JSON.stringify(tsconfig, null, 2)}\n`)
+        report.written.push('tsconfig.json')
+      }
+    } catch {
+      report.manual.push('Add "jig" to the include list of tsconfig.json.')
+    }
+  }
+  return report
+}

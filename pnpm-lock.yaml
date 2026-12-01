@@ -51,6 +51,8 @@ importers:
         specifier: ^5.0.4
         version: 5.1.2(@types/node@26.6.11)(jsdom@29.1.1)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/cli: {}
+
   packages/core:
     dependencies:
       '@real-enums/core':
@@ -189,6 +191,8 @@ importers:
         version: 2.15.0(@types/node@26.6.11)(typescript@6.0.3)
 
   packages/showcase: {}
+
+  packages/skills: {}
 
   packages/snapshot:
     dependencies:
