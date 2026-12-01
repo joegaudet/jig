@@ -19,7 +19,8 @@
     "clean": "rm -rf packages/*/dist packages/*/declarations packages/*/*.tsbuildinfo test-app/dist",
     "release": "pnpm build && node scripts/publish.mjs",
     "test:ember": "pnpm --filter test-app test",
-    "test:e2e": "pnpm --filter test-app build:jig && node --test --test-timeout=120000 scripts/e2e.test.mjs"
+    "test:e2e": "pnpm --filter test-app build:jig && node --test --test-timeout=120000 scripts/e2e.test.mjs",
+    "site:build": "pnpm --filter test-app build:jig && rm -rf docs/site/guide && cp -R test-app/dist-jig docs/site/guide"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

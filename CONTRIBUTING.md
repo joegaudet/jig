@@ -36,7 +36,15 @@ app's modules without its routes, plus the story. The two sides exchange only me
 ## The website
 
 `docs/site` is the landing page. `pnpm site:build` makes the guide (a Jig static build of
-`test-app`'s stories) in `docs/site/guide`.
+`test-app`'s stories) in `docs/site/guide`. `pages.yml` deploys both to
+https://joegaudet.com/jig/.
+
+To preview it as Pages serves it:
+
+```bash
+pnpm build && pnpm site:build
+python3 -m http.server 8767 --directory docs/site   # http://localhost:8767/
+```
 
 ## Releasing
 
@@ -46,5 +54,6 @@ A release starts with a tag. Nothing publishes on merge.
 2. Merge the "chore: version packages" PR.
 3. Tag the merge commit with the new version and push the tag.
 
-`release.yml` publishes what is not on npm through `scripts/publish.mjs`, then makes the
-GitHub release.
+`release.yml` publishes what is not on npm through `scripts/publish.mjs` (OIDC trusted
+publishing, no `NPM_TOKEN`), then makes the GitHub release. A new package cannot publish
+through OIDC the first time: `bootstrap-publish.yml` has the steps for its first release.
