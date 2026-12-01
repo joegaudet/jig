@@ -1,6 +1,6 @@
 {
   "name": "@jig-ts/ember",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Jig for Ember: write *.story.gts files, and see them in a shell with an isolated canvas, controls and panels.",
   "keywords": [
     "ember-addon",

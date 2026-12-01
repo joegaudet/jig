@@ -1,0 +1,16 @@
+# @jig-ts/skills
+
+## 0.1.0
+
+### Minor Changes
+
+- 5ed3225: `npx @jig-ts/cli init` adds Jig to an Ember app on Embroider and Vite. `npx jig-skills`
+  installs the story-authoring skill for coding agents.
+
+### Patch Changes
+
+- 6e3f486: Markdown pages are templates, and stories can be markdown. A `*.docs.md` page can use
+  components and Handlebars, `<Story @name="..." />` to show a live story, and fences marked
+  `live` that render their template and show their code. A `*.story.md` file is a story: the
+  front matter holds the name, controls, actions and parameters, the first `gts` fence is the
+  template, and the text around it is the story's docs.
