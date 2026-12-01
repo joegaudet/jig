@@ -401,3 +401,11 @@ Decisions that the work changed. Each has the reason.
   Code is never in a template: each code text is a constant of the module. Jig does not use
   Kolay: `marked` with two small extensions keeps component tags and mustaches out of the
   markdown, and `yaml` reads the front matter.
+- **Export a design system (2026-12-01).** `jig-design-system <dist-jig>` in
+  `@jig-ts/snapshot` writes a design system in the format of Claude's Design System artifacts
+  (`project/`) and a kitchen sink (`kitchen-sink.html`) from a static build. It uses only what a
+  build already shows: the sidebar for the stories, the toolbar for the themes, each canvas
+  alone for the HTML, the CSS and the custom properties, and the docs pages for the summaries
+  and the controls. So it works on builds made with an older Jig, such as the Joinery and
+  Formwright stories. A preview is a static rendition, because Jig components are Ember, not
+  React. The build does not list the actions of a story, so the export does not have them.

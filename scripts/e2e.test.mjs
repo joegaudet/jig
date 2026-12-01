@@ -267,6 +267,59 @@ test('jig-snapshot adds baselines, finds a change, and skips what a story asks',
   assert.deepEqual(fourth.failed, [])
 })
 
+test('jig-design-system exports the stories and tokens, and a kitchen sink that opens from a file', async () => {
+  const { mkdtempSync, readFileSync, readdirSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { pathToFileURL } = await import('node:url')
+  const { exportDesignSystem } = await import('../packages/snapshot/dist/index.js')
+  const out = mkdtempSync(join(tmpdir(), 'jig-ds-'))
+
+  const report = await exportDesignSystem({ dist, out, title: 'Jig Demo' })
+  assert.deepEqual(report.failed, ['Examples/Broken', 'Examples/Failing play'])
+  assert.ok(report.exported.includes('UI/Button'))
+  assert.ok(!report.exported.some(name => name.startsWith('Guide/') || name.endsWith('/Docs')))
+
+  const project = join(out, 'project')
+  const read = path => readFileSync(join(project, path), 'utf8')
+  const index = JSON.parse(read('design-system.json'))
+  assert.equal(index.title, 'Jig Demo')
+  assert.equal(index.namespace, 'JigDemo')
+  const tokens = JSON.parse(read('tokens.json'))
+  assert.deepEqual(
+    tokens.color.themes.map(theme => theme.id),
+    ['light', 'dark'],
+  )
+  const background = tokens.color.tokens.find(token => token.name === 'background')
+  assert.notEqual(background.value.light, background.value.dark)
+  assert.ok(Array.isArray(tokens.radius.tokens))
+  const components = readdirSync(join(project, 'components'))
+  for (const name of ['Button', 'Counter', 'Greeting', 'Cover', 'bundle.css'])
+    assert.ok(components.includes(name), name)
+  assert.match(
+    read('components/Counter/preview.html').split('\n')[0],
+    /^<!-- @dsCard group="UI" height=\d+ subtitle="Counter, Adds twice" -->$/,
+  )
+  assert.match(read('components/Counter/README.md'), /\| `step` \| `number` \| `1` \|/)
+  const all = readdirSync(project, { recursive: true }).map(String)
+  for (const name of ['manifest.json', 'tokens.css', 'api']) assert.ok(!all.includes(name), name)
+
+  page = await browser.newPage()
+  const errors = []
+  page.on('console', message => message.type() === 'error' && errors.push(message.text()))
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(pathToFileURL(join(out, 'kitchen-sink.html')).href)
+  const shown = await page
+    .locator('[data-jig-ks-story]')
+    .evaluateAll(stories => stories.map(story => story.getAttribute('data-jig-ks-story')))
+  assert.deepEqual(shown.toSorted(), report.exported.toSorted())
+  await page.getByRole('button', { name: 'Save' }).first().waitFor()
+  await page.locator('[data-jig-ks-theme]').selectOption('dark')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
 test('the showcase mode plays a story at a visible pace, with a caption and a cursor, in a loop', async () => {
   page = await browser.newPage()
   await page.goto(`${url}?jig-canvas&showcase&story=${encodeURIComponent('UI/Counter/Adds twice')}`)
@@ -357,6 +410,7 @@ test('the guide opens on its first page, and lists its pages in order', async ()
     'Guide/Accessibility',
     'Guide/Themes and translation',
     'Guide/Markdown pages and stories',
+    'Guide/Export a design system',
   ])
   await page.close()
 })

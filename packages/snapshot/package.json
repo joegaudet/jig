@@ -1,7 +1,7 @@
 {
   "name": "@jig-ts/snapshot",
   "version": "0.0.0",
-  "description": "Screenshots of every Jig story, compared with a baseline: `jig-snapshot dist-jig`.",
+  "description": "Screenshots of every Jig story, compared with a baseline (`jig-snapshot dist-jig`), and a design system for Claude (`jig-design-system dist-jig`).",
   "keywords": [
     "ember",
     "storybook",
@@ -54,7 +54,8 @@
     "playwright": "^1.65.1"
   },
   "bin": {
-    "jig-snapshot": "./bin/jig-snapshot.mjs"
+    "jig-snapshot": "./bin/jig-snapshot.mjs",
+    "jig-design-system": "./bin/jig-design-system.mjs"
   },
   "peerDependencies": {
     "playwright": ">= 1.40.0"

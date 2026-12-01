@@ -98,6 +98,13 @@ front matter `title: <folder>`. The page is a template:
 - Import components for the page in a fence marked `imports` (` ```gts imports `). The
   page does not show it.
 
+## Export a design system
+
+`npx jig-design-system dist-jig` (in `@jig-ts/snapshot`) exports a static build as a design
+system for Claude: `design-system/project/` (tokens, a static preview of each story folder,
+READMEs) and `design-system/kitchen-sink.html` (every story on one page). Give each folder a
+`*.docs.md` file whose first sentence says what the component is: it becomes the summary.
+
 ## Stories in markdown
 
 A `*.story.md` file is a story with its docs around it. The glob must include it:

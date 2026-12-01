@@ -5,6 +5,8 @@ import { PNG } from 'pngjs'
 import { serve } from './server.js'
 
 export { serve }
+export * from './design-system.js'
+export * from './collect.js'
 
 /** A story name as a file name: `UI/Date picker` is `ui-date-picker.png`. */
 export function fileName(story: string): string {

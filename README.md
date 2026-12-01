@@ -37,7 +37,7 @@ npm run jig            # the dev server, at /jig/
 | [`@jig-ts/core`](packages/core)                                                                                 | Controls, the registry, the Shell and Canvas machines (Switchyard) |
 | [`@jig-ts/harnessed`](packages/harnessed)                                                                       | Play functions through harnesses, harness states, shell harnesses  |
 | [`@jig-ts/test`](packages/test)                                                                                 | One QUnit test for each story                                      |
-| [`@jig-ts/snapshot`](packages/snapshot)                                                                         | `jig-snapshot`: screenshots compared with baselines                |
+| [`@jig-ts/snapshot`](packages/snapshot)                                                                         | `jig-snapshot`, `jig-design-system`: screenshots, a design system  |
 | [`@jig-ts/showcase`](packages/showcase)                                                                         | `<jig-showcase>`: a story that plays itself, in any page           |
 | [`@jig-ts/msw`](packages/msw), [`@jig-ts/mirage`](packages/mirage), [`@jig-ts/warp-drive`](packages/warp-drive) | Data for one story                                                 |
 | [`@jig-ts/cli`](packages/cli)                                                                                   | `jig init`                                                         |
