@@ -355,4 +355,32 @@ module('Integration | Shell', function (hooks) {
     assert.dom('[data-jig-source]').includesText("name: 'UI/Button'")
     assert.dom('[data-jig-source]').includesText('<DemoButton')
   })
+
+  test('the Machines panel shows the live chart, and sends events', async function (assert) {
+    await open()
+    await select('Examples/Machine')
+    await click('#jig-tab-machines')
+    assert.dom('.jig-tabs__panel .jig-empty').exists()
+    await fromCanvas({
+      type: 'machines',
+      machines: [
+        {
+          name: 'light',
+          configuration: ['green'],
+          events: ['halt', 'next'],
+          svg: '<svg><g data-state="red"><rect/></g><g data-state="green"><rect/></g></svg>',
+        },
+      ],
+    })
+    assert.dom('#jig-tab-machines .jig-badge').hasText('1')
+    assert.dom('[data-jig-machine="light"] h3').hasText('light')
+    assert.dom('[data-jig-machine="light"]').includesText('green')
+    assert.dom('[data-jig-machine="light"] g[data-state="green"]').hasClass('sy-active')
+    assert.dom('[data-jig-machine="light"] g[data-state="red"]').doesNotHaveClass('sy-active')
+    assert.dom('[data-jig-machine="light"] [data-jig-event]').exists({ count: 2 })
+    listen()
+    await click('[data-jig-event="next"]')
+    await waitUntil(() => posted.some(message => message.type === 'machine:send'))
+    assert.deepEqual(last(), { type: 'machine:send', machine: 'light', event: 'next' })
+  })
 })

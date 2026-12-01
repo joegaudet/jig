@@ -28,8 +28,8 @@ export interface MachineView {
   configuration: string[]
   /** The events that the machine handles now. */
   events: string[]
-  /** A Mermaid state diagram of the machine. */
-  diagram: string
+  /** The statechart as SVG: each state is a `<g data-state="<id>">`. */
+  svg: string
 }
 
 /** The phases of a story in the canvas, in order. */

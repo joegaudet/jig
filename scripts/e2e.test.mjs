@@ -303,3 +303,16 @@ test('the landing page plays its hero story from the guide build', async () => {
     siteServer.close()
   }
 })
+
+test('the Machines panel shows the live chart of a story machine, and drives it', async () => {
+  await open('#/story/Examples/Machine')
+  await page.getByRole('tab', { name: /Machines/ }).click()
+  const panel = page.locator('[data-jig-machine="light"]')
+  await panel.locator('g.sy-active[data-state="red"]').waitFor({ state: 'attached' })
+  await panel.locator('[data-jig-event="next"]').click()
+  await canvas().getByText('The light is green.').waitFor()
+  await panel.locator('g.sy-active[data-state="green"]').waitFor({ state: 'attached' })
+  await canvas().getByRole('button', { name: 'Halt' }).click()
+  await panel.locator('g.sy-active[data-state="red"]').waitFor({ state: 'attached' })
+  await page.close()
+})

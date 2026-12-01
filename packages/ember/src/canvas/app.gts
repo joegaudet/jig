@@ -9,6 +9,7 @@ import type { CanvasMessage, Registry, ShellMessage } from '@jig-ts/core'
 import type { JigOptions } from '../start.ts'
 import { checkA11y, highlight } from './a11y.ts'
 import { applyGlobals } from './globals.ts'
+import { machinesPlugin } from './machines.ts'
 import { startShowcase } from './showcase.ts'
 import { StoryRunner } from './runner.ts'
 import StoryView from './story-view.gts'
@@ -62,6 +63,7 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
   // A canvas URL that names a story runs alone, in a frame or not: `<jig-showcase>` frames it.
   const framed = window.parent !== window && !new URLSearchParams(window.location.search).has('story')
   const listeners: ((message: CanvasMessage) => void)[] = []
+  const plugins = [machinesPlugin(), ...(options.plugins ?? [])]
   const channel = createChannel<ShellMessage, CanvasMessage>({
     self: window,
     peer: () => (framed ? window.parent : null),
@@ -76,9 +78,9 @@ function connect(owner: object, registry: Registry, options: JigOptions): StoryR
     },
     setup: options.setup ?? [],
     decorators: options.decorators ?? [],
-    plugins: options.plugins ?? [],
+    plugins,
   })
-  const handlers = (options.plugins ?? []).map(plugin => plugin.canvas?.(runner))
+  const handlers = plugins.map(plugin => plugin.canvas?.(runner))
 
   channel.on(message => {
     if (message.type === 'select' || message.type === 'globals') {

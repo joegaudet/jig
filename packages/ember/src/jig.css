@@ -581,6 +581,35 @@ body:has(> .jig-root) {
   tab-size: 2;
 }
 
+.jig-machines {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.jig-machine h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.jig-machine p {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.jig-machine__chart {
+  overflow: auto;
+  padding: 0.5rem;
+  background: var(--jig-bg-muted);
+  border: 1px solid var(--jig-border);
+  border-radius: var(--jig-radius);
+}
+
+.jig-machine__events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 @media (max-width: 720px) {
   .jig-shell {
     grid-template-columns: minmax(0, 1fr);

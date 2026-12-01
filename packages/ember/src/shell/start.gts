@@ -6,6 +6,7 @@ import A11yPanel from './a11y-panel.gts'
 import ActionsPanel from './actions-panel.gts'
 import SourcePanel from './source-panel.gts'
 import ControlsPanel from './controls-panel.gts'
+import MachinesPanel from './machines-panel.gts'
 import InteractionsPanel from './interactions-panel.gts'
 import { ShellController } from './controller.ts'
 import ShellView from './shell.gts'
@@ -33,6 +34,12 @@ export const corePlugin: JigPlugin = {
       title: 'a11y.title',
       component: A11yPanel,
       badge: jig => jig.m.violations.length || undefined,
+    },
+    {
+      id: 'machines',
+      title: 'machines.title',
+      component: MachinesPanel,
+      badge: jig => jig.m.machines.length || undefined,
     },
     { id: 'source', title: 'source.title', component: SourcePanel },
   ],

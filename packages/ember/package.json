@@ -57,6 +57,7 @@
     "@jig-ts/core": "workspace:^",
     "@switchyard-ts/core": "^0.5.0",
     "@switchyard-ts/ember": "^0.5.0",
+    "@switchyard-ts/graph": "^0.5.0",
     "axe-core": "^4.14.1",
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0",

@@ -1,0 +1,63 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render, settled, waitUntil } from '@ember/test-helpers'
+import { waitFor } from '@switchyard-ts/core'
+import { buildRegistry, Stage } from '@jig-ts/core'
+import type { CanvasMessage, MachineView, StoryModule } from '@jig-ts/core'
+import { StoryRunner, StoryView, machinesPlugin } from '@jig-ts/ember'
+
+const registry = buildRegistry(
+  import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
+)
+
+module('Integration | machines', function (hooks) {
+  setupRenderingTest(hooks)
+
+  async function stage(owner: object) {
+    const reports: CanvasMessage[] = []
+    const plugin = machinesPlugin()
+    const runner = new StoryRunner({ owner, registry, report: m => reports.push(m), plugins: [plugin] })
+    const handle = plugin.canvas!(runner)!
+    await render(<template><StoryView @runner={{runner}} /></template>)
+    runner.show('Examples/Machine')
+    await waitFor(runner.machine, m => m.matches(Stage.Ready))
+    const latest = async (): Promise<MachineView[]> => {
+      await waitUntil(() => reports.some(r => r.type === 'machines'))
+      const last = reports.filter(r => r.type === 'machines').at(-1)
+      return last?.type === 'machines' ? last.machines : []
+    }
+    return { runner, reports, handle, latest }
+  }
+
+  test('it reports the machines of a story, with their state, events and chart', async function (assert) {
+    const { latest } = await stage(this.owner)
+    const [view] = await latest()
+    assert.strictEqual(view?.name, 'light')
+    assert.deepEqual(view?.configuration, ['red'])
+    assert.deepEqual(view?.events, ['next'])
+    assert.true(view?.svg.includes('<svg'))
+    assert.true(view?.svg.includes('data-state="green"'))
+  })
+
+  test('a change in the story reports the new state', async function (assert) {
+    const { latest, reports } = await stage(this.owner)
+    await latest()
+    reports.length = 0
+    await (await import('@ember/test-helpers')).click('[data-testid="traffic-light"] button')
+    const [view] = await latest()
+    assert.deepEqual(view?.configuration, ['green'])
+    assert.deepEqual(view?.events.sort(), ['halt', 'next'])
+    assert.dom('[role="status"]').hasText('The light is green.')
+  })
+
+  test('the shell can send an event to a machine', async function (assert) {
+    const { latest, handle, reports } = await stage(this.owner)
+    await latest()
+    reports.length = 0
+    handle({ type: 'machine:send', machine: 'light', event: 'next' })
+    await settled()
+    const [view] = await latest()
+    assert.deepEqual(view?.configuration, ['green'])
+    assert.dom('[role="status"]').hasText('The light is green.')
+  })
+})
