@@ -3,6 +3,7 @@ import { on } from '@ember/modifier'
 import { send } from '@switchyard-ts/ember'
 import type { ShellController } from './controller.ts'
 import type { Panel } from '../plugin.ts'
+import Icon from './icons.gts'
 
 interface TabsSignature {
   Args: { jig: ShellController }
@@ -50,12 +51,15 @@ export default class Tabs extends Component<TabsSignature> {
             {{/let}}
           </button>
         {{/each}}
-        <button
-          type="button"
-          class="jig-tabs__toggle"
-          aria-expanded={{if @jig.isCollapsed "false" "true"}}
-          {{on "click" (send @jig.machine "togglePanels")}}
-        >{{if @jig.isCollapsed (@jig.t "panels.expand") (@jig.t "panels.collapse")}}</button>
+        {{#let (if @jig.isCollapsed (@jig.t "panels.expand") (@jig.t "panels.collapse")) as |label|}}
+          <button
+            type="button"
+            class="jig-tabs__toggle"
+            title={{label}}
+            aria-expanded={{if @jig.isCollapsed "false" "true"}}
+            {{on "click" (send @jig.machine "togglePanels")}}
+          ><Icon @name={{if @jig.isCollapsed "panel-open" "panel-close"}} /><span class="jig-sr-only">{{label}}</span></button>
+        {{/let}}
       </div>
       {{#unless @jig.isCollapsed}}
         {{#if this.active}}

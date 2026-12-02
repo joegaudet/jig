@@ -121,10 +121,12 @@ export class ShellController {
     window.addEventListener('popstate', fromUrl)
     window.addEventListener('hashchange', fromUrl)
     document.addEventListener('keydown', this.#arrowKeys)
+    document.addEventListener('keydown', this.#slashKey)
     this.#teardown.push(() => {
       window.removeEventListener('popstate', fromUrl)
       window.removeEventListener('hashchange', fromUrl)
       document.removeEventListener('keydown', this.#arrowKeys)
+      document.removeEventListener('keydown', this.#slashKey)
     })
     fromUrl()
     if (this.machine.selected === null && options.start) this.machine.select(options.start)
@@ -168,6 +170,10 @@ export class ShellController {
 
   /** The href of a story in the sidebar. */
   hrefFor = (name: string): string => `#/story/${name.split('/').map(encodeURIComponent).join('/')}`
+
+  /** True for a docs page or a guide page: the sidebar gives it a page icon. */
+  isDocs = (name: string): boolean =>
+    Boolean(this.registry.get(name)?.module.story.parameters?.docs)
 
   /** The iframe is in the page: the handshake starts. */
   attachFrame(frame: HTMLIFrameElement | null): void {
@@ -257,5 +263,18 @@ export class ShellController {
     if (target instanceof HTMLInputElement) return
     event.preventDefault()
     this.machine.move(step)
+  }
+
+  /** `/` moves the focus to the filter field, except when the focus is in a field. */
+  #slashKey = (event: KeyboardEvent): void => {
+    if (event.key !== '/' || event.altKey || event.ctrlKey || event.metaKey) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    const filter = document.querySelector<HTMLInputElement>(
+      '[data-jig-sidebar] input[type="search"]',
+    )
+    if (!filter) return
+    event.preventDefault()
+    filter.focus()
   }
 }

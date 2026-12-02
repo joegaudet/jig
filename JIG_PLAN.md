@@ -394,6 +394,11 @@ Decisions that the work changed. Each has the reason.
   of the hero with the Jig mark, top-level folders as eyebrows, and 8px corners. The
   `--jig-sidebar-*` tokens set the sidebar. `startJig` adds the Jig mark as the favicon when
   the page has no icon of its own.
+- **The shell has a modern look (2026-12-01).** One module of inline icons in the Lucide style
+  (`shell/icons.gts`) for the tree, the tools, the panel toggle and the welcome state. The `/`
+  key moves the focus to the filter field. The Controls panel shows the Formwright fields as a
+  table of names and controls, as Storybook shows the args. New tokens set tints, hover,
+  shadow, motion and the sidebar states; every corner comes from `--jig-radius`.
 - **Markdown pages are templates, and stories can be markdown (decision 10).** A `*.docs.md`
   page compiles to a template in the format of the Kolay guides: components and Handlebars in
   the text, `<Story @name>` for a live story, `live` fences, and a hidden `imports` fence. A

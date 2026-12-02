@@ -21,17 +21,41 @@ interface DocsEntry {
 
 /** The docs page styles. They are scoped to the page: the stories in it keep the app styles. */
 const DOCS_CSS = `
-[data-jig-docs] { max-width: 60rem; font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif; color: #0f172a; }
-[data-jig-docs] h1 { margin: 0 0 1rem; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-[data-jig-docs] h2 { margin: 2rem 0 0.75rem; font-size: 1.35rem; }
-[data-jig-docs] a { color: #0369a1; }
-[data-jig-docs] code { padding: 0.1em 0.3em; font: 0.875em/1.5 ui-monospace, Menlo, monospace; background: #f1f5f9; border-radius: 4px; }
-[data-jig-docs] pre { overflow: auto; padding: 1rem; background: #0f172a; color: #e2e8f0; border-radius: 8px; }
-[data-jig-docs] pre code { padding: 0; background: none; color: inherit; }
-[data-jig-docs] table { width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.9rem; }
-[data-jig-docs] th, [data-jig-docs] td { padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #e2e8f0; }
-[data-jig-docs] th { font-weight: 600; border-bottom-width: 2px; }
-[data-jig-docs] caption { padding-bottom: 0.25rem; font-weight: 600; text-align: left; }
+[data-jig-docs] {
+  --jd-fg: #0f172a; --jd-text: #334155; --jd-muted: #5b6577; --jd-border: #e2e8f0;
+  --jd-surface: #fff; --jd-subtle: #f8fafc; --jd-code: #f1f5f9; --jd-accent: #0369a1;
+  --jd-dot: rgb(15 23 42 / 10%); --jd-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+  max-width: 56rem; margin: 0 auto; padding: 1rem 0 4rem;
+  font: 15px/1.7 Inter, system-ui, -apple-system, sans-serif; color: var(--jd-text);
+  -webkit-font-smoothing: antialiased;
+}
+[data-jig-docs] h1 { margin: 0 0 0.75rem; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: var(--jd-fg); }
+[data-jig-docs] h2 { margin: 2.5rem 0 0.75rem; font-size: 1.375rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; color: var(--jd-fg); }
+[data-jig-docs] h3 { margin: 2rem 0 0.5rem; font-size: 1.0625rem; font-weight: 600; color: var(--jd-fg); }
+[data-jig-docs] p, [data-jig-docs] ul, [data-jig-docs] ol { margin: 0 0 1rem; }
+[data-jig-docs] li + li { margin-top: 0.25rem; }
+[data-jig-docs] strong { font-weight: 600; color: var(--jd-fg); }
+[data-jig-docs] a { color: var(--jd-accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent); text-underline-offset: 3px; }
+[data-jig-docs] a:hover { text-decoration-color: currentcolor; }
+[data-jig-docs] code { padding: 0.125em 0.375em; font: 0.85em/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--jd-fg); background: var(--jd-code); border-radius: 5px; }
+[data-jig-docs] pre { overflow: auto; margin: 0 0 1rem; padding: 1rem 1.25rem; font-size: 0.875rem; line-height: 1.6; color: #e2e8f0; background: #0b0b14; border: 1px solid #1e293b; border-radius: 10px; }
+[data-jig-docs] pre code { padding: 0; font-size: inherit; background: none; color: inherit; }
+[data-jig-docs] table { width: 100%; margin: 1.25rem 0; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; line-height: 1.5; border: 1px solid var(--jd-border); border-radius: 10px; overflow: hidden; }
+[data-jig-docs] caption { padding: 0 0 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; color: var(--jd-muted); }
+[data-jig-docs] th, [data-jig-docs] td { padding: 0.625rem 0.875rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--jd-border); }
+[data-jig-docs] th { font-size: 0.75rem; font-weight: 600; color: var(--jd-muted); background: var(--jd-subtle); }
+[data-jig-docs] tbody tr:last-child td { border-bottom: 0; }
+[data-jig-docs] td code { font-size: 0.8125rem; }
+[data-jig-docs] details { margin-top: 0.75rem; }
+[data-jig-docs] summary { cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--jd-muted); }
+[data-jig-docs] details[open] summary { margin-bottom: 0.5rem; }
+[data-jig-docs] .jig-docs__heading { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; justify-content: space-between; padding-top: 2.5rem; border-top: 1px solid var(--jd-border); }
+[data-jig-docs] .jig-docs__open { font-size: 0.8125rem; font-weight: 500; text-decoration: none; }
+[data-jig-docs] .jig-docs__open:hover { text-decoration: underline; }
+[data-jig-docs] .jig-docs__open::after { content: ' →' / ''; }
+[data-jig-docs] .jig-docs__story, [data-jig-docs] .jig-docs__live { margin: 1.25rem 0; overflow: hidden; background: var(--jd-surface); border: 1px solid var(--jd-border); border-radius: 12px; box-shadow: var(--jd-shadow); }
+[data-jig-docs] .jig-docs__bar { padding: 0.5rem 0.875rem; font: 500 0.75rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--jd-muted); background: var(--jd-subtle); border-bottom: 1px solid var(--jd-border); }
+[data-jig-docs] .jig-docs__canvas, [data-jig-docs] .jig-docs__live { padding: 2rem 1.5rem; background-image: radial-gradient(circle, var(--jd-dot) 1px, transparent 1.5px); background-size: 16px 16px; }
 `
 
 const lastSegment = (path: string) => path.slice(path.lastIndexOf('/') + 1)
@@ -80,8 +104,9 @@ const storyNamed = (name: string) => known.get(name)
 export const Story: TOC<{ Args: { name: string } }> = <template>
   {{#let (storyNamed @name) as |module|}}
     {{#if module}}
-      <div class="jig-docs__story" data-jig-docs-embed={{@name}} style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
-        <StoryPreview @module={{module}} />
+      <div class="jig-docs__story" data-jig-docs-embed={{@name}}>
+        <div class="jig-docs__bar">{{@name}}</div>
+        <div class="jig-docs__canvas"><StoryPreview @module={{module}} /></div>
       </div>
     {{else}}
       <p role="alert">There is no story with the name "{{@name}}".</p>
@@ -105,18 +130,19 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
       {{/if}}
       {{#each @stories key="name" as |entry|}}
         {{! data-jig-docs-actions-listed: this page lists the actions, so a story without the table has none. }}
-        <section data-jig-docs-story={{entry.name}} data-jig-docs-actions-listed style="margin-top: 2.5rem;">
-          <h2 style="display: flex; gap: 1rem; align-items: baseline;">
+        <section data-jig-docs-story={{entry.name}} data-jig-docs-actions-listed>
+          <h2 class="jig-docs__heading">
             {{lastSegment entry.name}}
-            <a href={{hrefFor entry.name}} target="_top" style="font-size: 0.875rem; font-weight: 400;">Open the story</a>
+            <a class="jig-docs__open" href={{hrefFor entry.name}} target="_top">Open the story</a>
           </h2>
           {{#if entry.module.docs}}
             <div data-jig-docs-story-prose>
               {{#let (asComponent entry.module.docs) as |Docs|}}<Docs />{{/let}}
             </div>
           {{/if}}
-          <div class="jig-docs__story" style="padding: 1.5rem; border: 1px solid #d7dce4; border-radius: 8px;">
-            <StoryPreview @module={{entry.module}} />
+          <div class="jig-docs__story">
+            <div class="jig-docs__bar">{{entry.name}}</div>
+            <div class="jig-docs__canvas"><StoryPreview @module={{entry.module}} /></div>
           </div>
           {{#let (controlsOf entry.module) as |controls|}}
             {{#if controls.length}}
@@ -154,7 +180,7 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
             {{/if}}
           {{/let}}
           {{#if entry.module.__jigSource}}
-            <details style="margin-top: 0.75rem;">
+            <details>
               <summary>Source</summary>
               <pre><code>{{entry.module.__jigSource}}</code></pre>
             </details>

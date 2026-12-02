@@ -6,17 +6,30 @@
   color-scheme: light;
   --jig-accent: #0369a1;
   --jig-accent-fg: #fff;
+  /* A light tint of the accent: the selected tab's count, hover and focus fills. */
+  --jig-accent-soft: rgb(3 105 161 / 9%);
   --jig-bg: #fff;
   --jig-bg-muted: #f8fafc;
   --jig-stage: #f1f5f9;
+  /* The dots of the stage grid. */
+  --jig-stage-dot: rgb(15 23 42 / 13%);
   --jig-fg: #0f172a;
   --jig-muted: #5b6577;
   --jig-border: #e2e8f0;
+  /* The border of a control: a step darker than the hairlines. */
+  --jig-border-strong: #cbd5e1;
+  /* The fill of an item under the pointer. */
+  --jig-hover: rgb(15 23 42 / 5%);
   --jig-danger: #b91c1c;
   --jig-danger-bg: #fef2f2;
   --jig-warn-bg: #fffbeb;
   --jig-ok: #15803d;
+  /* The corner of the shell's parts. A pill is this times 999, so 0 makes every corner square. */
   --jig-radius: 8px;
+  /* The shadow of a raised surface: the sized canvas, a story preview. */
+  --jig-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 8px 24px -4px rgb(15 23 42 / 12%);
+  /* The time of a hover or open change. `prefers-reduced-motion` sets it to 0s. */
+  --jig-motion: 140ms;
   /* The landing page's type: Inter where the page has it, else the system font. */
   --jig-font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --jig-mono: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -27,6 +40,12 @@
   --jig-sidebar-muted: #94a3b8;
   --jig-sidebar-eyebrow: #38bdf8;
   --jig-sidebar-border: rgb(255 255 255 / 10%);
+  --jig-sidebar-hover: rgb(255 255 255 / 6%);
+  /* The selected story: a tint of the eyebrow colour, with light sky text. */
+  --jig-sidebar-selected-bg: rgb(56 189 248 / 15%);
+  --jig-sidebar-selected-fg: #7dd3fc;
+  /* The indent guides of the tree. */
+  --jig-sidebar-guide: rgb(255 255 255 / 9%);
   --jig-panels-height: auto;
 }
 
@@ -34,16 +53,21 @@
   color-scheme: dark;
   --jig-accent: #38bdf8;
   --jig-accent-fg: #082f49;
+  --jig-accent-soft: rgb(56 189 248 / 13%);
   --jig-bg: #0f172a;
   --jig-bg-muted: #111827;
   --jig-stage: #0b0b14;
+  --jig-stage-dot: rgb(255 255 255 / 9%);
   --jig-fg: #e7eaf0;
   --jig-muted: #9aa3b5;
   --jig-border: #1e293b;
+  --jig-border-strong: #334155;
+  --jig-hover: rgb(255 255 255 / 6%);
   --jig-danger: #fca5a5;
   --jig-danger-bg: #3a1414;
   --jig-warn-bg: #3a2e0c;
   --jig-ok: #86efac;
+  --jig-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -6px rgb(0 0 0 / 55%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,16 +75,27 @@
     color-scheme: dark;
     --jig-accent: #38bdf8;
     --jig-accent-fg: #082f49;
+    --jig-accent-soft: rgb(56 189 248 / 13%);
     --jig-bg: #0f172a;
     --jig-bg-muted: #111827;
     --jig-stage: #0b0b14;
+    --jig-stage-dot: rgb(255 255 255 / 9%);
     --jig-fg: #e7eaf0;
     --jig-muted: #9aa3b5;
     --jig-border: #1e293b;
+    --jig-border-strong: #334155;
+    --jig-hover: rgb(255 255 255 / 6%);
     --jig-danger: #fca5a5;
     --jig-danger-bg: #3a1414;
     --jig-warn-bg: #3a2e0c;
     --jig-ok: #86efac;
+    --jig-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -6px rgb(0 0 0 / 55%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jig-root {
+    --jig-motion: 0s;
   }
 }
 
@@ -81,7 +116,7 @@ body:has(> .jig-root) {
   --fw-bg: var(--jig-bg);
   --fw-fg: var(--jig-fg);
   --fw-muted: var(--jig-muted);
-  --fw-border: var(--jig-border);
+  --fw-border: var(--jig-border-strong);
   --fw-field-gap: 0.75rem;
 }
 
@@ -90,9 +125,10 @@ body:has(> .jig-root) {
   inset: 0;
   display: grid;
   grid-template-columns: var(--jig-sidebar-width) minmax(0, 1fr);
-  font: 14px/1.45 var(--jig-font);
+  font: 13px/1.45 var(--jig-font);
   color: var(--jig-fg);
   background: var(--jig-bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 .jig-shell--dragging {
@@ -108,6 +144,22 @@ body:has(> .jig-root) {
   outline-offset: 1px;
 }
 
+.jig-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Text for screen readers only: the name of an icon button. */
+.jig-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---- Sidebar ---- */
 
 .jig-sidebar {
@@ -115,34 +167,94 @@ body:has(> .jig-root) {
   flex-direction: column;
   gap: 0.75rem;
   min-height: 0;
-  padding: 1rem 0.75rem;
+  padding: 0.875rem 0.625rem 1.25rem;
   overflow-y: auto;
   color: var(--jig-sidebar-fg);
   background: var(--jig-sidebar-bg);
   border-right: 1px solid var(--jig-sidebar-border);
   color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 15%) transparent;
+}
+
+.jig-sidebar :focus-visible {
+  outline-color: var(--jig-sidebar-eyebrow);
 }
 
 .jig-sidebar__title {
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  margin: 0 0 0.25rem;
-  padding: 0 0.25rem;
-  font-size: 1.0625rem;
+  margin: 0;
+  padding: 0 0.375rem;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .jig-sidebar__mark {
   flex: none;
+  width: 22px;
+  height: 22px;
   border-radius: 6px;
 }
 
+.jig-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.jig-search__icon {
+  position: absolute;
+  left: 0.625rem;
+  width: 14px;
+  height: 14px;
+  color: var(--jig-sidebar-muted);
+  pointer-events: none;
+}
+
+.jig-search__key {
+  position: absolute;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 0.25rem;
+  font: 500 11px/1 var(--jig-font);
+  color: var(--jig-sidebar-muted);
+  pointer-events: none;
+  border: 1px solid var(--jig-sidebar-border);
+  border-radius: calc(var(--jig-radius) / 2);
+  transition: opacity var(--jig-motion) ease;
+}
+
+/* The hint goes when the field has the focus or a value. */
+.jig-search:focus-within .jig-search__key,
+.jig-search .jig-input:not(:placeholder-shown) ~ .jig-search__key {
+  opacity: 0;
+}
+
 .jig-sidebar .jig-input {
+  height: 32px;
+  padding: 0 2rem;
   color: var(--jig-sidebar-fg);
-  background: rgb(255 255 255 / 6%);
+  background: rgb(255 255 255 / 5%);
   border-color: var(--jig-sidebar-border);
+  transition:
+    border-color var(--jig-motion) ease,
+    background-color var(--jig-motion) ease;
+}
+
+.jig-sidebar .jig-input:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.jig-sidebar .jig-input:focus {
+  background: rgb(255 255 255 / 8%);
+  border-color: var(--jig-sidebar-eyebrow);
+  outline: none;
 }
 
 .jig-sidebar .jig-input::placeholder {
@@ -150,6 +262,7 @@ body:has(> .jig-root) {
 }
 
 .jig-sidebar .jig-empty {
+  padding: 0 0.375rem;
   color: var(--jig-sidebar-muted);
 }
 
@@ -169,44 +282,126 @@ body:has(> .jig-root) {
   list-style: none;
 }
 
+/* Each level under a folder: an indent, with a guide line under the folder's chevron. */
 .jig-tree .jig-tree {
-  padding-left: 0.75rem;
+  margin-left: 0.8125rem;
+  padding-left: 0.375rem;
+  border-left: 1px solid var(--jig-sidebar-guide);
+}
+
+.jig-tree__folder,
+.jig-tree__story {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+  font-size: 13px;
+  line-height: 1.3;
+  border-radius: calc(var(--jig-radius) - 2px);
+  transition:
+    background-color var(--jig-motion) ease,
+    color var(--jig-motion) ease;
 }
 
 .jig-tree__folder {
-  padding: 0.25rem 0.4rem;
-  font-weight: 600;
-  color: var(--jig-sidebar-muted);
+  font-weight: 500;
+  color: var(--jig-sidebar-fg);
   cursor: pointer;
-  border-radius: var(--jig-radius);
+  list-style: none;
+  user-select: none;
+}
+
+.jig-tree__folder::-webkit-details-marker {
+  display: none;
 }
 
 .jig-tree__story {
-  display: block;
-  padding: 0.25rem 0.6rem;
-  color: inherit;
+  /* The width of a chevron and its gap: the story icon lines up with a folder icon. */
+  padding-left: calc(0.375rem + 18px);
+  color: var(--jig-sidebar-fg);
   text-decoration: none;
-  border-radius: var(--jig-radius);
 }
 
+.jig-tree__folder:hover,
 .jig-tree__story:hover {
-  background: rgb(255 255 255 / 8%);
+  background: var(--jig-sidebar-hover);
+}
+
+.jig-tree__chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--jig-sidebar-muted);
+  transition: transform var(--jig-motion) ease;
+}
+
+details[open] > .jig-tree__folder > .jig-tree__chevron {
+  transform: rotate(90deg);
+}
+
+.jig-tree__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.jig-tree__icon--folder {
+  color: var(--jig-sidebar-muted);
+}
+
+.jig-tree__icon--component {
+  color: var(--jig-sidebar-eyebrow);
+}
+
+.jig-tree__icon--story {
+  color: #5eead4;
+}
+
+.jig-tree__icon--docs {
+  color: #fcd34d;
+}
+
+.jig-tree__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .jig-tree__story[aria-current='page'] {
   font-weight: 500;
-  color: #fff;
-  background: #0369a1;
+  color: var(--jig-sidebar-selected-fg);
+  background: var(--jig-sidebar-selected-bg);
+}
+
+.jig-tree__story[aria-current='page'] .jig-tree__icon {
+  color: currentcolor;
 }
 
 /* A top-level folder reads like the landing page's eyebrows. */
 .jig-sidebar > .jig-tree > li > details > .jig-tree__folder {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
+  min-height: 24px;
+  margin-top: 0.625rem;
+  padding-left: 0.375rem;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--jig-sidebar-eyebrow);
   text-transform: uppercase;
+}
+
+.jig-sidebar > .jig-tree > li > details > .jig-tree__folder:hover {
+  background: none;
+}
+
+.jig-sidebar > .jig-tree > li > details > .jig-tree__folder .jig-tree__icon {
+  display: none;
+}
+
+/* The first level under an eyebrow has no guide. */
+.jig-sidebar > .jig-tree > li > details > .jig-tree {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
 }
 
 /* ---- Main ---- */
@@ -222,77 +417,172 @@ body:has(> .jig-root) {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  min-height: 3rem;
-  padding: 0.4rem 0.75rem;
+  min-height: 44px;
+  padding: 0.375rem 0.75rem 0.375rem 1rem;
   background: var(--jig-bg);
   border-bottom: 1px solid var(--jig-border);
 }
 
 .jig-toolbar__name {
+  min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.jig-toolbar__folder {
+  font-weight: 400;
+  color: var(--jig-muted);
+}
+
+.jig-toolbar__sep {
+  margin: 0 0.375rem;
+  font-weight: 400;
+  color: var(--jig-muted);
+}
+
 .jig-toolbar__tools {
   display: flex;
   flex: 1;
-  gap: 0.5rem;
+  gap: 0.375rem;
   align-items: center;
   justify-content: flex-end;
 }
 
+/* A tool: a small pill with an icon. */
+.jig-tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Thin lines between the groups of tools: the canvas size, the app look, the Jig theme. */
+.jig-tool[data-jig-tool='theme'],
+.jig-tool[data-jig-tool='shell-theme'] {
+  margin-left: 0.625rem;
+}
+
+.jig-tool[data-jig-tool='theme']::before,
+.jig-tool[data-jig-tool='shell-theme']::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -0.5rem;
+  width: 1px;
+  content: '';
+  background: var(--jig-border);
+}
+
+.jig-tool__icon,
+.jig-tool__caret {
+  position: absolute;
+  color: var(--jig-muted);
+  pointer-events: none;
+}
+
+.jig-tool__icon {
+  left: 0.5rem;
+  width: 14px;
+  height: 14px;
+}
+
+.jig-tool__caret {
+  right: 0.5rem;
+  width: 12px;
+  height: 12px;
+}
+
 .jig-select {
-  max-width: 11rem;
-  padding: 0.25rem 0.4rem;
+  max-width: 13rem;
+  height: 28px;
+  padding: 0 1.625rem 0 1.75rem;
+  overflow: hidden;
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 12px;
+  font-weight: 500;
   color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
   background: var(--jig-bg);
   border: 1px solid var(--jig-border);
-  border-radius: var(--jig-radius);
+  border-radius: calc(var(--jig-radius) * 999);
+  appearance: none;
+  field-sizing: content;
+  transition:
+    border-color var(--jig-motion) ease,
+    background-color var(--jig-motion) ease;
+}
+
+.jig-select:hover {
+  background: var(--jig-hover);
+  border-color: var(--jig-border-strong);
 }
 
 .jig-tool .jig-button {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.8125rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  font-size: 12px;
 }
 
 .jig-button[aria-pressed='true'] {
-  color: var(--jig-accent-fg);
-  background: var(--jig-accent);
-  border-color: var(--jig-accent);
+  color: var(--jig-accent);
+  background: var(--jig-accent-soft);
+  border-color: color-mix(in srgb, var(--jig-accent) 45%, transparent);
 }
 
 .jig-phase {
-  padding: 0.1rem 0.6rem;
-  font-size: 0.75rem;
+  display: inline-flex;
+  flex: none;
+  gap: 0.375rem;
+  align-items: center;
+  margin-left: 0.375rem;
+  padding-left: 0.875rem;
+  font-size: 12px;
   font-weight: 500;
   color: var(--jig-muted);
   white-space: nowrap;
-  border: 1px solid var(--jig-border);
-  border-radius: 999px;
+  border-left: 1px solid var(--jig-border);
+}
+
+.jig-phase::before {
+  width: 7px;
+  height: 7px;
+  content: '';
+  background: currentcolor;
+  border-radius: 50%;
+  opacity: 0.8;
 }
 
 [data-jig-phase='failed'] .jig-phase {
   color: var(--jig-danger);
-  border-color: currentcolor;
 }
 
 [data-jig-phase='ready'] .jig-phase,
 [data-jig-phase='played'] .jig-phase {
   color: var(--jig-ok);
-  border-color: currentcolor;
+}
+
+[data-jig-phase='ready'] .jig-phase::before,
+[data-jig-phase='played'] .jig-phase::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentcolor 20%, transparent);
+}
+
+[data-jig-phase='playing'] .jig-phase,
+[data-jig-phase='rendering'] .jig-phase {
+  color: var(--jig-accent);
 }
 
 .jig-stage {
   position: relative;
   min-height: 0;
   overflow: auto;
-  background: var(--jig-stage);
+  background-color: var(--jig-stage);
+  background-image: radial-gradient(circle, var(--jig-stage-dot) 1px, transparent 1.5px);
+  background-size: 16px 16px;
 }
 
 .jig-frame {
@@ -304,7 +594,7 @@ body:has(> .jig-root) {
 }
 
 .jig-stage--sized {
-  padding: 1rem;
+  padding: 2rem;
 }
 
 .jig-stage--sized .jig-frame {
@@ -312,7 +602,8 @@ body:has(> .jig-root) {
   box-sizing: content-box;
   margin: 0 auto;
   border: 1px solid var(--jig-border);
-  box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
+  border-radius: calc(var(--jig-radius) * 1.5);
+  box-shadow: var(--jig-shadow);
 }
 
 .jig-welcome {
@@ -320,14 +611,36 @@ body:has(> .jig-root) {
   inset: 0;
   display: grid;
   place-content: center;
+  justify-items: center;
   color: var(--jig-muted);
   text-align: center;
-  background: var(--jig-stage);
+  background-color: var(--jig-stage);
+  background-image: inherit;
+  background-size: inherit;
+}
+
+.jig-welcome__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.875rem;
+  color: var(--jig-accent);
+  background: var(--jig-bg);
+  border: 1px solid var(--jig-border);
+  border-radius: calc(var(--jig-radius) * 1.5);
+  box-shadow: var(--jig-shadow);
+}
+
+.jig-welcome__icon .jig-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .jig-welcome h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.125rem;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--jig-fg);
 }
 
@@ -342,12 +655,13 @@ body:has(> .jig-root) {
   left: 0.75rem;
   max-height: 40%;
   margin: 0;
-  padding: 0.6rem 0.8rem;
+  padding: 0.625rem 0.875rem;
   overflow: auto;
   color: var(--jig-danger);
   background: var(--jig-danger-bg);
-  border: 1px solid currentcolor;
+  border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
   border-radius: var(--jig-radius);
+  box-shadow: var(--jig-shadow);
 }
 
 .jig-alert--warn {
@@ -358,16 +672,22 @@ body:has(> .jig-root) {
   border-color: var(--jig-border);
 }
 
+/* The handle: a hairline, with a wider area for the pointer. */
 .jig-handle {
+  position: relative;
+  z-index: 1;
   height: 7px;
+  margin: -3px 0;
   cursor: row-resize;
-  background: var(--jig-bg-muted);
-  border-block: 1px solid var(--jig-border);
+  background: linear-gradient(var(--jig-border), var(--jig-border)) center / 100% 1px no-repeat;
+  transition: background-size var(--jig-motion) ease;
 }
 
 .jig-handle:hover,
+.jig-handle:focus-visible,
 .jig-shell--dragging .jig-handle {
-  background: var(--jig-accent);
+  background-image: linear-gradient(var(--jig-accent), var(--jig-accent));
+  background-size: 100% 3px;
 }
 
 /* ---- Panels ---- */
@@ -377,54 +697,98 @@ body:has(> .jig-root) {
   flex-direction: column;
   min-height: 0;
   max-height: 100%;
+  background: var(--jig-bg);
 }
 
 .jig-tabs__list {
   display: flex;
   gap: 0.25rem;
   align-items: stretch;
-  padding: 0 0.5rem;
+  min-height: 40px;
+  padding: 0 0.5rem 0 0.75rem;
   border-bottom: 1px solid var(--jig-border);
 }
 
-.jig-tabs__tab,
-.jig-tabs__toggle {
-  padding: 0.5rem 0.7rem;
+.jig-tabs__tab {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0 0.625rem;
   font: inherit;
+  font-size: 13px;
   color: var(--jig-muted);
   cursor: pointer;
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color var(--jig-motion) ease,
+    box-shadow var(--jig-motion) ease;
+}
+
+.jig-tabs__tab:hover {
+  color: var(--jig-fg);
 }
 
 .jig-tabs__tab[aria-selected='true'] {
   font-weight: 500;
   color: var(--jig-fg);
-  border-bottom-color: var(--jig-accent);
+  box-shadow: inset 0 -2px 0 var(--jig-accent);
+}
+
+.jig-tabs__tab:focus-visible {
+  outline-offset: -4px;
+  border-radius: calc(var(--jig-radius) - 2px);
 }
 
 .jig-tabs__toggle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 28px;
+  height: 28px;
   margin-left: auto;
-  font-size: 0.75rem;
+  padding: 0;
+  color: var(--jig-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--jig-radius) - 2px);
+  transition:
+    background-color var(--jig-motion) ease,
+    color var(--jig-motion) ease;
+}
+
+.jig-tabs__toggle:hover {
+  color: var(--jig-fg);
+  background: var(--jig-hover);
 }
 
 .jig-tabs__panel {
   height: var(--jig-panels-height);
-  padding: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
   overflow: auto;
 }
 
+/* A count on a tab: a small pill. */
 .jig-badge {
-  display: inline-block;
-  min-width: 1.25rem;
-  margin-left: 0.25rem;
-  padding: 0 0.3rem;
-  font-size: 0.6875rem;
-  color: var(--jig-accent-fg);
-  text-align: center;
-  background: var(--jig-accent);
-  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 0.3125rem;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--jig-muted);
+  background: var(--jig-hover);
+  border-radius: calc(var(--jig-radius) * 999);
+}
+
+.jig-tabs__tab[aria-selected='true'] .jig-badge {
+  color: var(--jig-accent);
+  background: var(--jig-accent-soft);
 }
 
 .jig-empty {
@@ -432,80 +796,247 @@ body:has(> .jig-root) {
   color: var(--jig-muted);
 }
 
-.jig-button {
-  padding: 0.3rem 0.7rem;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: var(--jig-bg);
-  border: 1px solid var(--jig-border);
+/* An empty panel: a quiet line with an icon, in the middle of the panel. */
+.jig-tabs__panel > .jig-empty,
+.jig-a11y > .jig-empty:only-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.jig-tabs__panel > .jig-empty::before,
+.jig-a11y > .jig-empty:only-child::before {
+  width: 32px;
+  height: 32px;
+  content: '';
+  background: var(--jig-hover)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
   border-radius: var(--jig-radius);
 }
 
-.jig-button:hover {
-  border-color: var(--jig-accent);
+.jig-button {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 28px;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  background: var(--jig-bg);
+  border: 1px solid var(--jig-border-strong);
+  border-radius: calc(var(--jig-radius) - 2px);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
+  transition:
+    background-color var(--jig-motion) ease,
+    border-color var(--jig-motion) ease;
 }
 
+.jig-button:hover {
+  background: var(--jig-hover);
+}
+
+.jig-tool .jig-button--icon {
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+  color: var(--jig-muted);
+  border-color: var(--jig-border);
+  border-radius: calc(var(--jig-radius) * 999);
+  box-shadow: none;
+}
+
+/* The Controls panel: a table of name and control, as Storybook shows the args. */
 .jig-controls {
   display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  max-width: 34rem;
+  margin: -0.75rem -1rem 0;
+}
+
+.jig-controls__head,
+.jig-controls .fw-field {
+  display: grid;
+  grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--jig-border);
+}
+
+.jig-controls__head {
+  grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 40px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--jig-muted);
+  text-transform: uppercase;
+}
+
+.jig-controls__head .jig-button {
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .jig-controls form {
   width: 100%;
 }
 
+.jig-controls .fw-form {
+  display: grid;
+  gap: 0;
+}
+
+.jig-controls .fw-field {
+  grid-template-areas:
+    'label control'
+    'hint control'
+    'errors errors';
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0.125rem;
+  align-items: center;
+  padding-block: 0.5rem;
+}
+
+.jig-controls .fw-field .fw-label {
+  grid-area: label;
+  align-self: end;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jig-controls .fw-field .fw-hint {
+  grid-area: hint;
+  align-self: start;
+  margin: 0;
+  font-size: 12px;
+  color: var(--jig-muted);
+}
+
+.jig-controls .fw-field .fw-control-area {
+  grid-area: control;
+  max-width: 24rem;
+}
+
+.jig-controls .fw-field .fw-errors {
+  grid-area: errors;
+}
+
+.jig-controls .fw-field:not(:has(.fw-hint)) .fw-label {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.jig-controls .fw-control:not(.fw-checkbox) {
+  min-height: 30px;
+  padding: 0.25rem 0.625rem;
+  font-size: 13px;
+  border-radius: calc(var(--jig-radius) - 2px);
+}
+
+.jig-controls .fw-checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
 .jig-log {
   display: grid;
   gap: 0.5rem;
-  justify-items: start;
+}
+
+/* The action button of a log panel sits at the top right. */
+.jig-log > .jig-button,
+.jig-steps > .jig-button {
+  justify-self: end;
 }
 
 .jig-log__list {
   width: 100%;
   margin: 0;
   padding: 0;
-  font: 12px/1.6 var(--jig-mono);
+  font: 12px/1.5 var(--jig-mono);
   list-style: none;
+  border-top: 1px solid var(--jig-border);
 }
 
+/* A log line is a table row: the time, the action, the message. */
 .jig-log__entry {
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.15rem 0;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(6rem, 10rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.375rem 0.5rem;
   border-bottom: 1px solid var(--jig-border);
+}
+
+.jig-log__entry:hover,
+.jig-network tbody tr:hover td,
+.jig-steps__step:hover {
+  background: var(--jig-hover);
 }
 
 .jig-log__entry time {
   color: var(--jig-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .jig-log__entry code {
+  overflow: hidden;
+  font-weight: 600;
   color: var(--jig-accent);
+  text-overflow: ellipsis;
 }
 
 .jig-network {
   width: 100%;
   border-collapse: collapse;
-  font: 12px/1.6 var(--jig-mono);
+  font: 12px/1.5 var(--jig-mono);
   text-align: left;
 }
 
 .jig-network th,
 .jig-network td {
-  padding: 0.15rem 0.75rem 0.15rem 0;
+  padding: 0.375rem 1rem 0.375rem 0.5rem;
   border-bottom: 1px solid var(--jig-border);
 }
 
 .jig-network th {
+  font: 600 11px/1.5 var(--jig-font);
+  letter-spacing: 0.06em;
   color: var(--jig-muted);
-  font-weight: 500;
+  text-transform: uppercase;
+  border-top: 1px solid var(--jig-border);
+}
+
+/* The method, status and time columns are as narrow as their values. */
+.jig-network th:first-child,
+.jig-network th:nth-child(3),
+.jig-network th:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.jig-network th:last-child,
+.jig-network td:last-child {
+  padding-right: 0.5rem;
+  text-align: right;
+}
+
+.jig-network td:first-child code {
+  font-weight: 600;
+  color: var(--jig-accent);
 }
 
 .jig-network time {
   color: var(--jig-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .jig-network__row--blocked td {
@@ -513,29 +1044,34 @@ body:has(> .jig-root) {
   background: var(--jig-danger-bg);
 }
 
+.jig-network__row--blocked td:first-child code {
+  color: inherit;
+}
+
 .jig-steps {
   display: grid;
   gap: 0.5rem;
-  justify-items: start;
 }
 
 .jig-steps__list {
   width: 100%;
   margin: 0;
   padding: 0;
-  font: 12px/1.6 var(--jig-mono);
+  font: 12px/1.5 var(--jig-mono);
   list-style: none;
+  border-top: 1px solid var(--jig-border);
 }
 
 .jig-steps__step {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.2rem 0;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.375rem 0.5rem;
   border-bottom: 1px solid var(--jig-border);
 }
 
 .jig-steps__status {
+  font: 500 12px/1.5 var(--jig-font);
   color: var(--jig-muted);
 }
 
@@ -564,16 +1100,21 @@ body:has(> .jig-root) {
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   align-items: baseline;
-  padding: 0.4rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--jig-border);
 }
 
+.jig-a11y__item a {
+  color: var(--jig-accent);
+}
+
 .jig-a11y__impact {
-  padding: 0 0.4rem;
-  font-size: 0.75rem;
+  padding: 0 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--jig-danger);
-  border: 1px solid currentcolor;
-  border-radius: 999px;
+  background: var(--jig-danger-bg);
+  border-radius: calc(var(--jig-radius) * 999);
 }
 
 .jig-a11y__targets {
@@ -587,7 +1128,7 @@ body:has(> .jig-root) {
   cursor: pointer;
   background: none;
   border: 1px dashed transparent;
-  border-radius: var(--jig-radius);
+  border-radius: calc(var(--jig-radius) - 2px);
 }
 
 .jig-a11y__target:hover,
@@ -618,7 +1159,8 @@ body:has(> .jig-root) {
 
 .jig-machine h3 {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .jig-machine p {

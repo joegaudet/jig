@@ -2,6 +2,7 @@ import type { TOC } from '@ember/component/template-only'
 import { on } from '@ember/modifier'
 import type { JigPlugin } from '../plugin.ts'
 import type { ShellController } from './controller.ts'
+import Icon from './icons.gts'
 
 type Tool = TOC<{ Args: { jig: ShellController } }>
 
@@ -16,6 +17,7 @@ const toggle = (jig: ShellController, key: string) => () =>
 
 const ViewportTool: Tool = <template>
   <span class="jig-tool" data-jig-tool="viewport">
+    <Icon @name="monitor" class="jig-tool__icon" />
     <select class="jig-select" aria-label={{@jig.t "tool.viewport"}} {{on "change" (set @jig "viewport")}}>
       <option value="" selected={{eq @jig.m.globals.viewport ""}}>{{@jig.t "tool.viewport.full"}}</option>
       {{#each @jig.viewports key="id" as |viewport|}}
@@ -25,22 +27,26 @@ const ViewportTool: Tool = <template>
         </option>
       {{/each}}
     </select>
+    <Icon @name="chevron-down" class="jig-tool__caret" />
   </span>
 </template>
 
 const ThemeTool: Tool = <template>
   <span class="jig-tool" data-jig-tool="theme">
+    <Icon @name="palette" class="jig-tool__icon" />
     <select class="jig-select" aria-label={{@jig.t "tool.theme"}} {{on "change" (set @jig "theme")}}>
       <option value="" selected={{eq @jig.m.globals.theme ""}}>{{@jig.t "tool.theme.default"}}</option>
       {{#each @jig.themes as |theme|}}
         <option value={{theme}} selected={{eq @jig.m.globals.theme theme}}>{{theme}}</option>
       {{/each}}
     </select>
+    <Icon @name="chevron-down" class="jig-tool__caret" />
   </span>
 </template>
 
 const BackgroundTool: Tool = <template>
   <span class="jig-tool" data-jig-tool="background">
+    <Icon @name="background" class="jig-tool__icon" />
     <select
       class="jig-select"
       aria-label={{@jig.t "tool.background"}}
@@ -53,6 +59,7 @@ const BackgroundTool: Tool = <template>
         </option>
       {{/each}}
     </select>
+    <Icon @name="chevron-down" class="jig-tool__caret" />
   </span>
 </template>
 
@@ -60,15 +67,17 @@ const GridTool: Tool = <template>
   <span class="jig-tool" data-jig-tool="grid">
     <button
       type="button"
-      class="jig-button"
+      class="jig-button jig-button--icon"
+      title={{@jig.t "tool.grid"}}
       aria-pressed={{if @jig.m.globals.grid "true" "false"}}
       {{on "click" (toggle @jig "grid")}}
-    >{{@jig.t "tool.grid"}}</button>
+    ><Icon @name="grid" /><span class="jig-sr-only">{{@jig.t "tool.grid"}}</span></button>
   </span>
 </template>
 
 const ShellThemeTool: Tool = <template>
   <span class="jig-tool" data-jig-tool="shell-theme">
+    <Icon @name="contrast" class="jig-tool__icon" />
     <select
       class="jig-select"
       aria-label={{@jig.t "tool.shellTheme"}}
@@ -78,6 +87,7 @@ const ShellThemeTool: Tool = <template>
       <option value="light" selected={{eq @jig.shellTheme "light"}}>{{@jig.t "tool.shellTheme.light"}}</option>
       <option value="dark" selected={{eq @jig.shellTheme "dark"}}>{{@jig.t "tool.shellTheme.dark"}}</option>
     </select>
+    <Icon @name="chevron-down" class="jig-tool__caret" />
   </span>
 </template>
 

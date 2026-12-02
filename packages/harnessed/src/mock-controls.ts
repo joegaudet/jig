@@ -70,10 +70,13 @@ export function mockOptionsFor(
   story: MockedStory,
   args: Args,
   onUnhandled?: unknown,
+  origin?: string,
 ): Record<string, unknown> {
   const latency = args[LATENCY_CONTROL]
   return {
     ...(onUnhandled === undefined ? {} : { onUnhandled }),
+    // The app's own requests only: a font or a CDN script is not the mock's to answer.
+    ...(origin === undefined ? {} : { scope: `${origin}/**` }),
     ...story.mockOptions,
     ...(typeof latency === 'number' ? { latency } : {}),
   }

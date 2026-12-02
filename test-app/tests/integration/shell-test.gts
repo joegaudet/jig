@@ -206,6 +206,22 @@ module('Integration | Shell', function (hooks) {
     assert.strictEqual(jig.machine.selected, registry.names[0])
   })
 
+  test('the / key moves the focus to the filter field', async function (assert) {
+    await open()
+    const filter = '[data-jig-sidebar] input[type="search"]'
+    assert.dom(filter).hasAttribute('aria-keyshortcuts', '/')
+    const slash = () => new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+
+    const event = slash()
+    document.body.dispatchEvent(event)
+    assert.dom(filter).isFocused()
+    assert.true(event.defaultPrevented, 'the / is not typed into the field')
+
+    const typed = slash()
+    find(filter)!.dispatchEvent(typed)
+    assert.false(typed.defaultPrevented, 'in a field, / is a character')
+  })
+
   test('it opens the story and args of a link', async function (assert) {
     history.replaceState(null, '', '#/story/UI/Counter?args=' + encodeURIComponent('{"step":4}'))
     await open()
