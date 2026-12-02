@@ -1,5 +1,16 @@
 # @jig-ts/harnessed
 
+## 0.2.0
+
+### Patch Changes
+
+- f954d72: Harnessed mocks answer for the app's own origin only, by default. A request to another host,
+  such as a Google Fonts stylesheet, is no longer blocked in a story with mocks. A story can set
+  its own `scope` in `mockOptions`.
+- Updated dependencies [f954d72]
+  - @jig-ts/ember@0.2.0
+  - @jig-ts/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

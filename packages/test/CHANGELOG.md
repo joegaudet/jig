@@ -1,5 +1,13 @@
 # @jig-ts/test
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [f954d72]
+  - @jig-ts/ember@0.2.0
+  - @jig-ts/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
