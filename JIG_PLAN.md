@@ -374,7 +374,8 @@ Decisions that the work changed. Each has the reason.
   `docs/joe/jig-stories` worktree (`~/dev/wt-joinery-jig-stories`,
   `~/dev/wt-formwright-jig-stories`). `pnpm stories:build` builds them into
   `docs/site/stories/`, and Pages publishes them at `/ember-joinery/stories/` and
-  `/ember-formwright/stories/`. The Jig landing page links to both ("Examples"). Until the
+  `/ember-formwright/stories/`. The Jig landing page links to both ("Examples"), and to the
+  Meridian stories at `/meridian/stories/` (Jig 0.2.0 from npm, Ember 6.12 or later). Until the
   first Jig release, the worktrees install Jig from local packs (`~/dev/jig-packs`, an
   `overrides` entry in `pnpm-workspace.yaml`). After the release, replace those entries with
   `^0.1.0` and only then push the branches. The stories are in test-app, not the docs app,
