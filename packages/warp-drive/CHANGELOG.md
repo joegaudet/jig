@@ -1,5 +1,11 @@
 # @jig-ts/warp-drive
 
+## 0.2.0
+
+### Patch Changes
+
+- @jig-ts/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
