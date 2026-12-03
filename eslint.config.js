@@ -14,6 +14,8 @@ export default tseslint.config(
       '**/*.d.ts',
       '.claude/**',
       'docs/**',
+      // The Ember Workbench footer kit: a copy, kept as the kit writes it.
+      'scripts/workbench-footer/**',
       // Templates that `jig init` copies into an app.
       'packages/cli/templates/**',
     ],
