@@ -41,7 +41,6 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <script type="module" src="showcase.js"></script>
     <link rel="stylesheet" href="workbench-footer.css" />
   </head>
   <body>
@@ -86,18 +85,59 @@
           </div>
         </div>
 
-        <figure class="hero-demo">
-          <div class="window-bar" aria-hidden="true">
-            <i></i><i></i><i></i><span>UI/Counter/Adds twice</span>
+        <figure class="hero-art">
+          <div class="jw" aria-hidden="true">
+            <div class="jw-bar"><i></i><i></i><i></i><span>localhost:4200/jig</span></div>
+            <div class="jw-body">
+              <div class="jw-side">
+                <p class="jw-find">Find a story</p>
+                <p class="jw-group">UI</p>
+                <ul>
+                  <li>Button</li>
+                  <li class="open">Counter</li>
+                  <li class="sub">Default</li>
+                  <li class="sub cur">Adds twice</li>
+                  <li>Dialog</li>
+                </ul>
+                <p class="jw-group">Forms</p>
+                <ul>
+                  <li>Field</li>
+                  <li>Sign-up</li>
+                </ul>
+              </div>
+              <div class="jw-main">
+                <div class="jw-tools">
+                  <span class="on">1280</span><span>768</span><span>390</span
+                  ><span class="jw-grow"></span><span>Light</span><span class="on">Dark</span>
+                </div>
+                <div class="jw-canvas">
+                  <div class="jw-counter">
+                    <span class="jw-label">Count</span>
+                    <b>4</b>
+                    <span class="jw-btn">Add 2</span>
+                  </div>
+                </div>
+                <div class="jw-tabs">
+                  <span>Controls</span><span>Actions <em>2</em></span
+                  ><span class="on">Interactions</span><span>Accessibility</span>
+                </div>
+                <ol class="jw-steps">
+                  <li>
+                    <span class="ok">&#10003;</span><code>harness.add()</code
+                    ><small>count is 2</small>
+                  </li>
+                  <li>
+                    <span class="ok">&#10003;</span><code>harness.add()</code
+                    ><small>count is 4</small>
+                  </li>
+                  <li><span class="ok">&#10003;</span><code>axe</code><small>0 problems</small></li>
+                </ol>
+              </div>
+            </div>
           </div>
-          <jig-showcase
-            src="guide/"
-            story="UI/Counter/Adds twice"
-            title="A Jig story that plays itself: a counter, driven by its harness"
-          ></jig-showcase>
           <figcaption>
-            A real story from the demo, not a recording. Its play function drives the counter
-            through a <a href="https://joegaudet.com/harnessed/">harness</a>, one step at a time.
+            A drawing of the workshop with one story open. The
+            <a href="guide/">live demo</a> is the real one.
           </figcaption>
         </figure>
       </div>
