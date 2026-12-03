@@ -41,7 +41,6 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <script type="module" src="showcase.js"></script>
     <link rel="stylesheet" href="workbench-footer.css" />
   </head>
   <body>
@@ -67,15 +66,25 @@
     </nav>
 
     <header class="hero-band">
+      <div class="wood" aria-hidden="true"></div>
+      <script>
+        // A new wood grain on each load: a random seed and grain size.
+        ;(() => {
+          const wood = document.currentScript.previousElementSibling
+          const s = Math.floor(Math.random() * 10000)
+          const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
+          const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
+          wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+        })()
+      </script>
       <div class="container hero">
         <div class="hero-copy">
           <p class="eyebrow">A component workshop for Ember</p>
-          <h1>Hold one part <span class="gradient-text">still</span>.</h1>
+          <h1>A component workshop <span class="gradient-text">inside your Ember app</span>.</h1>
           <p class="hero-sub">
-            A jig holds one part while you work on it. Jig does that for your components: write a
-            <code>.story.gts</code> file, and see the component alone, in an isolated canvas, with
-            typed controls, an actions log, accessibility checks and a docs page. The same stories
-            run as QUnit tests and as screenshots. Embroider and Vite, nothing else.
+            Write a <code>.story.gts</code> file and see the component alone, with typed controls,
+            an actions log, accessibility checks and a docs page. The same stories run as QUnit
+            tests and as screenshots. Jig needs only Embroider and Vite.
           </p>
           <div class="hero-actions">
             <a href="guide/" role="button">Open the live demo</a>
@@ -87,18 +96,59 @@
           </div>
         </div>
 
-        <figure class="hero-demo">
-          <div class="window-bar" aria-hidden="true">
-            <i></i><i></i><i></i><span>UI/Counter/Adds twice</span>
+        <figure class="hero-art">
+          <div class="jw" aria-hidden="true">
+            <div class="jw-bar"><i></i><i></i><i></i><span>localhost:4200/jig</span></div>
+            <div class="jw-body">
+              <div class="jw-side">
+                <p class="jw-find">Find a story</p>
+                <p class="jw-group">UI</p>
+                <ul>
+                  <li>Button</li>
+                  <li class="open">Counter</li>
+                  <li class="sub">Default</li>
+                  <li class="sub cur">Adds twice</li>
+                  <li>Dialog</li>
+                </ul>
+                <p class="jw-group">Forms</p>
+                <ul>
+                  <li>Field</li>
+                  <li>Sign-up</li>
+                </ul>
+              </div>
+              <div class="jw-main">
+                <div class="jw-tools">
+                  <span class="on">1280</span><span>768</span><span>390</span
+                  ><span class="jw-grow"></span><span>Light</span><span class="on">Dark</span>
+                </div>
+                <div class="jw-canvas">
+                  <div class="jw-counter">
+                    <span class="jw-label">Count</span>
+                    <b>4</b>
+                    <span class="jw-btn">Add 2</span>
+                  </div>
+                </div>
+                <div class="jw-tabs">
+                  <span>Controls</span><span>Actions <em>2</em></span
+                  ><span class="on">Interactions</span><span>Accessibility</span>
+                </div>
+                <ol class="jw-steps">
+                  <li>
+                    <span class="ok">&#10003;</span><code>harness.add()</code
+                    ><small>count is 2</small>
+                  </li>
+                  <li>
+                    <span class="ok">&#10003;</span><code>harness.add()</code
+                    ><small>count is 4</small>
+                  </li>
+                  <li><span class="ok">&#10003;</span><code>axe</code><small>0 problems</small></li>
+                </ol>
+              </div>
+            </div>
           </div>
-          <jig-showcase
-            src="guide/"
-            story="UI/Counter/Adds twice"
-            title="A Jig story that plays itself: a counter, driven by its harness"
-          ></jig-showcase>
           <figcaption>
-            A real story from the demo, not a recording. Its play function drives the counter
-            through a <a href="https://joegaudet.com/harnessed/">harness</a>, one step at a time.
+            A drawing of the workshop with one story open. The
+            <a href="guide/">live demo</a> is the real one.
           </figcaption>
         </figure>
       </div>
@@ -157,7 +207,7 @@ export const template = &lt;template&gt;
 
       <section id="panels">
         <p class="eyebrow">Panels</p>
-        <h2>Everything about one story, beside it</h2>
+        <h2>Panels for controls, actions, accessibility and docs</h2>
         <div class="cards">
           <article>
             <h3>Controls and Actions</h3>
@@ -197,7 +247,7 @@ export const template = &lt;template&gt;
 
       <section id="testing">
         <p class="eyebrow">Testing</p>
-        <h2>The stories are already your tests</h2>
+        <h2>Stories run as QUnit tests</h2>
         <pre><code class="language-typescript">// tests/stories-test.ts: one QUnit test for each story
 import { jigStoryTests } from '@jig-ts/test'
 import { harnessed } from '@jig-ts/harnessed'
@@ -218,7 +268,7 @@ jigStoryTests({
 
       <section id="examples">
         <p class="eyebrow">Examples</p>
-        <h2>Six libraries, every component</h2>
+        <h2>Stories for six Workbench libraries</h2>
         <div class="cards">
           <article>
             <h3><a href="https://joegaudet.com/ember-joinery/stories/">Joinery stories</a></h3>
@@ -333,7 +383,7 @@ jigStoryTests({
 
       <section id="packages">
         <p class="eyebrow">Packages</p>
-        <h2>Take what you need</h2>
+        <h2>Packages</h2>
         <table>
           <thead>
             <tr>

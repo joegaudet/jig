@@ -412,7 +412,7 @@ test('<jig-showcase> embeds a story of a Jig build in any page', async () => {
   await page.close()
 })
 
-test('the landing page plays its hero story from the guide build', async () => {
+test('the landing page shows a drawing of the workshop, and its button opens the live demo', async () => {
   const site = resolve(import.meta.dirname, '../docs/site')
   assert.ok(existsSync(resolve(site, 'guide/index.html')), 'Run `pnpm site:build` first.')
   const { server: siteServer, url: siteUrl } = await serve(site, '/jig/')
@@ -421,11 +421,9 @@ test('the landing page plays its hero story from the guide build', async () => {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(siteUrl)
-    const demo = page.frameLocator('jig-showcase iframe')
-    await demo
-      .locator('[data-jig-caption]')
-      .getByText('counter.add(2)')
-      .waitFor({ timeout: 15_000 })
+    const art = page.locator('.hero-band figure.hero-art')
+    await art.getByText('Adds twice').waitFor()
+    await art.getByRole('link', { name: 'live demo' }).waitFor()
     await page.getByRole('link', { name: 'Open the live demo' }).click()
     await page.locator('[data-jig-shell]').waitFor()
     assert.deepEqual(errors, [])
