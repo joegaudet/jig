@@ -9,3 +9,6 @@ docs/site/guide/
 docs/site/demo/
 **/.generated/
 docs/site/showcase.js
+# The Ember Workbench footer kit and its written copy (node scripts/workbench-footer/footer.mjs).
+scripts/workbench-footer/
+docs/site/workbench-footer.css

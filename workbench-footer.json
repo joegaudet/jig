@@ -1,0 +1,9 @@
+{
+  "slug": "jig",
+  "links": [
+    ["Live demo", "guide/"],
+    ["GitHub", "https://github.com/joegaudet/jig"],
+    ["Contributing", "https://github.com/joegaudet/jig/blob/main/CONTRIBUTING.md"]
+  ],
+  "targets": [{ "type": "html", "root": "docs/site", "pages": ["index.html"] }]
+}
