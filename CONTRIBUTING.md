@@ -58,6 +58,18 @@ A release starts with a tag. Nothing publishes on merge.
 2. Merge the "chore: version packages" PR.
 3. Tag the merge commit with the new version and push the tag.
 
-`release.yml` publishes what is not on npm through `scripts/publish.mjs` (OIDC trusted
-publishing, no `NPM_TOKEN`), then makes the GitHub release. A new package cannot publish
-through OIDC the first time: `bootstrap-publish.yml` has the steps for its first release.
+`release.yml` checks that the tag is on `main` and matches every public package's version,
+publishes whatever is not already on npm through `scripts/release-kit/publish.mjs` (OIDC trusted
+publishing with provenance; there is no `NPM_TOKEN`), then creates the GitHub release. If a run
+fails, re-run it: it skips what is already published.
+
+`release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
+them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test
+`scripts/release-kit.test.mjs` fails when they are not current. `scripts/release-kit/README.md`
+has the details.
+
+**A new package** cannot publish through OIDC until its name is on npm: npm sets a trusted
+publisher only for a name that exists. Before the version PR that adds the package merges, claim
+the name from your laptop with `node scripts/release-kit/claim.mjs <name> --yes`. It publishes a
+deprecated 0.0.0 stub with 2FA, and sets `joegaudet/jig` / `release.yml` as the trusted
+publisher. The tag release then publishes the first real version through OIDC.
