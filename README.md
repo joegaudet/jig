@@ -23,7 +23,8 @@ export const template = <template>
 ```
 
 > **Status: 0.x, not on npm yet.** The plan, and what changed while it was built, is in
-> [JIG_PLAN.md](JIG_PLAN.md).
+> [the plan](https://joegaudet.com/jig/docs/prd/2026-12-01-jig-plan/index.html), in the
+> [knowledge base](https://joegaudet.com/jig/docs/index.html).
 
 ```bash
 npx @jig-ts/cli init   # in an Ember app on Embroider and Vite
