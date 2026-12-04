@@ -6,7 +6,7 @@
     <title>Jig</title>
     <meta
       name="description"
-      content="A component workshop for Ember. Write .story.gts files; see each component alone, in an isolated canvas, with typed controls, an actions log, accessibility checks and docs pages. The same stories run as tests and as screenshots."
+      content="A component workshop for Ember. Write .story.gts files. See each component alone, in an isolated canvas, with typed controls, an actions log, accessibility checks and docs pages. The same stories run as tests and as screenshots."
     />
     <link rel="canonical" href="https://joegaudet.com/jig/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
@@ -82,9 +82,9 @@
           <p class="eyebrow">A component workshop for Ember</p>
           <h1>A component workshop <span class="gradient-text">inside your Ember app</span>.</h1>
           <p class="hero-sub">
-            Write a <code>.story.gts</code> file and see the component alone, with typed controls,
-            an actions log, accessibility checks and a docs page. The same stories run as QUnit
-            tests and as screenshots. Jig needs only Embroider and Vite.
+            Write a <code>.story.gts</code> file. Jig shows the component alone, with typed
+            controls, an actions log, accessibility checks and a docs page. The same stories run as
+            QUnit tests and as screenshots. Jig needs only Embroider and Vite.
           </p>
           <div class="hero-actions">
             <a href="guide/" role="button">Open the live demo</a>
@@ -183,22 +183,24 @@ export const template = &lt;template&gt;
           <article>
             <h3>Only Ember</h3>
             <p>
-              Stories are <code>&lt;template&gt;</code> tags with your own imports, compiled by your
-              app's own Embroider build. No renderer adapter, no second build, no webpack.
+              Stories are <code>&lt;template&gt;</code> tags with your own imports. Your app's own
+              Embroider build compiles them. Jig needs no renderer adapter, no second build and no
+              webpack.
             </p>
           </article>
           <article>
             <h3>Your app, without its pages</h3>
             <p>
               The canvas runs your app's services, components and styles in an iframe, without its
-              routes. Mock a service for one story, and Jig blocks every request you did not mock.
+              routes. You can mock a service for one story. Jig blocks every request that you did
+              not mock.
             </p>
           </article>
           <article>
             <h3>Typed controls</h3>
             <p>
               <code>createStoryProps</code> declares each control and its type. The Controls panel
-              is a <a href="https://joegaudet.com/ember-formwright/">Formwright</a> form, and every
+              is a <a href="https://joegaudet.com/ember-formwright/">Formwright</a> form. Every
               change is in the URL, so a link opens the same state.
             </p>
           </article>
@@ -212,22 +214,22 @@ export const template = &lt;template&gt;
           <article>
             <h3>Controls and Actions</h3>
             <p>
-              Change an arg and the story updates in place: the component keeps its state. Each
-              action call goes to the log.
+              When you change an arg, the story updates in place. The component keeps its state.
+              Each action call goes to the log.
             </p>
           </article>
           <article>
             <h3>Interactions</h3>
             <p>
-              Each harness call of a play function is a step, with its status. Run it again with one
-              click.
+              Each harness call of a play function is a step, with its status. One click runs the
+              play function again.
             </p>
           </article>
           <article>
             <h3>Accessibility</h3>
             <p>
-              axe-core checks the story when it is ready and after each change. Point at a problem
-              and Jig marks the element in the canvas.
+              axe-core checks the story when it is ready and after each change. When you point at a
+              problem, Jig marks the element in the canvas.
             </p>
           </article>
           <article>
@@ -258,11 +260,11 @@ jigStoryTests({
   block: [/^\/api\//],
 })</code></pre>
         <p>
-          A story test fails when the story throws, when a play step fails, or when it sends a
-          request with no mock. A harness with <code>static states</code> gives the Controls panel a
-          "Harness state" control. <code>jig-snapshot dist-jig</code> compares a screenshot of each
-          story with its baseline. <code>JigHarness</code> drives Jig itself, for tests of the
-          workshop.
+          A story test fails when the story throws or when a play step fails. The test also fails
+          when the story sends a request with no mock. A harness with
+          <code>static states</code> gives the Controls panel a "Harness state" control.
+          <code>jig-snapshot dist-jig</code> compares a screenshot of each story with its baseline.
+          <code>JigHarness</code> drives Jig itself, for tests of the workshop.
         </p>
       </section>
 
@@ -274,8 +276,8 @@ jigStoryTests({
             <h3><a href="https://joegaudet.com/ember-joinery/stories/">Joinery stories</a></h3>
             <p>
               A story for each <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
-              component and add-on: dialogs, menus, the data table, charts, the calendar and the
-              rich text editor.
+              component and add-on. These include dialogs, menus, the data table, charts, the
+              calendar and the rich text editor.
             </p>
           </article>
           <article>
@@ -291,8 +293,8 @@ jigStoryTests({
             <h3><a href="https://joegaudet.com/meridian/stories/">Meridian stories</a></h3>
             <p>
               A story for each <a href="https://joegaudet.com/meridian/">Meridian</a> component and
-              provider adapter: maps, place search, directions, draw tools and hexagon clusters,
-              with live data.
+              provider adapter, with live data. These include maps, place search, directions, draw
+              tools and hexagon clusters.
             </p>
           </article>
           <article>
@@ -321,7 +323,7 @@ jigStoryTests({
           </article>
         </div>
         <p>
-          Each library keeps its stories next to its own test app, and builds them with
+          Each library keeps its stories next to its own test app. The library builds them with
           <code>JIG_BUILD=1 vite build</code>, as your app would.
         </p>
       </section>
