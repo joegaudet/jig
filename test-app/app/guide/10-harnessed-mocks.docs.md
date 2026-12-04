@@ -43,6 +43,28 @@ come from four places. A later one wins:
 3. The story's `mocks`.
 4. The selected scenario.
 
+## Generated mocks
+
+[Millwork codegen](https://joegaudet.com/millwork/codegen/) reads an OpenAPI, JSON:API or
+GraphQL contract and writes `app/generated/mocks.ts`. That file has an `ApiHarness` for each
+tag, a factory for each type and the contract. A story uses them with no other code:
+
+```gts
+import { harnesses, openapi, orderFactory } from 'my-app/generated/mocks'
+
+export const story = {
+  name: 'Orders/Order card',
+  mocks: harnesses,
+  mockOptions: {
+    openapi,
+    state: { orders: [orderFactory.with('shipped').build()], customers: [] },
+  },
+}
+```
+
+The app's tests can use the same `harnesses`. Then the stories and the tests have one mock
+definition, and it comes from the contract.
+
 ## Scenarios
 
 `scenarios` names sets of mocks. The plugin adds a **Mock scenario** select control, with the
