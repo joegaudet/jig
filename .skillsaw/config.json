@@ -1,0 +1,11 @@
+{
+  "livery": {
+    "name": "Jig",
+    "logo": "docs/site/logo.svg",
+    "accent": "#0369a1",
+    "accentDark": "#38bdf8"
+  },
+  "tracker": {
+    "pagesUrl": "https://joegaudet.com/jig"
+  }
+}

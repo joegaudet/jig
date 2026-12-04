@@ -1,12 +1,15 @@
 name: pages
 
 # Publishes docs/site to GitHub Pages at joegaudet.com/jig/, with the guide built into guide/:
-# a Jig static build of test-app's stories. release.yml dispatches this after a release.
+# a Jig static build of test-app's stories, and the skillsaw knowledge base in docs/.
+# release.yml dispatches this after a release.
 on:
   push:
     branches: [main]
     paths:
       - 'docs/site/**'
+      - 'docs/prd/**'
+      - 'docs/index.html'
       - 'packages/*/src/**'
       - 'test-app/**'
       - '.github/workflows/pages.yml'
@@ -39,6 +42,8 @@ jobs:
       - run: pnpm site:build
       - uses: actions/configure-pages@v6
       - run: cp -R docs/site _site
+      # The skillsaw knowledge base: the plan and its index pages.
+      - run: mkdir -p _site/docs && cp -R docs/prd docs/index.html _site/docs/
       - uses: actions/upload-pages-artifact@v5
       - id: deployment
         uses: actions/deploy-pages@v5
