@@ -1,5 +1,14 @@
 # @jig-ts/test
 
+## 0.2.1
+
+### Patch Changes
+
+- 50fb403: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [50fb403]
+  - @jig-ts/core@0.2.1
+  - @jig-ts/ember@0.2.1
+
 ## 0.2.0
 
 ### Patch Changes
