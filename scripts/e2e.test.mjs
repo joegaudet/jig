@@ -2,12 +2,17 @@
 // sub-folder by a plain file server, in a real browser. Run `pnpm test:e2e`.
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { after, before, test } from 'node:test'
 import { chromium } from 'playwright'
 import { serve } from './static-server.mjs'
 
 const dist = resolve(import.meta.dirname, '../test-app/dist-jig')
+/** axe-core, from the dependencies of @jig-ts/ember, for a page that does not load it. */
+const axe = createRequire(resolve(import.meta.dirname, '../packages/ember/package.json')).resolve(
+  'axe-core/axe.min.js',
+)
 
 let browser
 let server
@@ -238,6 +243,49 @@ test('the Source panel shows the story file', async () => {
   await open('#/story/UI/Button')
   await page.getByRole('tab', { name: 'Source' }).click()
   await page.locator('[data-jig-source]').getByText("name: 'UI/Button'").waitFor()
+  await page.close()
+})
+
+/** The color-contrast problems of the elements of `selector`, from axe-core. */
+async function contrast(frame, selector) {
+  if (!(await frame.evaluate(() => 'axe' in globalThis))) await frame.addScriptTag({ path: axe })
+  return frame.evaluate(
+    async selector =>
+      (await globalThis.axe.run(selector, { runOnly: ['color-contrast'] })).violations.flatMap(v =>
+        v.nodes.map(node => node.target.join(' ')),
+      ),
+    selector,
+  )
+}
+
+test('the Source panel highlights the code, with enough contrast in light and dark', async () => {
+  await open('#/story/UI/Button')
+  await page.getByRole('tab', { name: 'Source' }).click()
+  const keyword = page.locator('[data-jig-source] .jig-code-keyword').first()
+  await keyword.waitFor()
+  const colours = {}
+  for (const theme of ['light', 'dark']) {
+    await page.locator('[data-jig-tool="shell-theme"] select').selectOption(theme)
+    await page.locator(`[data-jig-shell][data-jig-theme="${theme}"]`).waitFor()
+    colours[theme] = await keyword.evaluate(element => getComputedStyle(element).color)
+    assert.deepEqual(await contrast(page, '[data-jig-source]'), [], theme)
+  }
+  assert.notEqual(colours.light, colours.dark)
+  await page.close()
+})
+
+test('a docs page highlights its code, with enough contrast in each app theme', async () => {
+  await open('#/story/Markdown/Docs')
+  const docs = canvas().locator('[data-jig-docs]')
+  await docs.locator('pre .jig-code-keyword').first().waitFor()
+  await docs.locator('details summary').first().click()
+  await docs.locator('details pre .jig-code-keyword').first().waitFor()
+  const frame = page.frames().find(f => f.url().includes('jig-canvas'))
+  for (const theme of ['light', 'dark']) {
+    await page.locator('[data-jig-tool="theme"] select').selectOption(theme)
+    await canvas().locator(`html[data-theme="${theme}"]`).waitFor({ state: 'attached' })
+    assert.deepEqual(await contrast(frame, '[data-jig-docs] pre'), [], theme)
+  }
   await page.close()
 })
 

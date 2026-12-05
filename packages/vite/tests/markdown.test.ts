@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Preprocessor } from 'content-tag'
-import { describe, expect, it } from 'vitest'
-import { docsModule, storyModule } from '../src/markdown'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { highlighter, type Highlight } from '../src/highlight'
+import { docsModule, fenceLanguages, storyModule } from '../src/markdown'
 
 const guide = join(import.meta.dirname, '../../../test-app/app')
 const read = (file: string) => readFileSync(join(guide, file), 'utf8')
@@ -21,6 +22,18 @@ const templates = (code: string) =>
 const compiles = (code: string) =>
   expect(() => new Preprocessor().process(code, { filename: 'x.gts' })).not.toThrow()
 
+/** The value of the code constant that the template shows with `{{{__jigCodeN}}}`. */
+const shownCode = (code: string) => {
+  const name = /\{\{\{(__jigCode\d+)\}\}\}/.exec(code)![1]!
+  const line = new RegExp(`^const ${name} = (.*)$`, 'm').exec(code)![1]!
+  return JSON.parse(line) as string
+}
+
+let highlight: Highlight
+beforeAll(async () => {
+  highlight = await highlighter(['gts', 'css', 'markdown'])
+})
+
 describe('a *.docs.md page as a template', () => {
   it('keeps a plain markdown page as it is', () => {
     const code = docsModule(read('stories/ui.docs.md'), 'ui.docs.md')
@@ -34,14 +47,34 @@ describe('a *.docs.md page as a template', () => {
     expect(code).toContain('export const order = 2')
     expect(templates(code)).not.toContain('story.props.step')
     expect(templates(code)).toMatch(
-      /<pre><code class="language-gts">\{\{__jigCode\d+\}\}<\/code><\/pre>/,
+      /<pre><code class="language-gts">\{\{\{__jigCode\d+\}\}\}<\/code><\/pre>/,
     )
     expect(code).toContain('@step={{story.props.step}}')
     const inline = docsModule('---\ntitle: A\n---\n\nUse `{{x}}` and `<Foo>`.\n', 'a.docs.md')
     expect(templates(inline)).not.toContain('{{x}}')
     expect(templates(inline)).not.toContain('<Foo>')
     expect(inline).toContain('"{{x}}"')
+    expect(templates(inline)).toMatch(/<code>\{\{__jigCode\d+\}\}<\/code>/)
     compiles(code)
+  })
+
+  it('highlights the code of a fence, and shows it as HTML', () => {
+    const md = '---\ntitle: A\n---\n\n```gts\n<b>{{x}}</b>\n```\n'
+    const code = docsModule(md, 'a.docs.md', highlight)
+    expect(shownCode(code)).toBe(highlight('<b>{{x}}</b>', 'gts'))
+    expect(shownCode(code)).toContain('<span class="jig-code-')
+    expect(templates(code)).not.toContain('{{x}}')
+    compiles(code)
+  })
+
+  it('shows the code of a fence as escaped text when there is no highlighter', () => {
+    const code = docsModule('---\ntitle: A\n---\n\n```\n<b> & </b>\n```\n', 'a.docs.md')
+    expect(shownCode(code)).toBe('&lt;b&gt; &amp; &lt;/b&gt;')
+  })
+
+  it('finds the languages of the fences', () => {
+    const md = '```gts live\nx\n```\n\n~~~css\ny\n~~~\n\n```\nz\n```\n\n  ```sh\nw\n  ```\n'
+    expect(fenceLanguages(md)).toEqual(['gts', 'css', 'sh'])
   })
 
   it('keeps component tags and Handlebars in the prose', () => {
@@ -92,10 +125,8 @@ describe('a *.docs.md page as a template', () => {
     expect(code).toContain("import { on } from '@ember/modifier'")
     expect(templates(code)).toContain('<div class="jig-docs__live" data-jig-docs-live>')
     expect(templates(code)).toContain('<DemoButton>Hi</DemoButton>')
-    expect(code).toContain(
-      JSON.stringify(
-        "import { on } from '@ember/modifier'\n\n<template>\n  <DemoButton>Hi</DemoButton>\n</template>",
-      ),
+    expect(shownCode(code)).toBe(
+      "import { on } from '@ember/modifier'\n\n&lt;template&gt;\n  &lt;DemoButton&gt;Hi&lt;/DemoButton&gt;\n&lt;/template&gt;",
     )
     expect(code).not.toContain(
       JSON.stringify("import DemoButton from 'test-app/components/demo-button'"),
@@ -133,6 +164,7 @@ describe('a *.story.md story', () => {
     'Use it in a list.',
     '',
   ].join('\n')
+  const plainMd = md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
   it('makes the story, its template, its docs and its source', () => {
     const code = storyModule(md, 'badge.story.md')
@@ -147,10 +179,20 @@ describe('a *.story.md story', () => {
       /export const template = <template>\s*<DemoBadge @tone=\{\{story.props.tone\}\}>\{\{story.props.label\}\}<\/DemoBadge>\s*<\/template>/,
     )
     expect(code).toContain(`export const __jigSource = ${JSON.stringify(md)}`)
+    expect(code).toContain(`export const __jigSourceHtml = ${JSON.stringify(plainMd)}`)
     const docs = /export const docs = <template>([\s\S]*?)<\/template>/.exec(code)![1]!
     expect(docs).toContain('<strong>badge</strong>')
     expect(docs).toContain('Use it in a list.')
     expect(docs).not.toContain('DemoBadge')
+    compiles(code)
+  })
+
+  it('highlights its source as markdown', () => {
+    const code = storyModule(md, 'badge.story.md', highlight)
+    expect(code).toContain(
+      `export const __jigSourceHtml = ${JSON.stringify(highlight(md, 'markdown'))}`,
+    )
+    expect(highlight(md, 'markdown')).toContain('<span class="jig-code-')
     compiles(code)
   })
 
