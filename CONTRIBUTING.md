@@ -37,16 +37,16 @@ app's modules without its routes, plus the story. The two sides exchange only me
 
 `docs/site` is the landing page. `pnpm site:build` makes the guide (a Jig static build of
 `test-app`'s stories) in `docs/site/guide`. `pages.yml` deploys both to
-https://joegaudet.com/jig/. It also copies the skillsaw knowledge base (`docs/prd/` and
-`docs/index.html`, see CLAUDE.md, "Plans and decisions") to `docs/` of the site, at
-https://joegaudet.com/jig/docs/index.html.
+https://joegaudet.com/jig/. It also writes the skillsaw knowledge base (`docs/prd/` and
+`docs/index.html`, see CLAUDE.md, "Plans and decisions") as one bundle to `docs/` of the site, at
+https://joegaudet.com/jig/docs/index.html. An old page address opens the page in its viewer.
 
 To preview it as Pages serves it:
 
 ```bash
 pnpm build && pnpm site:build
 rm -rf _site && cp -R docs/site _site
-mkdir -p _site/docs && cp -R docs/prd docs/index.html _site/docs/
+npx @skillsaw/cli@0.5 publish tree --assets files --out _site/docs
 python3 -m http.server 8767 --directory _site   # http://localhost:8767/
 ```
 
