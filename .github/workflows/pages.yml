@@ -1,7 +1,8 @@
 name: pages
 
 # Publishes docs/site to GitHub Pages at joegaudet.com/jig/, with the guide built into guide/:
-# a Jig static build of test-app's stories, and the skillsaw knowledge base in docs/.
+# a Jig static build of test-app's stories, and the skillsaw knowledge base as one bundle in
+# docs/ (`skillsaw publish tree`).
 # release.yml dispatches this after a release.
 on:
   push:
@@ -10,6 +11,8 @@ on:
       - 'docs/site/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'packages/*/src/**'
       - 'test-app/**'
       - '.github/workflows/pages.yml'
@@ -41,8 +44,9 @@ jobs:
       - run: pnpm site:build
       - uses: actions/configure-pages@v6
       - run: cp -R docs/site _site
-      # The skillsaw knowledge base: the plan and its index pages.
-      - run: mkdir -p _site/docs && cp -R docs/prd docs/index.html _site/docs/
+      # The skillsaw knowledge base as one bundle: the viewer, each page at its old address and the
+      # Markdown map for agents. An old page address opens the page in the viewer.
+      - run: npx -y @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
       - uses: actions/upload-pages-artifact@v5
 
   deploy:
