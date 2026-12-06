@@ -1,0 +1,15 @@
+{
+  "issues": {},
+  "items": {},
+  "pages": {
+    "prd/2026-12-01-jig-plan": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-01-jig-plan/index.html",
+      "title": "Jig: plan",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}

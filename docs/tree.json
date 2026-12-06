@@ -13,7 +13,25 @@
       "group": "plan"
     }
   },
-  "published": {},
+  "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/6rpQG1uRsH53XTGqJFAb2m",
+      "hash": "aff041535c7962a376aba1630054985a7c25b000950021394296152c38f8c76d",
+      "pages": {
+        "prd/2026-12-01-jig-plan": "f452318598fa4cd7e90352b882ff92eb2d930cca2f82f14ecfea73c3e163a022",
+        "prd/index": "8d830eb17de000580512f6649e3b41e3d21060fb82c29e3efb578ed2f40d2d92",
+        "tree": "6d2e9aef7330acd8463c94f47a5cea584ee72b5868c2c5667f2337b0080a277b"
+      },
+      "assets": [
+        "0aac79018684.js",
+        "9bc433bbd380.css",
+        "c283cf60b06a-mermaid.LICENSE.txt"
+      ],
+      "root": "871292cd7490236766ad34b6658f8fd84790449e3d5e6b07ff9bc445de1f9049",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    }
+  },
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
