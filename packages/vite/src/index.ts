@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Plugin, UserConfig } from 'vite'
-import { docsModule, storyModule } from './markdown.js'
+import { highlighter } from './highlight.js'
+import { docsModule, fenceLanguages, storyModule } from './markdown.js'
 
 export interface JigOptions {
   /** The stories page, from the app root. */
@@ -14,6 +15,13 @@ export interface JigOptions {
 }
 
 const STORY_FILE = /\.story\.(gts|gjs|ts|js)$/
+/** The highlight language of a story file, by its extension. */
+const STORY_LANGUAGE: Record<string, string> = {
+  gts: 'glimmer-ts',
+  gjs: 'glimmer-js',
+  ts: 'typescript',
+  js: 'javascript',
+}
 /** A markdown page or story. Its module id ends in `.gts`, so Embroider and Babel compile it. */
 const MARKDOWN = /^(.*\.(story|docs)\.md)(\.gts)?$/
 const STORY_MODULE = /\.story(\.(gts|gjs|ts|js|md))?$/
@@ -39,12 +47,20 @@ export function jig({
 
   return [
     {
-      // The Source panel and the docs pages show the story file as the author wrote it.
+      // The Source panel and the docs pages show the story file as the author wrote it: as
+      // text, and as highlighted HTML.
       name: 'jig:source',
       enforce: 'pre',
-      transform(code, id) {
-        if (!STORY_FILE.test(id.split('?')[0]!)) return null
-        return `${code}\nexport const __jigSource = ${JSON.stringify(code)}`
+      async transform(code, id) {
+        const extension = STORY_FILE.exec(id.split('?')[0]!)?.[1]
+        if (!extension) return null
+        const lang = STORY_LANGUAGE[extension]!
+        const html = (await highlighter([lang]))(code, lang)
+        return [
+          code,
+          `export const __jigSource = ${JSON.stringify(code)}`,
+          `export const __jigSourceHtml = ${JSON.stringify(html)}`,
+        ].join('\n')
       },
     },
     {
@@ -79,13 +95,17 @@ export function jig({
         const resolved = await this.resolve(file, importer, { skipSelf: true })
         return resolved ? `${resolved.id}.gts` : null
       },
-      load(id) {
+      async load(id) {
         const match = MARKDOWN.exec(id)
         if (!match?.[3]) return null
         const file = match[1]!
         this.addWatchFile(file)
         const code = readFileSync(file, 'utf8')
-        return match[2] === 'story' ? storyModule(code, file) : docsModule(code, file)
+        // The source of a markdown story is markdown, with YAML front matter.
+        const highlight = await highlighter(['markdown', 'yaml', ...fenceLanguages(code)])
+        return match[2] === 'story'
+          ? storyModule(code, file, highlight)
+          : docsModule(code, file, highlight)
       },
     },
     {

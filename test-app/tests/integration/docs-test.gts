@@ -4,7 +4,7 @@ import { click, render, settled } from '@ember/test-helpers'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { StoryModule } from '@jig-ts/core'
-import { StoryRunner, StoryView, withDocs } from '@jig-ts/ember'
+import { checkA11y, StoryRunner, StoryView, withDocs } from '@jig-ts/ember'
 
 const stories = import.meta.glob('../../app/stories/*.story.{gts,md}', { eager: true })
 const docs = import.meta.glob('../../app/stories/*.docs.md', { eager: true })
@@ -52,6 +52,42 @@ module('Integration | docs pages', function (hooks) {
       .includesText('string')
       .includesText('Save')
     assert.dom('[data-jig-docs-story="UI/Button"] details pre').includesText("name: 'UI/Button'")
+  })
+
+  test('a docs page highlights the source of each story, and the code of its prose', async function (assert) {
+    await show(this.owner, 'UI/Docs')
+    const source = '[data-jig-docs-story="UI/Button"] details pre code'
+    assert.dom(`${source} .jig-code-keyword`).exists()
+    assert.dom(source).includesText("name: 'UI/Button'")
+    await show(this.owner, 'Markdown/Docs')
+    assert.dom('[data-jig-docs-prose] pre code.language-gts .jig-code-keyword').exists()
+    assert.dom('[data-jig-docs-prose] pre').includesText('<DemoButton @size="sm">Live button</DemoButton>')
+  })
+
+  test('the code of a docs page has enough contrast', async function (assert) {
+    await show(this.owner, 'Markdown/Docs')
+    const page = document.querySelector('[data-jig-docs]') as HTMLElement
+    for (const pre of page.querySelectorAll('pre')) pre.closest('details')?.setAttribute('open', '')
+    await settled()
+    const contrast = (await checkA11y(page)).filter(v => v.id === 'color-contrast')
+    assert.deepEqual(contrast, [])
+    assert.dom('[data-jig-docs] pre .jig-code-comment, [data-jig-docs] pre .jig-code-keyword').exists()
+  })
+
+  test('a story source without highlight from the Vite plugin shows as text', async function (assert) {
+    const old = {
+      story: { name: 'Old/Plain' },
+      template: <template>Plain</template>,
+      __jigSource: "export const story = { name: 'Old/Plain' } // <b>",
+    }
+    const registry = buildRegistry(withDocs({ old }) as Record<string, StoryModule>)
+    const runner = new StoryRunner({ owner: this.owner, registry })
+    await render(<template><StoryView @runner={{runner}} /></template>)
+    runner.show('Old/Docs')
+    await waitFor(runner.machine, m => m.matches(Stage.Ready))
+    await settled()
+    assert.dom('[data-jig-docs-story="Old/Plain"] details pre').hasText(old.__jigSource)
+    assert.dom('[data-jig-docs-story="Old/Plain"] details pre span').doesNotExist()
   })
 
   test('a docs page lists the actions of each story, with their descriptions', async function (assert) {

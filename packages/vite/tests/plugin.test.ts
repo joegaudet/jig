@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { highlighter } from '../src/highlight'
 import { jig } from '../src/index'
 
 type Hook = (...args: unknown[]) => unknown
@@ -20,14 +21,27 @@ afterEach(() => {
 })
 
 describe('story source', () => {
-  it('adds the file source to a story module, and to nothing else', () => {
+  const code = 'export const story = { name: "A" }\nexport const template = <template>hi</template>'
+
+  it('adds the file source to a story module, and to nothing else', async () => {
     const [source] = jig()
-    const code =
-      'export const story = { name: "A" }\nexport const template = <template>hi</template>'
-    const out = hook(source!, 'transform')(code, '/app/components/a.story.gts') as string
+    const out = (await hook(source!, 'transform')(code, '/app/components/a.story.gts')) as string
     expect(out.startsWith(code)).toBe(true)
     expect(out).toContain(`export const __jigSource = ${JSON.stringify(code)}`)
-    expect(hook(source!, 'transform')(code, '/app/components/a.gts')).toBeNull()
+    expect(await hook(source!, 'transform')(code, '/app/components/a.gts')).toBeNull()
+  })
+
+  it('adds the source as highlighted HTML, in the language of the file', async () => {
+    const [source] = jig()
+    const gts = (await hook(source!, 'transform')(code, '/app/a.story.gts?x=1')) as string
+    const html = (await highlighter(['gts']))(code, 'gts')
+    expect(html).toContain('<span class="jig-code-keyword">export</span>')
+    expect(gts).toContain(`export const __jigSourceHtml = ${JSON.stringify(html)}`)
+    const ts = 'export const story: { name: string } = { name: "A" }'
+    const out = (await hook(source!, 'transform')(ts, '/app/b.story.ts')) as string
+    expect(out).toContain(
+      `export const __jigSourceHtml = ${JSON.stringify((await highlighter(['ts']))(ts, 'ts'))}`,
+    )
   })
 })
 
@@ -165,7 +179,7 @@ describe('markdown files', () => {
     expect(await call('resolveId', ctx(), './ui.docs.md?raw', '/app/main.ts')).toBeNull()
   })
 
-  it('loads the markdown as a gts module, and watches the markdown file', () => {
+  it('loads the markdown as a gts module, and watches the markdown file', async () => {
     const root = appRoot()
     writeFileSync(join(root, 'ui.docs.md'), '---\ntitle: UI\n---\n\nA **button**.\n')
     writeFileSync(
@@ -173,17 +187,29 @@ describe('markdown files', () => {
       '---\nname: UI/Badge\n---\n\n```gts\n<b>hi</b>\n```\n',
     )
     const watched: string[] = []
-    const docs = call('load', ctx(watched), join(root, 'ui.docs.md.gts')) as string
+    const docs = (await call('load', ctx(watched), join(root, 'ui.docs.md.gts'))) as string
     expect(docs).toContain('export const title = "UI"')
     expect(docs).toContain('<strong>button</strong>')
-    const story = call('load', ctx(watched), join(root, 'badge.story.md.gts')) as string
+    const story = (await call('load', ctx(watched), join(root, 'badge.story.md.gts'))) as string
     expect(story).toContain('export const template = <template><b>hi</b></template>')
+    expect(story).toMatch(/export const __jigSourceHtml = ".*<span class=\\"jig-code-/)
+    // The front matter of a markdown story is YAML: its keys have colour too.
+    expect(story).toContain('<span class=\\"jig-code-keyword\\">name</span>')
     expect(watched).toEqual([join(root, 'ui.docs.md'), join(root, 'badge.story.md')])
-    expect(call('load', ctx(), join(root, 'index.html'))).toBeNull()
+    expect(await call('load', ctx(), join(root, 'index.html'))).toBeNull()
   })
 
-  it('adds no second source to a story from markdown', () => {
+  it('highlights the code of each fence in the language of the fence', async () => {
+    const root = appRoot()
+    writeFileSync(join(root, 'a.docs.md'), '---\ntitle: A\n---\n\n```css\na { color: red }\n```\n')
+    const docs = (await call('load', ctx(), join(root, 'a.docs.md.gts'))) as string
+    const css = (await highlighter(['css']))('a { color: red }', 'css')
+    expect(css).toContain('<span class="jig-code-')
+    expect(docs).toContain(JSON.stringify(css))
+  })
+
+  it('adds no second source to a story from markdown', async () => {
     const [source] = jig()
-    expect(hook(source!, 'transform')('x', '/app/badge.story.md.gts')).toBeNull()
+    expect(await hook(source!, 'transform')('x', '/app/badge.story.md.gts')).toBeNull()
   })
 })
