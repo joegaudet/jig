@@ -46,7 +46,7 @@ To preview it as Pages serves it:
 ```bash
 pnpm build && pnpm site:build
 rm -rf _site && cp -R docs/site _site
-npx @skillsaw/cli@0.5 publish tree --assets files --out _site/docs
+npx @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
 python3 -m http.server 8767 --directory _site   # http://localhost:8767/
 ```
 
