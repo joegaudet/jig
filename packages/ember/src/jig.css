@@ -47,6 +47,21 @@
   /* The indent guides of the tree. */
   --jig-sidebar-guide: rgb(255 255 255 / 9%);
   --jig-panels-height: auto;
+  /*
+   * The colours of highlighted code (the Source panel), one for each kind of token that the
+   * Vite plugin marks. Each has a contrast of 4.5:1 or more on --jig-bg and --jig-bg-muted.
+   */
+  --jig-code-keyword: #cf222e;
+  --jig-code-constant: #0550ae;
+  --jig-code-string: #0a3069;
+  --jig-code-string-expression: #116329;
+  --jig-code-function: #8250df;
+  --jig-code-parameter: #953800;
+  --jig-code-comment: #59636e;
+  --jig-code-link: #0550ae;
+  --jig-code-inserted: #116329;
+  --jig-code-deleted: #82071e;
+  --jig-code-changed: #953800;
 }
 
 .jig-root:has([data-jig-theme='dark']) {
@@ -68,6 +83,17 @@
   --jig-warn-bg: #3a2e0c;
   --jig-ok: #86efac;
   --jig-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -6px rgb(0 0 0 / 55%);
+  --jig-code-keyword: #ff7b72;
+  --jig-code-constant: #79c0ff;
+  --jig-code-string: #a5d6ff;
+  --jig-code-string-expression: #7ee787;
+  --jig-code-function: #d2a8ff;
+  --jig-code-parameter: #ffa657;
+  --jig-code-comment: #8b949e;
+  --jig-code-link: #79c0ff;
+  --jig-code-inserted: #7ee787;
+  --jig-code-deleted: #ffa198;
+  --jig-code-changed: #ffa657;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -90,6 +116,17 @@
     --jig-warn-bg: #3a2e0c;
     --jig-ok: #86efac;
     --jig-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -6px rgb(0 0 0 / 55%);
+    --jig-code-keyword: #ff7b72;
+    --jig-code-constant: #79c0ff;
+    --jig-code-string: #a5d6ff;
+    --jig-code-string-expression: #7ee787;
+    --jig-code-function: #d2a8ff;
+    --jig-code-parameter: #ffa657;
+    --jig-code-comment: #8b949e;
+    --jig-code-link: #79c0ff;
+    --jig-code-inserted: #7ee787;
+    --jig-code-deleted: #ffa198;
+    --jig-code-changed: #ffa657;
   }
 }
 
@@ -1150,6 +1187,63 @@ details[open] > .jig-tree__folder > .jig-tree__chevron {
   font: 12px/1.6 var(--jig-mono);
   white-space: pre;
   tab-size: 2;
+}
+
+/* Highlighted code: the Vite plugin puts each token in a span with the class of its kind. */
+.jig-root .jig-code-keyword {
+  color: var(--jig-code-keyword);
+}
+
+.jig-root .jig-code-constant {
+  color: var(--jig-code-constant);
+}
+
+.jig-root .jig-code-string {
+  color: var(--jig-code-string);
+}
+
+.jig-root .jig-code-string-expression {
+  color: var(--jig-code-string-expression);
+}
+
+.jig-root .jig-code-function {
+  color: var(--jig-code-function);
+}
+
+.jig-root .jig-code-parameter {
+  color: var(--jig-code-parameter);
+}
+
+.jig-root .jig-code-comment {
+  color: var(--jig-code-comment);
+}
+
+.jig-root .jig-code-link {
+  color: var(--jig-code-link);
+}
+
+.jig-root .jig-code-inserted {
+  color: var(--jig-code-inserted);
+}
+
+.jig-root .jig-code-deleted {
+  color: var(--jig-code-deleted);
+}
+
+.jig-root .jig-code-changed {
+  color: var(--jig-code-changed);
+}
+
+.jig-root .jig-code-italic {
+  font-style: italic;
+}
+
+.jig-root .jig-code-bold {
+  font-weight: 600;
+}
+
+.jig-root .jig-code-underline {
+  text-decoration: underline;
 }
 
 .jig-machines {

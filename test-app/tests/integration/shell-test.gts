@@ -4,6 +4,7 @@ import {
   click,
   fillIn,
   find,
+  findAll,
   render,
   settled,
   triggerKeyEvent,
@@ -370,6 +371,17 @@ module('Integration | Shell', function (hooks) {
     await click('#jig-tab-source')
     assert.dom('[data-jig-source]').includesText("name: 'UI/Button'")
     assert.dom('[data-jig-source]').includesText('<DemoButton')
+  })
+
+  test('the Source panel highlights the story file', async function (assert) {
+    await open()
+    await select('UI/Button')
+    await click('#jig-tab-source')
+    assert.dom('[data-jig-source] code .jig-code-keyword').exists()
+    const strings = findAll('[data-jig-source] code .jig-code-string-expression')
+    assert.true(strings.some(element => element.textContent === "'UI/Button'"))
+    const module = registry.get('UI/Button')!.module
+    assert.strictEqual(find('[data-jig-source] code')!.textContent, module.__jigSource)
   })
 
   test('the Machines panel shows the live chart, and sends events', async function (assert) {

@@ -15,6 +15,10 @@ can hold components and Handlebars:
 - A fence marked `live` renders its template, then shows its code under it.
 - Other code (a plain fence, or inline code) is only text. Jig does not compile it.
 
+Jig highlights the code of each fence in the language of the fence: `gts`, `ts`, `css`, `sh`
+or any other language of [Shiki](https://shiki.style/). It does this when it builds the page.
+Code in a language that Shiki does not know stays plain text.
+
 Import the components of the page in a fence marked `imports`. The page does not show this
 fence. Import lines in a `live` fence also go to the top of the page.
 
