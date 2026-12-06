@@ -6,3 +6,9 @@ allowBuilds:
   esbuild: true
   # Its postinstall copies the service worker into a public folder; @jig-ts/msw needs none.
   msw: false
+
+minimumReleaseAgeExclude:
+  - '@switchyard-ts/core@0.8.0'
+  - '@switchyard-ts/ember@0.8.0'
+  - '@switchyard-ts/graph@0.8.0'
+  - '@switchyard-ts/test@0.8.0'
