@@ -961,6 +961,30 @@ auto-merge. It also opens and releases the Formwright <code>checkbox-after</code
 auto-merge for the Jig card and the footer links. A story can accept a known axe problem
 (<code>parameters.a11y.known</code>); the Joinery <code>Kbd</code> story uses it for the upstream contrast that
 Joinery keeps on purpose.</li>
+<li><strong>Code highlight at build time (2026-12-05).</strong> The Source panel, the source of each story on
+a docs page, and each fence of a markdown page show code with colours. The Vite plugin highlights
+the code with Shiki (<code>^3.20.0</code>, as in the other Workbench guides) in Node, when it builds a
+module. <code>jig:source</code> adds <code>__jigSourceHtml</code> next to <code>__jigSource</code>, and <code>jig:docs</code>
+puts the HTML of each fence in a constant of the module. The reasons:<ul>
+<li>Shiki is a dependency of <code>@jig-ts/vite</code> only, and runs in Node. <code>@jig-ts/ember</code> gets no new
+runtime dependency, and the browser gets no highlighter.</li>
+<li>The workshop JavaScript grows by the HTML only. The static build of test-app goes from 3,528,959
+to 3,601,705 bytes (+2.1%), and from 1,047,861 to 1,054,780 bytes with gzip (+0.7%). The shell
+CSS goes from 19.29 kB to 21.02 kB. Shiki in the browser, as a lazy chunk with the grammars and
+the Oniguruma engine, is about 1.39 MB (353 kB with gzip).</li>
+<li>The first paint does not change. The code has its colours in the first render, with no wait
+for a highlighter, and the tests need no waiters.</li>
+<li>Markdown already renders at build time (Phase 6), so the fences take the same path.</li>
+<li>Each token gets the class of its kind, from Shiki&#39;s CSS variables theme, and no inline colour.
+The HTML is about half the size of the HTML of two inline themes. The <code>--jig-code-*</code> tokens of
+the shell set the colours, light and dark, as the other <code>--jig-*</code> tokens do. The colours come
+from the GitHub default themes, light and dark. Each has a contrast of 4.5:1 or more (WCAG AA),
+and the e2e test checks this with axe.</li>
+<li>The code blocks of a docs page are dark in the two app themes, so they use the dark colours.</li>
+<li>With an older <code>@jig-ts/vite</code>, a story module has no <code>__jigSourceHtml</code>, and the Source panel
+shows the text with no colour, as before.</li>
+</ul>
+</li>
 </ul>
 </section>
 
@@ -1022,7 +1046,8 @@ trusted publishing are set, so that <code>main</code> stays green.</li>
 <tr><td class="num">2026-12-01</td><td>Joe Gaudet</td><td>Commit f954d72: Give the shell a modern look (#4)</td></tr>
 <tr><td class="num">2026-12-02</td><td>Joe Gaudet</td><td>Commit 6c4de68: Add the Meridian stories to the examples (#9)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from JIG_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Building: the packages are at version 0.2.0 (packages/core/package.json), and the README says &quot;Status: 0.x&quot;. The Markdown file has no status line.</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Building: the packages are at version 0.2.0 (packages/core/package.json), and the README says &quot;Status: 0.x&quot;. The Markdown file has no status line.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Changes during the build: code highlight at build time, in the Vite plugin, with the bundle sizes before and after.</td></tr></tbody>
   </table></div>
 </section>
 

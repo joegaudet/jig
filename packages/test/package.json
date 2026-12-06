@@ -1,6 +1,6 @@
 {
   "name": "@jig-ts/test",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Jig stories as tests: one QUnit test for each story, with its play function.",
   "keywords": [
     "ember",
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@jig-ts/core": "workspace:^",
-    "@switchyard-ts/core": "^0.5.0"
+    "@switchyard-ts/core": ">=0.5.0 <0.9.0"
   },
   "devDependencies": {
     "@ember/test-helpers": "^5.8.0",

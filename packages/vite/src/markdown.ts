@@ -1,5 +1,6 @@
 import { Marked, type Tokens } from 'marked'
 import { parse as parseYaml } from 'yaml'
+import { plain, type Highlight } from './highlight.js'
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
 /** A mustache, or the open or close tag of a component (a capital letter or a named block). */
@@ -7,6 +8,8 @@ const GLIMMER = /\{\{\{[\s\S]*?\}\}\}|\{\{[\s\S]*?\}\}|<\/?[A-Z:][^>]*>/
 const GLIMMER_AT_START = new RegExp(`^(?:${GLIMMER.source})`)
 const GLIMMER_LINE = new RegExp(`^ {0,3}(?:(?:${GLIMMER.source})[ \\t]*)+(?:\\n|$)`)
 const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})/
+/** The language of a fence: the first word of its info string. */
+const FENCE_LANGUAGE = /^ {0,3}(?:`{3,}|~{3,})[ \t]*([^\s`~]+)/gm
 const IMPORT_LINE = /^import\s[^\n]*$/gm
 
 interface Front {
@@ -44,6 +47,11 @@ function isolateGlimmerLines(body: string): string {
     .join('\n')
 }
 
+/** The languages of the fences in a markdown file, so that the highlighter can load them. */
+export function fenceLanguages(markdown: string): string[] {
+  return [...new Set([...markdown.matchAll(FENCE_LANGUAGE)].map(match => match[1]!))]
+}
+
 /** The info string of a fence: `gts live` is the language `gts` with the flag `live`. */
 function fenceInfo(token: Tokens.Code) {
   const [lang = '', ...flags] = (token.lang ?? '').trim().split(/\s+/)
@@ -60,18 +68,21 @@ function splitFence(text: string) {
 
 /**
  * Markdown to the parts of a gts module. Code is never in the template: each code text is a
- * constant of the module, and the template shows it with `{{__jigCodeN}}`.
+ * constant of the module. The template shows inline code as text with `{{__jigCodeN}}`, and
+ * the code of a fence as highlighted HTML with `{{{__jigCodeN}}}`.
  */
 class Compiler {
   imports: string[] = []
   constants: string[] = []
   private marked: Marked
 
-  constructor() {
-    const code = (text: string) => {
-      this.constants.push(`const __jigCode${this.constants.length} = ${JSON.stringify(text)}`)
-      return `{{__jigCode${this.constants.length - 1}}}`
+  constructor(highlight: Highlight) {
+    const constant = (value: string) => {
+      this.constants.push(`const __jigCode${this.constants.length} = ${JSON.stringify(value)}`)
+      return `__jigCode${this.constants.length - 1}`
     }
+    const code = (text: string) => `{{${constant(text)}}}`
+    const html = (text: string, lang: string) => `{{{${constant(highlight(text, lang))}}}}`
     const glimmer = (level: 'block' | 'inline', rule: RegExp) => ({
       name: `glimmer-${level}`,
       level,
@@ -93,7 +104,7 @@ class Compiler {
             this.imports.push(...(token.text.match(IMPORT_LINE) ?? []))
             return ''
           }
-          const shown = `<pre><code class="language-${lang || 'text'}">${code(token.text)}</code></pre>\n`
+          const shown = `<pre><code class="language-${lang || 'text'}">${html(token.text, lang)}</code></pre>\n`
           if (!flags.has('live')) return shown
           const { imports, template } = splitFence(token.text)
           this.imports.push(...imports)
@@ -121,13 +132,16 @@ class Compiler {
 const storyImport = (html: string) =>
   /<Story[\s/>]/.test(html) ? ["import { Story } from '@jig-ts/ember'"] : []
 
-/** A `*.docs.md` page as a gts module: `title`, `order`, and the page as its default export. */
-export function docsModule(markdown: string, file: string): string {
+/**
+ * A `*.docs.md` page as a gts module: `title`, `order`, and the page as its default export.
+ * `highlight` gives the HTML of the code of each fence. Without it, the code is plain text.
+ */
+export function docsModule(markdown: string, file: string, highlight: Highlight = plain): string {
   const { data, body } = frontMatter(markdown)
   const title = typeof data['title'] === 'string' ? data['title'].trim() : ''
   if (!title)
     throw new Error(`${file} needs a title in its front matter: ---\ntitle: UI/Button\n---`)
-  const compiler = new Compiler()
+  const compiler = new Compiler(highlight)
   const html = compiler.html(compiler.lex(body))
   const order = Number(data['order'])
   return [
@@ -141,13 +155,14 @@ export function docsModule(markdown: string, file: string): string {
 /**
  * A `*.story.md` story as a gts module, the same as a `*.story.gts` file. The front matter has
  * `name`, `controls`, `actions` and `parameters`. The fence marked `story`, else the first
- * `gts` or `hbs` fence, is the template. The prose around it is the story's `docs`.
+ * `gts` or `hbs` fence, is the template. The prose around it is the story's `docs`. The Source
+ * panel shows the file: `__jigSource` as text, and `__jigSourceHtml` with its highlight.
  */
-export function storyModule(markdown: string, file: string): string {
+export function storyModule(markdown: string, file: string, highlight: Highlight = plain): string {
   const { data, body } = frontMatter(markdown)
   const name = typeof data['name'] === 'string' ? data['name'].trim() : ''
   if (!name) throw new Error(`${file} needs a name in its front matter: ---\nname: UI/Badge\n---`)
-  const compiler = new Compiler()
+  const compiler = new Compiler(highlight)
   const tokens = compiler.lex(body)
   const fences = tokens.filter((t): t is Tokens.Code => t.type === 'code')
   const fence =
@@ -183,5 +198,6 @@ export function storyModule(markdown: string, file: string): string {
     `export const template = <template>${template}</template>`,
     ...(html ? [`export const docs = <template>${html}</template>`] : []),
     `export const __jigSource = ${JSON.stringify(markdown)}`,
+    `export const __jigSourceHtml = ${JSON.stringify(highlight(markdown, 'markdown'))}`,
   ].join('\n')
 }

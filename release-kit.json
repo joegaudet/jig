@@ -1,0 +1,7 @@
+{
+  "repo": "joegaudet/jig",
+  "npm": {
+    "packages": "packages/*"
+  },
+  "pages": true
+}

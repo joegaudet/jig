@@ -4,6 +4,7 @@ import type { ComponentLike } from '@glint/template'
 import { docsGroups, storiesIn } from '@jig-ts/core'
 import type { Control, StoryModule } from '@jig-ts/core'
 import { Wrap } from './canvas/story-view.gts'
+import StorySource from './story-source.gts'
 
 /** A `*.docs.md` module, as the Vite plugin makes it. */
 interface DocsModule {
@@ -17,6 +18,25 @@ interface DocsModule {
 interface DocsEntry {
   name: string
   module: StoryModule
+}
+
+/**
+ * The colours of highlighted code, by the kind of token that the Vite plugin marks. A code
+ * block of the docs page is dark in the two themes, so these are the dark colours of the shell
+ * (`jig.css`). Each has a contrast of 4.5:1 or more on the block.
+ */
+const CODE_COLOURS = {
+  keyword: '#ff7b72',
+  constant: '#79c0ff',
+  string: '#a5d6ff',
+  'string-expression': '#7ee787',
+  function: '#d2a8ff',
+  parameter: '#ffa657',
+  comment: '#8b949e',
+  link: '#79c0ff',
+  inserted: '#7ee787',
+  deleted: '#ffa198',
+  changed: '#ffa657',
 }
 
 /** The docs page styles. They are scoped to the page: the stories in it keep the app styles. */
@@ -40,6 +60,11 @@ const DOCS_CSS = `
 [data-jig-docs] code { padding: 0.125em 0.375em; font: 0.85em/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--jd-fg); background: var(--jd-code); border-radius: 5px; }
 [data-jig-docs] pre { overflow: auto; margin: 0 0 1rem; padding: 1rem 1.25rem; font-size: 0.875rem; line-height: 1.6; color: #e2e8f0; background: #0b0b14; border: 1px solid #1e293b; border-radius: 10px; }
 [data-jig-docs] pre code { padding: 0; font-size: inherit; background: none; color: inherit; }
+[data-jig-docs] pre { ${Object.entries(CODE_COLOURS).map(([kind, colour]) => `--jig-code-${kind}: ${colour};`).join(' ')} }
+${Object.keys(CODE_COLOURS).map(kind => `[data-jig-docs] .jig-code-${kind} { color: var(--jig-code-${kind}); }`).join('\n')}
+[data-jig-docs] .jig-code-italic { font-style: italic; }
+[data-jig-docs] .jig-code-bold { font-weight: 600; }
+[data-jig-docs] .jig-code-underline { text-decoration: underline; }
 [data-jig-docs] table { width: 100%; margin: 1.25rem 0; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; line-height: 1.5; border: 1px solid var(--jd-border); border-radius: 10px; overflow: hidden; }
 [data-jig-docs] caption { padding: 0 0 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; color: var(--jd-muted); }
 [data-jig-docs] th, [data-jig-docs] td { padding: 0.625rem 0.875rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--jd-border); }
@@ -182,7 +207,7 @@ const DocsPage: TOC<{ Args: { group: string; prose: unknown; stories: DocsEntry[
           {{#if entry.module.__jigSource}}
             <details>
               <summary>Source</summary>
-              <pre><code>{{entry.module.__jigSource}}</code></pre>
+              <StorySource @module={{entry.module}} />
             </details>
           {{/if}}
         </section>
