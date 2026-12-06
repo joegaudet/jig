@@ -48,6 +48,83 @@ Site and guide: **https://joegaudet.com/jig/**
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## With or without Veneer
+
+[Veneer](https://joegaudet.com/veneer/), a distribution of Ember, is not released yet, and no
+Veneer package is on npm. Jig does not need Veneer. It works the same in a stock Ember app, and
+it does not depend on Veneer.
+
+Veneer adds array and object literals to templates. A story can use them for the arguments of a
+component.
+
+Without Veneer (stock Ember):
+
+```gts
+import { array, hash } from '@ember/helper'
+import { createStoryProps } from '@jig-ts/ember'
+import UserList from 'my-app/components/user-list'
+
+export const story = {
+  name: 'UI/User list',
+  props: createStoryProps({
+    name: { type: 'string', label: 'Name', defaultValue: 'Ada' },
+  }),
+}
+
+export const template = <template>
+  <UserList
+    @users={{array (hash name=story.props.name role="admin") (hash name="Grace" role="user")}}
+  />
+</template>
+```
+
+With Veneer:
+
+<!-- prettier-ignore -->
+```gts
+import { createStoryProps } from '@jig-ts/ember'
+import UserList from 'my-app/components/user-list'
+
+export const story = {
+  name: 'UI/User list',
+  props: createStoryProps({
+    name: { type: 'string', label: 'Name', defaultValue: 'Ada' },
+  }),
+}
+
+export const template = <template>
+  <UserList
+    @users={{[
+      { name: story.props.name, role: "admin" },
+      { name: "Grace", role: "user" },
+    ]}}
+  />
+</template>
+```
+
+Jig loads each story through the Vite config of the app. Put `veneerLiterals()` from
+`@veneer-ts/compiler/vite` after `jig()`, and the plugin changes each `*.story.gts` file:
+
+```js
+// vite.config.mjs
+import { veneerLiterals } from '@veneer-ts/compiler/vite'
+
+export default defineConfig({
+  plugins: [
+    jig(),
+    veneerLiterals(),
+    classicEmberSupport(),
+    ember(),
+    babel({ babelHelpers: 'runtime', extensions }),
+  ],
+})
+```
+
+A manual check used this order, the static build (`JIG_BUILD=1 vite build`) and a test story.
+The story rendered, a control changed a value in the literal, and the Source panel showed the
+literal as written. The dev server, `*.story.md` stories and `@jig-ts/test` are not tested with
+Veneer. Glint, Prettier and ember-template-lint do not know the literal syntax yet.
+
 ## License
 
 MIT
