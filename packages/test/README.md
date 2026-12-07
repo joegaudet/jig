@@ -1,6 +1,6 @@
 # @jig-ts/test
 
-[Jig](https://joegaudet.com/jig/) stories as tests. Each story becomes one QUnit test in the
+[Jig](https://ember-workbench.dev/jig/) stories as tests. Each story becomes one QUnit test in the
 app's own test run: it renders, runs its play function, and fails on an error or on a
 request that the story did not mock.
 

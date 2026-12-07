@@ -1,6 +1,6 @@
 # @jig-ts/showcase
 
-A [Jig](https://joegaudet.com/jig/) story that plays itself, in any web page: a landing page,
+A [Jig](https://ember-workbench.dev/jig/) story that plays itself, in any web page: a landing page,
 a blog post, a design review. The story's play function runs in a loop, at a pace that a
 person can follow, with a caption for each step and a cursor. With reduced motion, it plays
 once.
