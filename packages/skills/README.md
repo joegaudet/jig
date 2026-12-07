@@ -1,6 +1,6 @@
 # @jig-ts/skills
 
-Installs the [Jig](https://joegaudet.com/jig/) story-authoring skill for coding agents.
+Installs the [Jig](https://ember-workbench.dev/jig/) story-authoring skill for coding agents.
 
 ```bash
 npm i -D @jig-ts/skills && npx jig-skills

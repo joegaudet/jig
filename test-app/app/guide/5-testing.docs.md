@@ -35,4 +35,4 @@ between operating systems.
 ## The showcase
 
 `<jig-showcase>` from `@jig-ts/showcase` puts a story that plays itself in any page, as on
-the [Jig home page](https://joegaudet.com/jig/).
+the [Jig home page](https://ember-workbench.dev/jig/).

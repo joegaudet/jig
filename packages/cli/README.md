@@ -1,6 +1,6 @@
 # @jig-ts/cli
 
-Adds [Jig](https://joegaudet.com/jig/) to an Ember app on Embroider and Vite.
+Adds [Jig](https://ember-workbench.dev/jig/) to an Ember app on Embroider and Vite.
 
 ```bash
 npx @jig-ts/cli init
