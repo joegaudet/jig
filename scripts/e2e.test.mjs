@@ -1,7 +1,7 @@
 // The real thing, end to end: the static build of test-app's stories, served from a
 // sub-folder by a plain file server, in a real browser. Run `pnpm test:e2e`.
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -513,4 +513,24 @@ test('the guide opens on its first page, and lists its pages in order', async ()
     'Guide/Mock the backend with harnessed',
   ])
   await page.close()
+})
+
+test('the landing page: Ctrl+K (⌘K) opens the Scribe palette, and a hit goes to its heading', async () => {
+  const site = resolve(import.meta.dirname, '../docs/site')
+  const { indexOf } = await import('./scribe-palette/index.mjs')
+  writeFileSync(resolve(site, 'search-index.json'), JSON.stringify(indexOf()))
+  const landing = await serve(site, '/jig/')
+  page = await newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(landing.url)
+  await page.getByRole('button', { name: 'Search' }).waitFor()
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('combobox', { name: 'Search the guide' }).waitFor()
+  await page.keyboard.type('qunit')
+  await page.getByRole('option', { name: /Stories run as QUnit tests/ }).click()
+  await page.waitForURL(/#testing$/)
+  assert.deepEqual(errors, [])
+  await page.close()
+  landing.server.close()
 })
