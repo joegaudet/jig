@@ -28,6 +28,11 @@ html:root
   font-variant-ligatures: none;
 }
 
+/* The browser gives <code> its own monospace font, so the code of the Source panel needs this. */
+html:root .jig-root :is(code, pre) {
+  font-family: var(--jig-mono);
+}
+
 /* A docs page is light in both themes, so its code blocks use the light half of the pair. */
 html [data-jig-docs] {
   max-width: 46rem;
