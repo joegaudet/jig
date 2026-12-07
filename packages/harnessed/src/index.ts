@@ -8,8 +8,13 @@ export {
 } from './plugin.js'
 export { stepLabel, withSteps, type StepRunner } from './steps.js'
 export {
+  A11yPanelHarness,
   ActionsLogHarness,
   ControlsHarness,
+  DocsPageHarness,
+  DocsTableHarness,
   InteractionsHarness,
   JigHarness,
+  MachinesPanelHarness,
+  SourcePanelHarness,
 } from './shell-harnesses.js'

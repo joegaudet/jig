@@ -5,6 +5,8 @@
 - A story names its `harness`, and its `play` function drives the component through it. Each
   harness call is a step in the Interactions panel.
 - `JigHarness` drives the Jig shell: select a story, set a control, read the actions log.
+  Its panels have harnesses too (`jig.a11y`, `jig.machines`, `jig.source`), and
+  `DocsPageHarness` reads a docs page.
 
 ```ts
 // jig/main.ts
