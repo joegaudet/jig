@@ -1,7 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { checkA11y, highlight } from '@jig-ts/ember'
+import { ParagraphHarness } from 'test-app/harnesses/story-view.harness'
 
 module('Integration | checkA11y', function (hooks) {
   setupRenderingTest(hooks)
@@ -15,10 +17,11 @@ module('Integration | checkA11y', function (hooks) {
         </div>
       </template>,
     )
-    const violations = await checkA11y(document.querySelector('[data-testid="root"]') as HTMLElement)
+    const violations = await checkA11y(getRootElement() as HTMLElement)
     const rule = violations.find(v => v.id === 'button-name')
     assert.ok(rule, 'button-name is reported')
     assert.strictEqual(rule?.targets.length, 1)
+    // A target is a CSS selector: the test checks that it finds the element.
     assert.strictEqual(document.querySelector(rule!.targets[0]!)?.getAttribute('data-testid'), 'nameless')
     assert.true(rule!.helpUrl.startsWith('https://'))
   })
@@ -33,7 +36,7 @@ module('Integration | checkA11y', function (hooks) {
       </template>,
     )
     const known = [{ rule: 'button-name', selector: '.upstream', reason: 'Upstream draws it so.' }]
-    const violations = await checkA11y(document.querySelector('[data-testid="root"]') as HTMLElement, known)
+    const violations = await checkA11y(getRootElement() as HTMLElement, known)
     const rules = violations.filter(v => v.id === 'button-name')
     const open = rules.find(v => !v.known)
     const kept = rules.find(v => v.known)
@@ -45,20 +48,22 @@ module('Integration | checkA11y', function (hooks) {
 
   test('an element with no problems gives an empty list', async function (assert) {
     await render(<template><div data-testid="ok"><button type="button">Save</button></div></template>)
-    const violations = await checkA11y(document.querySelector('[data-testid="ok"]') as HTMLElement)
+    const violations = await checkA11y(getRootElement() as HTMLElement)
     assert.deepEqual(violations.map(v => v.id), [])
   })
 
   test('highlight marks the elements of a selector, and null removes the mark', async function (assert) {
     await render(<template><p data-testid="a">A</p><p data-testid="b">B</p></template>)
+    const paragraphs = new ParagraphHarness(ember())
+    const marks = () => paragraphs.map(paragraph => paragraph.isMarked())
     highlight(document, '[data-testid="a"]')
-    assert.dom('[data-testid="a"]').hasAttribute('data-jig-highlight')
+    await marks().should.eql([true, false])
     highlight(document, '[data-testid="b"]')
-    assert.dom('[data-testid="a"]').doesNotHaveAttribute('data-jig-highlight')
-    assert.dom('[data-testid="b"]').hasAttribute('data-jig-highlight')
+    await marks().should.eql([false, true])
     highlight(document, null)
-    assert.dom('[data-jig-highlight]').doesNotExist()
+    await marks().should.eql([false, false])
+    // A bad selector marks nothing.
     highlight(document, '((not a selector')
-    assert.dom('[data-jig-highlight]').doesNotExist('a bad selector marks nothing')
+    await marks().should.eql([false, false])
   })
 })

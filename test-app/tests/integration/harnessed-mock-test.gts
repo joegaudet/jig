@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, render, settled, waitUntil } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, installNetworkGuard, Stage } from '@jig-ts/core'
 import type { CanvasMessage, NetworkRequest, StoryModule } from '@jig-ts/core'
@@ -11,6 +12,7 @@ import type { MockPlayContext } from '@jig-ts/harnessed/mock'
 import { ScopedHarness } from '@harnessed-ts/core'
 import { msw } from '@jig-ts/msw'
 import NameList from 'test-app/components/name-list'
+import { NameListHarness } from 'test-app/components/name-list.harness'
 
 const people = http.get('/api/things', () => json([{ name: 'Ada' }, { name: 'Grace' }]))
 const list = <template><NameList @url="/api/things" /></template>
@@ -80,23 +82,25 @@ module('Integration | harnessed mocks', function (hooks) {
         m =>
           (m.matches(Stage.Ready) && !m.shouldPlay) || m.matches(Stage.Played) || m.matches(Stage.Failed),
       )
+    const names = new NameListHarness(ember())
     const show = async (name: string, args = {}) => {
       runner.show(name, args)
       await finished()
-      await waitUntil(() => find('[data-testid="list-status"]')?.textContent !== 'loading')
+      // The `should` reads again until the mock answers.
+      await names.status.should.not.equal('loading')
       await settled()
     }
     const requests = () =>
       reports.flatMap(r => (r.type === 'request' ? [r.request] : [])) as NetworkRequest[]
-    return { runner, show, finished, requests, reports }
+    return { runner, show, finished, requests, reports, names }
   }
 
   test('a story whose mock answers: the component gets the data, the panel gets the request', async function (assert) {
-    const { runner, show, requests } = await stage(this.owner)
+    const { runner, show, requests, names } = await stage(this.owner)
     await show('Mock/Answered')
     assert.false(runner.failed)
-    assert.dom('[data-testid="list-status"]').hasText('loaded')
-    assert.dom('[data-testid="names"]').hasText('AdaGrace')
+    await names.status.should.equal('loaded')
+    await names.names.should.eql(['Ada', 'Grace'])
     assert.deepEqual(
       requests().map(({ method, url, status, handler }) => ({ method, url, status, handler })),
       [{ method: 'GET', url: '/api/things', status: 200, handler: 'GET /api/things' }],
@@ -120,12 +124,10 @@ module('Integration | harnessed mocks', function (hooks) {
   })
 
   test('a request that no handler answers is blocked and reported, with no guard', async function (assert) {
-    const { runner, show, reports, requests } = await stage(this.owner)
+    const { runner, show, reports, requests, names } = await stage(this.owner)
     await show('Mock/Unhandled')
-    assert.true(
-      find('[data-testid="list-status"]')?.textContent?.startsWith('failed:'),
-      'the request fails at the network level',
-    )
+    // The request fails at the network level.
+    await names.status.should.match(/^failed:/)
     assert.deepEqual(
       reports.flatMap(r => (r.type === 'blocked' ? [`${r.method} ${new URL(r.url).pathname}`] : [])),
       ['GET /api/other'],
@@ -145,18 +147,16 @@ module('Integration | harnessed mocks', function (hooks) {
   })
 
   test('a scenario change installs the other handlers and renders the story again', async function (assert) {
-    const { runner, show } = await stage(this.owner)
+    const { runner, show, names } = await stage(this.owner)
     await show('Mock/Scenarios')
-    assert.dom('[data-testid="names"]').hasText('AdaGrace')
+    await names.names.should.eql(['Ada', 'Grace'])
     const run = runner.run
     runner.setArgs({ [SCENARIO_CONTROL]: 'empty' })
     await waitUntil(() => runner.run > run && runner.stage.matches(Stage.Ready))
-    await waitUntil(() => find('[data-testid="list-status"]')?.textContent !== 'loading')
-    assert.dom('[data-testid="list-status"]').hasText('loaded')
-    assert.dom('[data-testid="names"] li').doesNotExist()
+    await names.status.should.equal('loaded')
+    await names.names.should.eql([])
     runner.setArgs({ [SCENARIO_CONTROL]: 'error' })
-    await waitUntil(() => find('[data-testid="list-status"]')?.textContent === 'failed: 500')
-    assert.dom('[data-testid="list-status"]').hasText('failed: 500')
+    await names.status.should.equal('failed: 500')
     await runner.clear()
     runner.machine.stop()
   })
@@ -175,21 +175,21 @@ module('Integration | harnessed mocks', function (hooks) {
   })
 
   test('a harness with `get mocks()` gives its backend to the story', async function (assert) {
-    const { runner, show } = await stage(this.owner)
+    const { runner, show, names } = await stage(this.owner)
     await show('Mock/Harness')
-    assert.dom('[data-testid="names"]').hasText('From the harness')
+    await names.names.should.eql(['From the harness'])
     await runner.clear()
     runner.machine.stop()
   })
 
   test('mocks for every story come from the runner options, and a story can override them', async function (assert) {
-    const { runner, show } = await stage(this.owner, [
+    const { runner, show, names } = await stage(this.owner, [
       http.get('/api/things', () => json([{ name: 'Global' }])),
     ])
     await show('Mock/Global')
-    assert.dom('[data-testid="names"]').hasText('Global')
+    await names.names.should.eql(['Global'])
     await show('Mock/Answered')
-    assert.dom('[data-testid="names"]').hasText('AdaGrace')
+    await names.names.should.eql(['Ada', 'Grace'])
     await runner.clear()
     runner.machine.stop()
   })

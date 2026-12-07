@@ -1,22 +1,14 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import {
-  click,
-  fillIn,
-  find,
-  findAll,
-  render,
-  settled,
-  triggerKeyEvent,
-  waitUntil,
-} from '@ember/test-helpers'
+import { find, render, settled, waitUntil } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import Application from 'test-app/app'
 import config from 'test-app/config/environment'
 import { buildRegistry, Shell } from '@jig-ts/core'
 import type { CanvasMessage, ShellMessage, StoryModule } from '@jig-ts/core'
 import { ShellController, type JigOptions } from '@jig-ts/ember'
 import { ShellView, builtInPlugins } from '@jig-ts/ember/shell'
-import { harnessed } from '@jig-ts/harnessed'
+import { harnessed, JigHarness } from '@jig-ts/harnessed'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -26,6 +18,7 @@ module('Integration | Shell', function (hooks) {
   setupRenderingTest(hooks)
 
   let jig: ShellController
+  let shell: JigHarness
   let posted: ShellMessage[]
 
   // The handshake timeout is a test waiter: without this, each render waits for it.
@@ -50,7 +43,7 @@ module('Integration | Shell', function (hooks) {
     if (event.data?.jig === 1) posted.push(event.data.message as ShellMessage)
   }
 
-  /** A message as the canvas sends it. */
+  /** A message as the canvas sends it. The iframe is plumbing: the message must come from its window. */
   async function fromCanvas(message: CanvasMessage) {
     const frame = find('iframe') as HTMLIFrameElement
     window.dispatchEvent(
@@ -76,6 +69,7 @@ module('Integration | Shell', function (hooks) {
     )
     await render(<template><ShellView @jig={{jig}} /></template>)
     await fromCanvas({ type: 'ready' })
+    shell = new JigHarness(ember())
   }
 
   /**
@@ -91,7 +85,7 @@ module('Integration | Shell', function (hooks) {
 
   async function select(name: string) {
     listen()
-    await click(`[data-jig-story-link="${name}"]`)
+    await shell.selectStory(name)
     // The link changes the hash; the shell follows the URL.
     window.dispatchEvent(new HashChangeEvent('hashchange'))
     await settled()
@@ -99,23 +93,23 @@ module('Integration | Shell', function (hooks) {
 
   test('it lists the stories as a tree and filters them', async function (assert) {
     await open()
-    assert.dom('.jig-sidebar__title').hasText('Test Jig')
-    assert.dom('[data-jig-story-link]').exists({ count: registry.names.length })
-    assert.dom('.jig-tree__folder').exists()
-    await fillIn('[data-jig-sidebar] input[type="search"]', 'greeting signed')
-    assert.dom('[data-jig-story-link]').exists({ count: 2 })
-    await fillIn('[data-jig-sidebar] input[type="search"]', 'zzz')
-    assert.dom('.jig-empty').includesText('No stories match “zzz”.')
+    await shell.title.should.equal('Test Jig')
+    await shell.listedStories.should.have.length(registry.names.length)
+    await shell.folderCount.should.be.above(0)
+    await shell.filterStories('greeting signed')
+    await shell.listedStories.should.have.length(2)
+    await shell.filterStories('zzz')
+    await shell.sidebarText.should.include('No stories match “zzz”.')
   })
 
   test('a selected story goes to the canvas, and the URL names it', async function (assert) {
     await open()
-    assert.dom('.jig-welcome').exists()
+    await shell.showsWelcome.should.be.true()
     await select('UI/Button')
-    assert.dom('[data-jig-story-link="UI/Button"]').hasAttribute('aria-current', 'page')
-    assert.dom('.jig-toolbar__name').hasText('UI/Button')
+    await shell.isCurrent('UI/Button').should.be.true()
+    await shell.selectedStory.should.equal('UI/Button')
     assert.strictEqual(location.hash, '#/story/UI/Button')
-    assert.dom('.jig-welcome').doesNotExist()
+    await shell.showsWelcome.should.be.false()
     await waitUntil(() => posted.some(message => message.type === 'select'))
     assert.deepEqual(last(), {
       type: 'select',
@@ -128,20 +122,22 @@ module('Integration | Shell', function (hooks) {
   test('the phase badge follows the canvas, and a failure shows', async function (assert) {
     await open()
     await select('UI/Button')
-    assert.dom('[data-jig-phase-badge]').hasText('Loading')
+    await shell.phase.should.equal('Loading')
     await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'rendering' })
     await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'ready' })
-    assert.dom('[data-jig-phase-badge]').hasText('Ready')
+    await shell.phase.should.equal('Ready')
     await fromCanvas({ type: 'failed', story: 'UI/Button', message: 'x is not defined' })
-    assert.dom('[data-jig-phase-badge]').hasText('Failed')
-    assert.dom('[data-jig-story-error]').includesText('x is not defined')
+    await shell.phase.should.equal('Failed')
+    await shell.storyError.should.include('x is not defined')
   })
 
   test('the Controls panel edits args through Formwright fields', async function (assert) {
     await open()
     await select('UI/Button')
-    assert.dom('[data-jig-controls] input, [data-jig-controls] select').exists({ count: 3 })
-    await fillIn('[data-jig-controls] input[type="text"]', 'Go')
+    await shell.controls.shownValue('Label').should.equal('Save')
+    await shell.controls.shownValue('Size').should.equal('md')
+    await shell.controls.shownValue('Disabled').should.equal('false')
+    await shell.controls.set('Label', 'Go')
     assert.strictEqual(jig.machine.args['label'], 'Go')
     await waitUntil(() => posted.some(message => message.type === 'args'))
     assert.deepEqual(last(), {
@@ -150,77 +146,78 @@ module('Integration | Shell', function (hooks) {
     })
     assert.true(decodeURIComponent(location.hash).endsWith('?args={"label":"Go"}'))
 
-    await click('[data-jig-controls] input[type="checkbox"]')
+    await shell.controls.set('Disabled', true)
     assert.true(jig.machine.args['disabled'])
-    await fillIn('[data-jig-controls] select', 'lg')
+    await shell.controls.choose('Size', 'lg')
     assert.strictEqual(jig.machine.args['size'], 'lg')
 
-    await click('[data-jig-controls] .jig-button')
+    await shell.controls.reset()
     assert.deepEqual(jig.machine.args, { label: 'Save', size: 'md', disabled: false })
-    assert.dom('[data-jig-controls] input[type="text"]').hasValue('Save')
+    await shell.controls.shownValue('Label').should.equal('Save')
     assert.strictEqual(location.hash, '#/story/UI/Button')
   })
 
   test('a story without controls says so', async function (assert) {
     await open()
     await select('UI/Link')
-    assert.dom('.jig-tabs__panel .jig-empty').hasText('This story has no controls.')
+    await shell.panelText.should.equal('This story has no controls.')
   })
 
   test('the Actions panel shows the log, with a count on its tab', async function (assert) {
     await open()
     await select('UI/Counter')
-    await click('#jig-tab-actions')
-    assert.dom('.jig-tabs__panel .jig-empty').exists()
+    await shell.openPanel('Actions')
+    await shell.panelText.should.equal('No actions yet. Use the component.')
     await fromCanvas({ type: 'action', entry: { name: 'onChange', message: 'count is 1', time: 0 } })
     await fromCanvas({ type: 'action', entry: { name: 'onChange', message: 'count is 2', time: 1 } })
-    assert.dom('#jig-tab-actions .jig-badge').hasText('2')
-    assert.dom('.jig-log__entry').exists({ count: 2 })
-    assert.dom('.jig-log__entry:last-child').includesText('count is 2')
-    await click('[data-jig-actions] .jig-button')
-    assert.dom('.jig-log__entry').doesNotExist()
+    await shell.badge('Actions').should.equal('2')
+    await shell.actions.entries.should.eql(['onChange: count is 1', 'onChange: count is 2'])
+    await shell.actions.clear()
+    await shell.actions.entries.should.eql([])
   })
 
   test('the tabs follow the ARIA pattern, and the panels collapse', async function (assert) {
     await open()
-    assert.dom('#jig-tab-controls').hasAttribute('aria-selected', 'true').hasAttribute('tabindex', '0')
-    assert.dom('#jig-tab-actions').hasAttribute('aria-selected', 'false').hasAttribute('tabindex', '-1')
-    await triggerKeyEvent('[role="tablist"]', 'keydown', 'ArrowRight')
-    assert.dom('#jig-tab-actions').hasAttribute('aria-selected', 'true').isFocused()
-    assert.dom('[role="tabpanel"]').hasAttribute('aria-labelledby', 'jig-tab-actions')
+    await shell.tabState('Controls').should.eql({ selected: true, tabbable: true })
+    await shell.tabState('Actions').should.eql({ selected: false, tabbable: false })
+    await shell.pressOnTab('Controls', 'ArrowRight')
+    await shell.tabState('Actions').should.eql({ selected: true, tabbable: true })
+    // The focus moves with the selection. No harness reads the focus, so the DOM does.
+    assert.dom('#jig-tab-actions').isFocused()
+    await shell.panelLabelledBy.should.equal('jig-tab-actions')
 
-    await click('.jig-tabs__toggle')
-    assert.dom('[role="tabpanel"]').doesNotExist()
-    assert.dom('.jig-tabs__toggle').hasAttribute('aria-expanded', 'false')
-    assert.dom('[role="separator"]').doesNotExist()
-    await click('#jig-tab-controls')
-    assert.dom('[role="tabpanel"]').exists('a tab opens the panels again')
+    await shell.togglePanels()
+    await shell.panel.should.be.absent()
+    await shell.panelsShown.should.be.false()
+    await shell.resizeHandle.should.be.absent()
+    // A tab opens the panels again.
+    await shell.openPanel('Controls')
+    await shell.panel.should.not.be.absent()
   })
 
   test('the arrow keys move through the sidebar', async function (assert) {
     await open()
-    await triggerKeyEvent(document.body, 'keydown', 'ArrowDown')
+    await shell.pressKey('ArrowDown')
     assert.strictEqual(jig.machine.selected, registry.names[0])
-    await triggerKeyEvent(document.body, 'keydown', 'ArrowDown')
+    await shell.pressKey('ArrowDown')
     assert.strictEqual(jig.machine.selected, registry.names[1])
-    await triggerKeyEvent(document.body, 'keydown', 'ArrowUp')
+    await shell.pressKey('ArrowUp')
     assert.strictEqual(jig.machine.selected, registry.names[0])
   })
 
   test('the / key moves the focus to the filter field', async function (assert) {
     await open()
-    const filter = '[data-jig-sidebar] input[type="search"]'
-    assert.dom(filter).hasAttribute('aria-keyshortcuts', '/')
-    const slash = () => new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+    await shell.filterShortcut.should.equal('/')
 
-    const event = slash()
-    document.body.dispatchEvent(event)
-    assert.dom(filter).isFocused()
-    assert.true(event.defaultPrevented, 'the / is not typed into the field')
+    await shell.pressKey('/')
+    // No harness reads the focus, so the DOM does.
+    assert.dom('[data-jig-sidebar] input[type="search"]').isFocused()
+    // The / is not typed into the field.
+    await shell.filterText.should.equal('')
 
-    const typed = slash()
-    find(filter)!.dispatchEvent(typed)
-    assert.false(typed.defaultPrevented, 'in a field, / is a character')
+    // In a field, / is a character.
+    await shell.pressInFilter('/')
+    await shell.filterText.should.equal('/')
   })
 
   test('it opens the story and args of a link', async function (assert) {
@@ -228,34 +225,34 @@ module('Integration | Shell', function (hooks) {
     await open()
     assert.strictEqual(jig.machine.selected, 'UI/Counter')
     assert.deepEqual(jig.machine.args, { step: 4 })
-    assert.dom('[data-jig-controls] input[type="number"]').hasValue('4')
+    await shell.controls.shownValue('Step').should.equal('4')
   })
 
   test('it lists the requests that the canvas blocked', async function (assert) {
     await open()
     await select('Examples/Blocked request')
     await fromCanvas({ type: 'blocked', method: 'GET', url: '/api/things' })
-    assert.dom('.jig-alert--warn').includesText('GET /api/things')
+    await shell.mainText.should.include('Requests that Jig blocked (1) GET /api/things')
   })
 
   test('the viewport tool sizes the canvas, and a story can ask for one', async function (assert) {
     await open()
     await select('UI/Button')
-    assert.dom('.jig-stage').doesNotHaveClass('jig-stage--sized')
-    await fillIn('[data-jig-tool="viewport"] select', 'phone')
-    assert.dom('iframe').hasStyle({ width: '390px', height: '844px' })
+    await shell.canvasSize.should.equal('')
+    await shell.useTool('Canvas size', 'phone')
+    await shell.canvasSize.should.equal('390x844')
     assert.strictEqual(jig.machine.globals.viewport, 'phone')
-    await fillIn('[data-jig-tool="viewport"] select', '')
-    assert.dom('.jig-stage').doesNotHaveClass('jig-stage--sized')
+    await shell.useTool('Canvas size', '')
+    await shell.canvasSize.should.equal('')
   })
 
   test('the theme, background and grid tools send globals to the canvas', async function (assert) {
     await open()
     await select('UI/Button')
-    await fillIn('[data-jig-tool="theme"] select', 'dark')
-    await fillIn('[data-jig-tool="background"] select', 'gray')
-    await click('[data-jig-tool="grid"] button')
-    assert.dom('[data-jig-tool="grid"] button').hasAttribute('aria-pressed', 'true')
+    await shell.useTool('App theme', 'dark')
+    await shell.useTool('Canvas background', 'gray')
+    await shell.toggleTool('Grid')
+    await shell.isToolOn('Grid').should.be.true()
     await waitUntil(() => posted.some(message => message.type === 'globals' && message.globals.grid))
     const sent = last()
     assert.strictEqual(sent.type === 'globals' && sent.globals.theme, 'dark')
@@ -264,13 +261,13 @@ module('Integration | Shell', function (hooks) {
 
   test('the shell theme is light, dark or the system one, and the browser remembers it', async function (assert) {
     await open()
-    assert.dom('[data-jig-shell]').doesNotHaveAttribute('data-jig-theme')
-    await fillIn('[data-jig-tool="shell-theme"] select', 'dark')
-    assert.dom('[data-jig-shell]').hasAttribute('data-jig-theme', 'dark')
+    await shell.shellTheme.should.be.null()
+    await shell.useTool('Jig theme', 'dark')
+    await shell.shellTheme.should.equal('dark')
     jig.destroy()
     await open()
-    assert.dom('[data-jig-shell]').hasAttribute('data-jig-theme', 'dark')
-    assert.dom('[data-jig-tool="shell-theme"] select').hasValue('dark')
+    await shell.shellTheme.should.equal('dark')
+    await shell.toolValue('Jig theme').should.equal('dark')
   })
 
   test('an app can set its own viewports, and translate the shell', async function (assert) {
@@ -278,34 +275,38 @@ module('Integration | Shell', function (hooks) {
       viewports: [{ id: 'watch', name: 'Watch', width: 200, height: 240 }],
       messages: { 'sidebar.filter': 'Histoires', 'tool.viewport': 'Taille' },
     })
-    assert.dom('[data-jig-sidebar] input[type="search"]').hasAttribute('placeholder', 'Histoires')
-    assert.dom('[data-jig-tool="viewport"] select').hasAria('label', 'Taille')
-    assert.dom('[data-jig-tool="viewport"] option').exists({ count: 2 })
-    await fillIn('[data-jig-tool="viewport"] select', 'watch')
-    assert.dom('iframe').hasStyle({ width: '200px' })
+    await shell.filterPlaceholder.should.equal('Histoires')
+    // The label of the viewport tool is the translated one.
+    await shell.useTool('Taille', 'watch')
+    await shell.canvasSize.should.equal('200x240')
+    // The app's viewports replace the built-in ones.
+    await shell.useTool('Taille', 'phone').then(
+      () => assert.ok(false, 'phone is not a viewport now'),
+      () => assert.ok(true, 'phone is not a viewport now'),
+    )
   })
 
   test('the Interactions panel shows the steps, and runs the play function again', async function (assert) {
     await open()
     await select('UI/Counter/Adds twice')
-    await click('#jig-tab-interactions')
-    assert.dom('.jig-tabs__panel .jig-empty').exists()
+    await shell.openPanel('Interactions')
+    await shell.panelText.should.equal('This story has no play function, or it has no steps yet.')
     await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'ready' })
     await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'playing' })
     await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'pending' } })
-    assert.dom('[data-jig-step="pending"]').includesText('In progress')
+    await shell.panelText.should.include('In progress')
     await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'passed' } })
     await fromCanvas({
       type: 'step',
       step: { id: 2, label: 'the count', status: 'failed', error: 'expected 5, saw 1' },
     })
-    assert.dom('[data-jig-step]').exists({ count: 2 })
-    assert.dom('[data-jig-step="failed"]').includesText('expected 5, saw 1')
-    assert.dom('#jig-tab-interactions .jig-badge').hasText('2')
+    await shell.interactions.steps.should.eql(['passed: counter.add(2)', 'failed: the count'])
+    await shell.panelText.should.include('expected 5, saw 1')
+    await shell.badge('Interactions').should.equal('2')
     await fromCanvas({ type: 'phase', story: 'UI/Counter/Adds twice', phase: 'played' })
     listen()
-    await click('[data-jig-interactions] .jig-button')
-    assert.dom('[data-jig-step]').doesNotExist()
+    await shell.interactions.replay()
+    await shell.interactions.steps.should.eql([])
     await waitUntil(() => posted.some(message => message.type === 'play'))
     assert.ok(true, 'the shell asked the canvas to play')
   })
@@ -313,13 +314,15 @@ module('Integration | Shell', function (hooks) {
   test('a harness with states adds a control for them', async function (assert) {
     await open({ plugins: [harnessed()] })
     await select('UI/Disclosure')
-    assert.dom('[data-jig-controls] select').exists({ count: 1 })
-    assert.dom('[data-jig-controls] select option[value="open"]').exists()
-    assert.dom('[data-jig-controls] select option[value="closed"]').exists()
-    await fillIn('[data-jig-controls] select', 'open')
+    await shell.controls.choose('Harness state', 'closed')
+    assert.strictEqual(jig.machine.args['harnessState'], 'closed')
+    await shell.controls.choose('Harness state', 'open')
     assert.strictEqual(jig.machine.args['harnessState'], 'open')
     await select('UI/Button')
-    assert.dom('[data-jig-controls] select option[value="open"]').doesNotExist()
+    await shell.controls.shownValue('Harness state').then(
+      () => assert.ok(false, 'a story without a harness has no state control'),
+      () => assert.ok(true, 'a story without a harness has no state control'),
+    )
   })
 
   test('the A11y panel lists the problems, and marks one in the canvas', async function (assert) {
@@ -327,8 +330,8 @@ module('Integration | Shell', function (hooks) {
     await select('Examples/Accessibility problem')
     await fromCanvas({ type: 'phase', story: 'Examples/Accessibility problem', phase: 'ready' })
     await waitUntil(() => posted.some(message => message.type === 'a11y'))
-    await click('#jig-tab-a11y')
-    assert.dom('.jig-tabs__panel').includesText('Checking')
+    await shell.openPanel('Accessibility')
+    await shell.panelText.should.include('Checking')
     await fromCanvas({
       type: 'a11y:done',
       violations: [
@@ -341,11 +344,12 @@ module('Integration | Shell', function (hooks) {
         },
       ],
     })
-    assert.dom('#jig-tab-a11y .jig-badge').hasText('1')
-    assert.dom('[data-jig-violation]').exists({ count: 1 })
-    assert.dom('[data-jig-violation]').includesText('critical').includesText('Buttons must have')
-    assert.dom('[data-jig-violation] a').hasAttribute('href', /button-name/)
-    await click('[data-jig-violation] [data-jig-target]')
+    await shell.badge('Accessibility').should.equal('1')
+    await shell.a11y.rules.should.eql(['button-name'])
+    await shell.a11y.text.should.include('critical')
+    await shell.a11y.text.should.include('Buttons must have')
+    await shell.a11y.helpUrls.should.eql(['https://dequeuniversity.com/rules/axe/4.10/button-name'])
+    await shell.a11y.markTarget('[data-testid="nameless"]')
     await waitUntil(() => posted.some(message => message.type === 'highlight' && message.selector))
     assert.deepEqual(last(), { type: 'highlight', selector: '[data-testid="nameless"]' })
 
@@ -353,42 +357,41 @@ module('Integration | Shell', function (hooks) {
     await select('UI/Button')
     await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'ready' })
     await fromCanvas({ type: 'a11y:done', violations: [] })
-    assert.dom('.jig-tabs__panel').includesText('No problems')
+    await shell.panelText.should.include('No problems')
   })
 
   test('the A11y panel says when the check failed, and a story can turn it off', async function (assert) {
     await open()
     await select('UI/Button')
     await fromCanvas({ type: 'phase', story: 'UI/Button', phase: 'ready' })
-    await click('#jig-tab-a11y')
+    await shell.openPanel('Accessibility')
     await fromCanvas({ type: 'a11y:failed', message: 'axe is not there' })
-    assert.dom('.jig-tabs__panel').includesText('axe is not there')
+    await shell.panelText.should.include('axe is not there')
   })
 
   test('the Source panel shows the story file', async function (assert) {
     await open()
     await select('UI/Button')
-    await click('#jig-tab-source')
-    assert.dom('[data-jig-source]').includesText("name: 'UI/Button'")
-    assert.dom('[data-jig-source]').includesText('<DemoButton')
+    await shell.openPanel('Source')
+    await shell.source.source.should.include("name: 'UI/Button'")
+    await shell.source.source.should.include('<DemoButton')
   })
 
   test('the Source panel highlights the story file', async function (assert) {
     await open()
     await select('UI/Button')
-    await click('#jig-tab-source')
-    assert.dom('[data-jig-source] code .jig-code-keyword').exists()
-    const strings = findAll('[data-jig-source] code .jig-code-string-expression')
-    assert.true(strings.some(element => element.textContent === "'UI/Button'"))
+    await shell.openPanel('Source')
+    await shell.source.tokens('keyword').should.include('export')
+    await shell.source.tokens('string-expression').should.include("'UI/Button'")
     const module = registry.get('UI/Button')!.module
-    assert.strictEqual(find('[data-jig-source] code')!.textContent, module.__jigSource)
+    await shell.source.source.should.equal(module.__jigSource!.trim())
   })
 
   test('the Machines panel shows the live chart, and sends events', async function (assert) {
     await open()
     await select('Examples/Machine')
-    await click('#jig-tab-machines')
-    assert.dom('.jig-tabs__panel .jig-empty').exists()
+    await shell.openPanel('Machines')
+    await shell.panelText.should.include('This story names no machines.')
     await fromCanvas({
       type: 'machines',
       machines: [
@@ -400,14 +403,15 @@ module('Integration | Shell', function (hooks) {
         },
       ],
     })
-    assert.dom('#jig-tab-machines .jig-badge').hasText('1')
-    assert.dom('[data-jig-machine="light"] h3').hasText('light')
-    assert.dom('[data-jig-machine="light"]').includesText('green')
+    await shell.badge('Machines').should.equal('1')
+    await shell.machines.machines.should.eql(['light'])
+    await shell.machines.text.should.include('green')
+    // The chart is SVG with no roles: no harness reaches its states, so the DOM does.
     assert.dom('[data-jig-machine="light"] g[data-state="green"]').hasClass('sy-active')
     assert.dom('[data-jig-machine="light"] g[data-state="red"]').doesNotHaveClass('sy-active')
-    assert.dom('[data-jig-machine="light"] [data-jig-event]').exists({ count: 2 })
+    await shell.machines.events.should.eql(['halt', 'next'])
     listen()
-    await click('[data-jig-event="next"]')
+    await shell.machines.send('next')
     await waitUntil(() => posted.some(message => message.type === 'machine:send'))
     assert.deepEqual(last(), { type: 'machine:send', machine: 'light', event: 'next' })
   })

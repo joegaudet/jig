@@ -1,11 +1,13 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, settled, waitUntil, find } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { buildRegistry, installNetworkGuard } from '@jig-ts/core'
 import type { StoryModule } from '@jig-ts/core'
 import { StoryRunner, storyViewFor } from '@jig-ts/ember'
 import { runStory } from '@jig-ts/test'
 import { storeRecords } from '@jig-ts/warp-drive'
+import { NameListHarness } from 'test-app/components/name-list.harness'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -18,16 +20,17 @@ module('Integration | data adapters', function (hooks) {
     const runner = new StoryRunner({ owner, registry })
     await render(storyViewFor(runner))
     const result = await runStory(runner, name)
-    await waitUntil(() => find('[data-testid="list-status"]')?.textContent !== 'loading')
-    return { runner, result }
+    const list = new NameListHarness(ember())
+    // The `should` reads again until the backend mock answers.
+    await list.status.should.equal('loaded')
+    return { runner, result, list }
   }
 
   test('msw answers the requests of one story, and stops after it', async function (assert) {
     const restore = installNetworkGuard({ block: [/^\/api\//] })
     try {
-      const { runner } = await show(this.owner, 'Examples/Data/MSW')
-      assert.dom('[data-testid="list-status"]').hasText('loaded')
-      assert.dom('[data-testid="names"] li').exists({ count: 2 })
+      const { runner, list } = await show(this.owner, 'Examples/Data/MSW')
+      await list.names.should.eql(['Bolt', 'Nut'])
       await runner.clear()
       assert.strictEqual((await fetch('/api/things')).status, 404, 'the guard blocks it again')
     } finally {
@@ -36,9 +39,8 @@ module('Integration | data adapters', function (hooks) {
   })
 
   test('mirage answers the requests of one story, and shuts down after it', async function (assert) {
-    const { runner } = await show(this.owner, 'Examples/Data/Mirage')
-    assert.dom('[data-testid="list-status"]').hasText('loaded')
-    assert.dom('[data-testid="names"]').hasText('AdaGrace')
+    const { runner, list } = await show(this.owner, 'Examples/Data/Mirage')
+    await list.names.should.eql(['Ada', 'Grace'])
     await runner.clear()
     assert.notOk((window as { server?: unknown }).server, 'no Mirage server is left')
   })
