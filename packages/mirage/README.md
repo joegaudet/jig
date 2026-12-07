@@ -1,6 +1,6 @@
 # @jig-ts/mirage
 
-A story setup for [Jig](https://joegaudet.com/jig/).
+A story setup for [Jig](https://ember-workbench.dev/jig/).
 
 ```gts
 import { createServer } from 'miragejs'

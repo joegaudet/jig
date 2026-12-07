@@ -18,7 +18,7 @@
     "url": "git+https://github.com/joegaudet/jig.git",
     "directory": "packages/skills"
   },
-  "homepage": "https://joegaudet.com/jig/",
+  "homepage": "https://ember-workbench.dev/jig/",
   "bugs": "https://github.com/joegaudet/jig/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

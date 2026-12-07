@@ -1,6 +1,6 @@
 # @jig-ts/ember
 
-[Jig](https://joegaudet.com/jig/) for Ember apps: the shell, the canvas and the story helpers.
+[Jig](https://ember-workbench.dev/jig/) for Ember apps: the shell, the canvas and the story helpers.
 
 ```ts
 // jig/main.ts
@@ -22,4 +22,4 @@ A story is a `*.story.gts` file, or a `*.story.md` file with its controls in the
 and its template in a `gts` fence. A `*.docs.md` page is a template: `<Story @name="UI/Button" />`
 shows a live story in it.
 
-Full guide: https://joegaudet.com/jig/guide/
+Full guide: https://ember-workbench.dev/jig/guide/

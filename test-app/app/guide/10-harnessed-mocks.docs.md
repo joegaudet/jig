@@ -3,7 +3,7 @@ title: Guide/Mock the backend with harnessed
 order: 10
 ---
 
-If your app has [harnessed](https://joegaudet.com/harnessed/) tests, a story can use the same
+If your app has [harnessed](https://ember-workbench.dev/harnessed/) tests, a story can use the same
 mocks. A story mock and a test mock are then one definition. Install `@harnessed-ts/mock` and
 `@mswjs/interceptors`, and add the plugin to the Jig page and to the story tests:
 
@@ -45,7 +45,7 @@ come from four places. A later one wins:
 
 ## Generated mocks
 
-[Millwork codegen](https://joegaudet.com/millwork/codegen/) reads an OpenAPI, JSON:API or
+[Millwork codegen](https://ember-workbench.dev/millwork/codegen/) reads an OpenAPI, JSON:API or
 GraphQL contract and writes `app/generated/mocks.ts`. That file has an `ApiHarness` for each
 tag, a factory for each type and the contract. A story uses them with no other code:
 

@@ -1,6 +1,6 @@
 # @jig-ts/vite
 
-The Vite plugin for [Jig](https://joegaudet.com/jig/).
+The Vite plugin for [Jig](https://ember-workbench.dev/jig/).
 
 ```js
 // vite.config.mjs

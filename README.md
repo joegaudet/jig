@@ -23,8 +23,8 @@ export const template = <template>
 ```
 
 > **Status: 0.x, not on npm yet.** The plan, and what changed while it was built, is in
-> [the plan](https://joegaudet.com/jig/docs/prd/2026-12-01-jig-plan/index.html), in the
-> [knowledge base](https://joegaudet.com/jig/docs/index.html).
+> [the plan](https://ember-workbench.dev/jig/docs/prd/2026-12-01-jig-plan/index.html), in the
+> [knowledge base](https://ember-workbench.dev/jig/docs/index.html).
 
 ```bash
 npx @jig-ts/cli init   # in an Ember app on Embroider and Vite
@@ -44,7 +44,7 @@ npm run jig            # the dev server, at /jig/
 | [`@jig-ts/cli`](packages/cli)                                                                                   | `jig init`                                                         |
 | [`@jig-ts/skills`](packages/skills)                                                                             | The story-authoring skill for coding agents                        |
 
-Site and guide: **https://joegaudet.com/jig/**
+Site and guide: **https://ember-workbench.dev/jig/**
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
