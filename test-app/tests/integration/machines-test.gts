@@ -5,6 +5,8 @@ import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { CanvasMessage, MachineView, StoryModule } from '@jig-ts/core'
 import { StoryRunner, StoryView, machinesPlugin } from '@jig-ts/ember'
+import { ember } from '@harnessed-ts/ember'
+import { TrafficLightHarness } from 'test-app/components/traffic-light.harness'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -43,11 +45,12 @@ module('Integration | machines', function (hooks) {
     const { latest, reports } = await stage(this.owner)
     await latest()
     reports.length = 0
-    await (await import('@ember/test-helpers')).click('[data-testid="traffic-light"] button')
+    const light = new TrafficLightHarness(ember())
+    await light.next()
     const [view] = await latest()
     assert.deepEqual(view?.configuration, ['green'])
     assert.deepEqual(view?.events.sort(), ['halt', 'next'])
-    assert.dom('[role="status"]').hasText('The light is green.')
+    await light.status.should.equal('The light is green.')
   })
 
   test('the shell can send an event to a machine', async function (assert) {
@@ -58,6 +61,6 @@ module('Integration | machines', function (hooks) {
     await settled()
     const [view] = await latest()
     assert.deepEqual(view?.configuration, ['green'])
-    assert.dom('[role="status"]').hasText('The light is green.')
+    await new TrafficLightHarness(ember()).status.should.equal('The light is green.')
   })
 })

@@ -1,7 +1,7 @@
 /*
  * The app's own styles: they reach the canvas, and not the shell's panels. The demo components
- * use Joinery's markup, and `joinery-tokens.css` and `joinery.css` (imported in `app.ts`) give
- * them Joinery's look. These rules give only the size and the layout that a Joinery story gets
+ * are Joinery components, and Joinery's `tokens.css` and `joinery.css` (imported in `app.ts`)
+ * give them Joinery's look. These rules give only the size and the layout that a Joinery story gets
  * from its utility classes.
  */
 body {

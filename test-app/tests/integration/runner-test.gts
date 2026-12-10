@@ -1,12 +1,19 @@
 import type { TOC } from '@ember/component/template-only'
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, find, render, settled, waitUntil } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { CanvasMessage, StoryModule } from '@jig-ts/core'
 import { StoryRunner, StoryView } from '@jig-ts/ember'
 import { harnessed } from '@jig-ts/harnessed'
+import { CounterHarness } from 'test-app/components/counter.harness'
+import { DemoButtonHarness } from 'test-app/components/demo-button.harness'
+import { DisclosureHarness } from 'test-app/components/disclosure.harness'
+import { GreetingHarness } from 'test-app/components/greeting.harness'
+import { StoryErrorHarness } from 'test-app/harnesses/story-view.harness'
+import { GlobalFrameHarness } from 'test-app/stories/decorated.harness'
 
 const registry = buildRegistry(
   import.meta.glob<StoryModule>('../../app/stories/*.story.gts', { eager: true }),
@@ -39,12 +46,12 @@ module('Integration | StoryRunner', function (hooks) {
   test('it renders a story with its default args', async function (assert) {
     const { show, reports } = await stage(this.owner)
     await show('UI/Button')
-    assert
-      .dom('button.demo-button.jn-button.jn-button-variant-default.jn-button-size-default')
-      .hasText('Save')
-      .isNotDisabled()
-      .hasAttribute('data-slot', 'button')
-      .hasAttribute('data-variant', 'default')
+    const button = new DemoButtonHarness(ember())
+    await button.label.should.equal('Save')
+    await button.isEnabled.should.be.true()
+    for (const name of ['demo-button', 'jn-button', 'jn-button-variant-default', 'jn-button-size-default'])
+      await button.classNames.should.include(name)
+    await button.joinery.should.eql({ slot: 'button', variant: 'default', size: 'default' })
     assert.deepEqual(
       reports.map(r => (r.type === 'phase' ? r.phase : r.type)),
       ['loading', 'mocking', 'rendering', 'ready'],
@@ -54,34 +61,40 @@ module('Integration | StoryRunner', function (hooks) {
   test('it applies the args it is given, normalized', async function (assert) {
     const { show } = await stage(this.owner)
     await show('UI/Button', { label: 'Go', size: 'huge', disabled: 'true' })
-    assert.dom('button.demo-button').hasText('Go').isDisabled().hasAttribute('data-size', 'default')
+    const button = new DemoButtonHarness(ember())
+    await button.label.should.equal('Go')
+    await button.isEnabled.should.be.false()
+    await button.joinery().should.include({ size: 'default' })
   })
 
   test('an arg change updates the story and keeps its state', async function (assert) {
     const { show, runner } = await stage(this.owner)
     await show('UI/Counter')
-    await click('[data-testid="counter"] button')
-    assert.dom('output').hasText('1')
+    const counter = new CounterHarness(ember())
+    await counter.add()
+    await counter.count.should.equal(1)
     runner.setArgs({ step: 5 })
     await settled()
-    assert.dom('output').hasText('1', 'the component is the same one')
-    await click('[data-testid="counter"] button')
-    assert.dom('output').hasText('6')
+    // The component is the same one: it keeps its count.
+    await counter.count.should.equal(1)
+    await counter.add()
+    await counter.count.should.equal(6)
   })
 
   test('a story that is shown again starts new, with default args', async function (assert) {
     const { show } = await stage(this.owner)
     await show('UI/Counter', { step: 4 })
-    await click('[data-testid="counter"] button')
+    const counter = new CounterHarness(ember())
+    await counter.add()
     await show('UI/Counter')
-    assert.dom('output').hasText('0')
-    assert.dom('[data-testid="counter"] button').hasText('Add 1')
+    await counter.count.should.equal(0)
+    await counter.buttonLabel.should.equal('Add 1')
   })
 
   test('it reports action calls', async function (assert) {
     const { show, reports } = await stage(this.owner)
     await show('UI/Counter')
-    await click('[data-testid="counter"] button')
+    await new CounterHarness(ember()).add()
     const action = reports.find(r => r.type === 'action')
     assert.strictEqual(action?.type === 'action' && action.entry.name, 'onChange')
     assert.strictEqual(action?.type === 'action' && action.entry.message, 'count is 1')
@@ -89,10 +102,11 @@ module('Integration | StoryRunner', function (hooks) {
 
   test('it mocks services for one story only', async function (assert) {
     const { show } = await stage(this.owner)
+    const greeting = new GreetingHarness(ember())
     await show('App/Greeting/Signed in')
-    assert.dom('[data-testid="greeting"]').hasText('Hello, Ada.')
+    await greeting.text.should.equal('Hello, Ada.')
     await show('App/Greeting/Signed out')
-    assert.dom('[data-testid="greeting"]').hasText('You are signed out.')
+    await greeting.text.should.equal('You are signed out.')
   })
 
   test('it wraps a story in its decorators and the global ones', async function (assert) {
@@ -104,26 +118,28 @@ module('Integration | StoryRunner', function (hooks) {
     runner.show('Examples/Decorated')
     await waitFor(runner.machine, m => m.matches(Stage.Ready))
     await settled()
-    assert.dom('[data-testid="global"] [data-testid="card"] button').exists()
+    await new GlobalFrameHarness(ember()).card.buttonLabels.should.eql(['Inside a decorator'])
   })
 
   test('it shows why a story failed', async function (assert) {
     const { show, reports, runner } = await stage(this.owner)
     await show('Examples/Broken')
+    const error = new StoryErrorHarness(ember())
     assert.true(runner.machine.matches(Stage.Failed))
-    assert.dom('[data-jig-error]').includesText('fails in its setup')
+    await error.text.should.include('fails in its setup')
     assert.strictEqual(reports.at(-1)?.type, 'failed')
 
     await show('No/Such story')
-    assert.dom('[data-jig-error]').includesText('There is no story named "No/Such story"')
+    await error.text.should.include('There is no story named "No/Such story"')
 
     await show('UI/Button')
-    assert.dom('[data-jig-error]').doesNotExist()
+    await error.should.be.absent()
   })
 
   test('it sets the layout of the story', async function (assert) {
     const { show } = await stage(this.owner)
     await show('Examples/Layout/Centered')
+    // The layout is a style on the wrapper of the story, which has no role: no harness reaches it.
     assert.dom('[data-jig-story]').hasAttribute('style', /place-items: center/)
   })
 
@@ -131,7 +147,7 @@ module('Integration | StoryRunner', function (hooks) {
     const { show, reports, runner } = await stage(this.owner)
     await show('UI/Counter/Adds twice')
     assert.true(runner.machine.matches(Stage.Played))
-    assert.dom('output').hasText('4')
+    await new CounterHarness(ember()).count.should.equal(4)
     const steps = reports.flatMap(r => (r.type === 'step' ? [`${r.step.status}: ${r.step.label}`] : []))
     assert.strictEqual(steps[0], 'pending: counter.add(2)')
     assert.true(steps.includes('passed: counter.add(2)'))
@@ -147,7 +163,8 @@ module('Integration | StoryRunner', function (hooks) {
     await waitFor(runner.machine, m => m.matches(Stage.Playing))
     await waitFor(runner.machine, m => m.matches(Stage.Played) || m.matches(Stage.Failed))
     await settled()
-    assert.dom('output').hasText('8', 'the component kept its state')
+    // The component kept its state.
+    await new CounterHarness(ember()).count.should.equal(8)
     assert.true(runner.machine.matches(Stage.Failed), 'and the check of the story now fails')
   })
 
@@ -157,31 +174,31 @@ module('Integration | StoryRunner', function (hooks) {
     assert.true(runner.machine.matches(Stage.Failed))
     const failed = reports.find(r => r.type === 'step' && r.step.status === 'failed')
     assert.strictEqual(failed?.type === 'step' && failed.step.error, 'expected 5, saw 1')
-    assert.dom('[data-jig-error]').hasText('expected 5, saw 1')
+    await new StoryErrorHarness(ember()).text.should.equal('expected 5, saw 1')
   })
 
   test('a harness state from a control puts the component in that state', async function (assert) {
     const { show, runner } = await stage(this.owner)
     await show('UI/Disclosure')
-    assert.dom('[role="region"]').doesNotExist()
+    const disclosure = new DisclosureHarness(ember())
+    await disclosure.content.should.be.null()
     runner.setArgs({ harnessState: 'open' })
     await settled()
-    await waitUntil(() => find('[role="region"]'))
-    assert.dom('[role="region"]').hasText('Arrives in two days.')
+    await disclosure.content.should.equal('Arrives in two days.')
 
     runner.setArgs({ harnessState: 'open', title: 'Delivery' })
     await settled()
-    assert.dom('[role="region"]').exists('another arg does not apply the state again')
-    assert.dom('button').hasText('Delivery')
+    // Another arg does not apply the state again: the disclosure stays open.
+    await disclosure.content.should.not.be.null()
+    await disclosure.title.should.equal('Delivery')
 
     runner.setArgs({ harnessState: 'closed', title: 'Delivery' })
-    await waitUntil(() => !find('[role="region"]'))
-    assert.dom('[role="region"]').doesNotExist()
+    await disclosure.content.should.be.null()
   })
 
   test('a link with a harness state opens the story in that state', async function (assert) {
     const { show } = await stage(this.owner)
     await show('UI/Disclosure', { harnessState: 'open' })
-    assert.dom('[role="region"]').exists()
+    await new DisclosureHarness(ember()).content.should.not.be.null()
   })
 })

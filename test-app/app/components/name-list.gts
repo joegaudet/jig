@@ -28,7 +28,7 @@ export default class NameList extends Component<Signature> {
 
   <template>
     {{! A Joinery card: the status is its description, and the names are its content. }}
-    <div class="name-list jn-card group/card" data-slot="card" data-size="sm">
+    <div class="name-list jn-card group/card" data-slot="card" data-size="sm" data-testid="name-list">
       <div class="jn-card-header" data-slot="card-header">
         <div class="jn-card-title" data-slot="card-title">People</div>
         <p class="jn-card-description" data-slot="card-description" data-testid="list-status">{{this.status}}</p>

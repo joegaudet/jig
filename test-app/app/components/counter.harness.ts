@@ -11,6 +11,11 @@ export class CounterHarness extends ComponentHarness {
     for (let i = 0; i < times; i++) await this.addButton.click()
   }
 
+  /** The text of the button: `Add 1`. */
+  async buttonLabel(): Promise<string> {
+    return this.addButton.text()
+  }
+
   async count(): Promise<number> {
     return Number(await this.output.text())
   }
