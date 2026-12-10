@@ -66,12 +66,12 @@ module('Integration | JigHarness', function (hooks) {
   test('it selects a story by its full name, and filters the sidebar', async function (assert) {
     const jig = await open()
     await jig.selectStory('App/Greeting/Signed in')
-    assert.strictEqual(await jig.selectedStory(), 'App/Greeting/Signed in')
-    assert.strictEqual(await jig.phase(), 'Loading')
+    await jig.selectedStory.should.equal('App/Greeting/Signed in')
+    await jig.phase.should.equal('Loading')
     await jig.filterStories('greeting')
-    assert.deepEqual(await jig.listedStories(), ['Signed in', 'Signed out'])
+    await jig.listedStories.should.eql(['Signed in', 'Signed out'])
     await jig.filterStories('')
-    assert.strictEqual((await jig.listedStories()).length, registry.names.length)
+    await jig.listedStories.should.have.length(registry.names.length)
   })
 
   test('it sets controls by their label, and reads them back', async function (assert) {
@@ -81,44 +81,44 @@ module('Integration | JigHarness', function (hooks) {
     await jig.controls.set('Disabled', true)
     await jig.controls.choose('Size', 'lg')
     assert.deepEqual(controller.machine.args, { label: 'Publish', size: 'lg', disabled: true })
-    assert.strictEqual(await jig.controls.shownValue('Label'), 'Publish')
-    assert.strictEqual(await jig.controls.shownValue('Disabled'), 'true')
+    await jig.controls.shownValue('Label').should.equal('Publish')
+    await jig.controls.shownValue('Disabled').should.equal('true')
     await jig.controls.reset()
-    assert.strictEqual(await jig.controls.shownValue('Label'), 'Save')
+    await jig.controls.shownValue('Label').should.equal('Save')
   })
 
   test('it reads the actions log and the play steps', async function (assert) {
     const jig = await open()
     await jig.selectStory('UI/Counter/Adds twice')
-    assert.deepEqual(await jig.actions.entries(), [])
+    await jig.actions.entries.should.eql([])
     await fromCanvas({ type: 'action', entry: { name: 'onChange', message: 'count is 2', time: 0 } })
     await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'pending' } })
     await fromCanvas({ type: 'step', step: { id: 1, label: 'counter.add(2)', status: 'passed' } })
     await jig.openPanel('Actions')
-    assert.deepEqual(await jig.actions.entries(), ['onChange: count is 2'])
+    await jig.actions.entries.should.eql(['onChange: count is 2'])
     await jig.actions.clear()
-    assert.deepEqual(await jig.actions.entries(), [])
+    await jig.actions.entries.should.eql([])
     await jig.openPanel('Interactions')
-    assert.deepEqual(await jig.interactions.steps(), ['passed: counter.add(2)'])
+    await jig.interactions.steps.should.eql(['passed: counter.add(2)'])
   })
 
   test('it reports the phase and the error of a story', async function (assert) {
     const jig = await open()
     await jig.selectStory('UI/Button')
-    assert.strictEqual(await jig.storyError(), null)
+    await jig.storyError.should.be.null()
     await fromCanvas({ type: 'failed', story: 'UI/Button', message: 'boom' })
-    assert.strictEqual(await jig.phase(), 'Failed')
-    assert.true((await jig.storyError())?.includes('boom'))
+    await jig.phase.should.equal('Failed')
+    await jig.storyError.should.include('boom')
   })
 
   test('it reaches the story in the canvas iframe with the story harness', async function (assert) {
     const jig = await open()
-    // The fixture page loads after the render: the harness must see its document.
+    // The fixture page loads after the render. A harness query that starts on the blank page
+    // keeps that document, so the test waits for the load first: no harness reads it.
     await waitUntil(
       () => (find('iframe') as HTMLIFrameElement).contentDocument?.querySelector('[data-testid]'),
       { timeout: 5000 },
     )
-    const counter = jig.canvas(CounterHarness)
-    assert.strictEqual(await counter.count(), 7)
+    await jig.canvas(CounterHarness).count.should.equal(7)
   })
 })

@@ -1,10 +1,15 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, render, settled } from '@ember/test-helpers'
+import { getRootElement, render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { waitFor } from '@switchyard-ts/core'
 import { buildRegistry, Stage } from '@jig-ts/core'
 import type { StoryModule } from '@jig-ts/core'
 import { checkA11y, StoryRunner, StoryView, withDocs } from '@jig-ts/ember'
+import { DocsPageHarness } from '@jig-ts/harnessed'
+import { DemoButtonHarness } from 'test-app/components/demo-button.harness'
+import { BadgeHarness } from 'test-app/stories/badge.harness'
+import { GreetingHarness } from 'test-app/components/greeting.harness'
 
 const stories = import.meta.glob('../../app/stories/*.story.{gts,md}', { eager: true })
 const docs = import.meta.glob('../../app/stories/*.docs.md', { eager: true })
@@ -39,39 +44,39 @@ module('Integration | docs pages', function (hooks) {
     await waitFor(runner.machine, m => m.matches(Stage.Ready))
     await settled()
 
-    assert.dom('[data-jig-docs] h1').hasText('UI')
-    assert.dom('[data-jig-docs-prose] strong').hasText('UI')
-    assert.dom('[data-jig-docs-story]').exists({ count: 4 }, 'Button, Counter, Disclosure, Link')
-    assert.dom('[data-jig-docs-story="UI/Button"] button.demo-button').hasText('Save')
-    assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('href', './#/story/UI/Button')
-    assert.dom('[data-jig-docs-story="UI/Button"] a').hasAttribute('target', '_top')
-    assert.dom('[data-jig-docs-story="UI/Button"] [data-jig-docs-controls] tbody tr').exists({ count: 3 })
-    assert
-      .dom('[data-jig-docs-story="UI/Button"] [data-jig-docs-controls] tbody tr:first-child')
-      .includesText('label')
-      .includesText('string')
-      .includesText('Save')
-    assert.dom('[data-jig-docs-story="UI/Button"] details pre').includesText("name: 'UI/Button'")
+    const page = new DocsPageHarness(ember())
+    await page.title.should.equal('UI')
+    await page.strongWords.should.eql(['UI'])
+    await page.stories.should.eql(['Button', 'Counter', 'Disclosure', 'Link'])
+    // Button is the first story: the first preview, link and table are its own.
+    await new DemoButtonHarness(ember()).first().label.should.equal('Save')
+    const [link] = await page.storyLinks()
+    assert.deepEqual(link, { href: './#/story/UI/Button', target: '_top' })
+    const [controls] = await page.tables()
+    assert.strictEqual(controls?.caption, 'Controls')
+    assert.strictEqual(controls?.rows.length, 3)
+    assert.deepEqual(controls?.rows[0]?.slice(0, 3), ['label', 'string', '"Save"'])
+    await page.code.should.include("name: 'UI/Button'")
   })
 
   test('a docs page highlights the source of each story, and the code of its prose', async function (assert) {
     await show(this.owner, 'UI/Docs')
-    const source = '[data-jig-docs-story="UI/Button"] details pre code'
-    assert.dom(`${source} .jig-code-keyword`).exists()
-    assert.dom(source).includesText("name: 'UI/Button'")
+    const page = new DocsPageHarness(ember())
+    await page.tokens('keyword').should.include('export')
+    await page.code.should.include("name: 'UI/Button'")
     await show(this.owner, 'Markdown/Docs')
-    assert.dom('[data-jig-docs-prose] pre code.language-gts .jig-code-keyword').exists()
-    assert.dom('[data-jig-docs-prose] pre').includesText('<DemoButton @size="sm">Live button</DemoButton>')
+    await page.codeLanguages.should.include('gts')
+    await page.tokens('keyword').should.not.have.length(0)
+    await page.code.should.include('<DemoButton @size="sm">Live button</DemoButton>')
   })
 
   test('the code of a docs page has enough contrast', async function (assert) {
     await show(this.owner, 'Markdown/Docs')
-    const page = document.querySelector('[data-jig-docs]') as HTMLElement
-    for (const pre of page.querySelectorAll('pre')) pre.closest('details')?.setAttribute('open', '')
-    await settled()
-    const contrast = (await checkA11y(page)).filter(v => v.id === 'color-contrast')
+    const page = new DocsPageHarness(ember())
+    await page.openSources()
+    const contrast = (await checkA11y(getRootElement() as HTMLElement)).filter(v => v.id === 'color-contrast')
     assert.deepEqual(contrast, [])
-    assert.dom('[data-jig-docs] pre .jig-code-comment, [data-jig-docs] pre .jig-code-keyword').exists()
+    await page.tokens('keyword').should.not.have.length(0)
   })
 
   test('a story source without highlight from the Vite plugin shows as text', async function (assert) {
@@ -86,27 +91,27 @@ module('Integration | docs pages', function (hooks) {
     runner.show('Old/Docs')
     await waitFor(runner.machine, m => m.matches(Stage.Ready))
     await settled()
-    assert.dom('[data-jig-docs-story="Old/Plain"] details pre').hasText(old.__jigSource)
-    assert.dom('[data-jig-docs-story="Old/Plain"] details pre span').doesNotExist()
+    const page = new DocsPageHarness(ember())
+    // Text, not markup: the `<b>` shows as it is, and no token is highlighted.
+    await page.code.should.equal(old.__jigSource)
+    await page.tokens('keyword').should.eql([])
   })
 
   test('a docs page lists the actions of each story, with their descriptions', async function (assert) {
     await show(this.owner, 'UI/Docs')
-    const button = '[data-jig-docs-story="UI/Button"]'
-    assert.dom(`${button} [data-jig-docs-actions] caption`).hasText('Actions')
-    assert.dom(`${button} [data-jig-docs-actions] tbody tr`).exists({ count: 1 })
-    assert
-      .dom(`${button} [data-jig-docs-actions] tbody tr`)
-      .includesText('onClick')
-      .includesText('Called when the button is clicked.')
-    assert.dom(`${button} [data-jig-docs-controls] caption`).hasText('Controls')
-    const counter = '[data-jig-docs-story="UI/Counter"]'
-    assert.dom(`${counter} [data-jig-docs-actions] tbody tr`).exists({ count: 1 })
-    assert.dom(`${counter} [data-jig-docs-actions] tbody td:last-child`).hasText('')
-    assert
-      .dom('[data-jig-docs-story="UI/Disclosure"]')
-      .hasAttribute('data-jig-docs-actions-listed', '', 'a story without actions says so too')
-    assert.dom('[data-jig-docs-story="UI/Disclosure"] [data-jig-docs-actions]').doesNotExist()
+    const page = new DocsPageHarness(ember())
+    await page.stories.should.eql(['Button', 'Counter', 'Disclosure', 'Link'])
+    // The tables in the order of the stories: Button and Counter have actions, Disclosure has
+    // controls only, and Link has no table.
+    const tables = await page.tables()
+    assert.deepEqual(
+      tables.map(table => table.caption),
+      ['Controls', 'Actions', 'Controls', 'Actions', 'Controls'],
+    )
+    assert.deepEqual(tables[1]?.rows, [['onClick', 'Called when the button is clicked.']])
+    assert.deepEqual(tables[3]?.rows, [['onChange', '']])
+    // A story without actions says so too: the page marks each story as one with its actions listed.
+    await page.storiesWithActionsListed.should.equal(4)
   })
 
   test('a story with setup is not shown inline: the page links to it', async function (assert) {
@@ -116,10 +121,11 @@ module('Integration | docs pages', function (hooks) {
     runner.show('App/Greeting/Docs')
     await waitFor(runner.machine, m => m.matches(Stage.Ready))
     await settled()
-    assert
-      .dom('[data-jig-docs-story="App/Greeting/Signed in"]')
-      .includesText('This story has a setup')
-    assert.dom('[data-jig-docs-story="App/Greeting/Signed out"] [data-testid="greeting"]').exists()
+    const page = new DocsPageHarness(ember())
+    await page.stories.should.eql(['Signed in', 'Signed out'])
+    await page.text.should.include('This story has a setup')
+    // Only the story without setup is inline.
+    await new GreetingHarness(ember()).count.should.equal(1)
   })
 
   test('a docs file for a folder with no stories is a page of its own, in its order', function (assert) {
@@ -148,9 +154,10 @@ module('Integration | docs pages', function (hooks) {
     const registry = await show(this.owner, 'Markdown/Badge')
     const module = registry.get('Markdown/Badge')!.module
     assert.deepEqual(Object.keys(module.story.props!.__controls), ['label', 'tone', 'count'])
-    assert.dom('[data-testid="badge"]').includesText('New (3)')
-    assert.dom('[data-testid="badge"]').hasAttribute('data-tone', 'info')
-    await click('[data-testid="badge"] button')
+    const badge = new BadgeHarness(ember())
+    await badge.text.should.include('New (3)')
+    await badge.tone.should.equal('info')
+    await badge.dismiss()
     assert.deepEqual(
       (module.story.actions!.__log as { name: string }[]).map(entry => entry.name),
       ['onDismiss'],
@@ -160,12 +167,13 @@ module('Integration | docs pages', function (hooks) {
 
   test('a Kolay-style docs page embeds a story, renders a live block, and shows its code', async function (assert) {
     await show(this.owner, 'Markdown/Docs')
-    assert.dom('[data-jig-docs-prose] [data-testid="badge"]').includesText('New (3)')
-    assert.dom('[data-jig-docs-prose] [data-jig-docs-live] button.demo-button').hasText('Live button')
-    assert.dom('[data-jig-docs-prose] pre').includesText('<DemoButton @size="sm">Live button</DemoButton>')
-    assert.dom('[data-jig-docs-prose] code').exists('code is text, not a template')
-    assert
-      .dom('[data-jig-docs-story="Markdown/Badge"] [data-jig-docs-story-prose] strong')
-      .hasText('badge', 'the prose of the story file')
+    const page = new DocsPageHarness(ember())
+    await new BadgeHarness(ember()).first().text.should.include('New (3)')
+    await new DemoButtonHarness(ember()).map(button => button.label()).should.include('Live button')
+    await page.code.should.include('<DemoButton @size="sm">Live button</DemoButton>')
+    // Code is text, not a template.
+    await page.code.should.include('{{story.props.label}}')
+    // The prose of the story file.
+    await page.strongWords.should.include('badge')
   })
 })

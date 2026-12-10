@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes docs/site to GitHub Pages at joegaudet.com/jig/, with the guide built into guide/:
+# Publishes docs/site to GitHub Pages at ember-workbench.dev/jig/, with the guide built into guide/:
 # a Jig static build of test-app's stories, and the skillsaw knowledge base as one bundle in
 # docs/ (`skillsaw publish tree`).
 # release.yml dispatches this after a release.

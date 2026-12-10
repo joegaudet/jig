@@ -11,7 +11,7 @@ without asking; if a prototype shows one is wrong, say so and record the change 
 ## Plans and decisions
 
 The plan is a skillsaw page: one HTML file, and the HTML is the source. It is on the site at
-https://joegaudet.com/jig/docs/index.html, the knowledge base. Do not write a new plan or ADR
+https://ember-workbench.dev/jig/docs/index.html, the knowledge base. Do not write a new plan or ADR
 in Markdown.
 
 - To record a change in the plan: edit its section (for example "Changes during the build",

@@ -5,7 +5,7 @@ order: 4
 
 A `play` function runs after the story renders: it is the interaction test of the story.
 With the `harnessed()` plugin, it gets the story's
-[harness](https://joegaudet.com/harnessed/), and each harness call is a step in the
+[harness](https://ember-workbench.dev/harnessed/), and each harness call is a step in the
 Interactions panel.
 
 ```gts
