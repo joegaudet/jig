@@ -15,6 +15,7 @@ on:
       - '.skillsaw/config.json'
       - 'packages/*/src/**'
       - 'test-app/**'
+      - 'scripts/scribe-palette/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -42,6 +43,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm site:build
+      # The search index of the Scribe palette in the site header (scripts/scribe-palette).
+      - run: node scripts/scribe-palette/index.mjs
       - uses: actions/configure-pages@v6
       - run: cp -R docs/site _site
       # The skillsaw knowledge base as one bundle: the viewer, each page at its old address and the

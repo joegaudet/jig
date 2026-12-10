@@ -41,10 +41,15 @@ https://ember-workbench.dev/jig/. It also writes the skillsaw knowledge base (`d
 `docs/index.html`, see CLAUDE.md, "Plans and decisions") as one bundle to `docs/` of the site, at
 https://ember-workbench.dev/jig/docs/index.html. An old page address opens the page in its viewer.
 
+The search in the header of the landing page is the Scribe command palette. The bundle is a copy
+in `docs/site/vendor/scribe-palette/`. `pages.yml` runs `node scripts/scribe-palette/index.mjs`,
+which writes `search-index.json` from the hand-written pages (not the guide build).
+`scripts/scribe-palette/README.md` tells how to update the bundle.
+
 To preview it as Pages serves it:
 
 ```bash
-pnpm build && pnpm site:build
+pnpm build && pnpm site:build && node scripts/scribe-palette/index.mjs
 rm -rf _site && cp -R docs/site _site
 npx @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
 python3 -m http.server 8767 --directory _site   # http://localhost:8767/

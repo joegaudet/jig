@@ -21,3 +21,6 @@ docs/site/showcase.js
 
 # Worktrees that Claude Code makes for its agents.
 .claude/worktrees/
+
+# The search index of the Scribe palette (scripts/scribe-palette/index.mjs).
+docs/site/search-index.json

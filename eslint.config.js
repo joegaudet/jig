@@ -17,6 +17,8 @@ export default tseslint.config(
       // The Ember Workbench footer kit: a copy, kept as the kit writes it.
       'scripts/workbench-footer/**',
       'scripts/release-kit/**',
+      // The copy of buildIndex from the Scribe bundle (scripts/scribe-palette/sync.mjs).
+      'scripts/scribe-palette/build-index.mjs',
       // Templates that `jig init` copies into an app.
       'packages/cli/templates/**',
     ],
@@ -46,6 +48,7 @@ export default tseslint.config(
       'packages/*/rollup.config.mjs',
       'packages/*/tests/**/*.ts',
       'scripts/*.mjs',
+      'scripts/scribe-palette/*.mjs',
       'packages/*/bin/*.mjs',
       'packages/*/addon-main.cjs',
     ],
@@ -67,7 +70,7 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    files: ['scripts/*.mjs', 'packages/*/bin/*.mjs'],
+    files: ['scripts/*.mjs', 'scripts/scribe-palette/*.mjs', 'packages/*/bin/*.mjs'],
     languageOptions: {
       globals: {
         console: 'readonly',
