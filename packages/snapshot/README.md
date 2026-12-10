@@ -1,6 +1,6 @@
 # @jig-ts/snapshot
 
-Screenshots of every [Jig](https://joegaudet.com/jig/) story, compared with a baseline. A
+Screenshots of every [Jig](https://ember-workbench.dev/jig/) story, compared with a baseline. A
 design system for Claude, made from the stories.
 
 ```bash

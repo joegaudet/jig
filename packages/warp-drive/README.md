@@ -1,6 +1,6 @@
 # @jig-ts/warp-drive
 
-A story setup for [Jig](https://joegaudet.com/jig/).
+A story setup for [Jig](https://ember-workbench.dev/jig/).
 
 ```gts
 import { storeRecords } from '@jig-ts/warp-drive'

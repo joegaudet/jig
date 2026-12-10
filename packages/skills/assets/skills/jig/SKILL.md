@@ -8,7 +8,7 @@ description: Write and change Jig stories (*.story.gts or *.story.md) for Ember 
 A story shows one component alone, in an isolated canvas. A `*.story.gts` file exports `story`
 and `template`. The `/` in `story.name` makes the sidebar tree.
 
-Full guide: https://joegaudet.com/jig/
+Full guide: https://ember-workbench.dev/jig/
 
 ## A story
 

@@ -1,6 +1,6 @@
 # @jig-ts/harnessed
 
-[Jig](https://joegaudet.com/jig/) with [harnessed](https://joegaudet.com/harnessed/).
+[Jig](https://ember-workbench.dev/jig/) with [harnessed](https://ember-workbench.dev/harnessed/).
 
 - A story names its `harness`, and its `play` function drives the component through it. Each
   harness call is a step in the Interactions panel.
@@ -28,7 +28,7 @@ export const story = {
 ## Mock the backend: `@jig-ts/harnessed/mock`
 
 A story declares its backend with the handlers of
-[`@harnessed-ts/mock`](https://joegaudet.com/harnessed/), the same handlers that the app's
+[`@harnessed-ts/mock`](https://ember-workbench.dev/harnessed/), the same handlers that the app's
 harnessed tests use. Install `@harnessed-ts/mock` and `@mswjs/interceptors` (optional peers:
 an app without mocks does not need them).
 
