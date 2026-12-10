@@ -1,5 +1,15 @@
 # @jig-ts/msw
 
+## 0.3.0
+
+### Patch Changes
+
+- 125d57f: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [a1a4a05]
+- Updated dependencies [125d57f]
+- Updated dependencies [230664d]
+  - @jig-ts/core@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
