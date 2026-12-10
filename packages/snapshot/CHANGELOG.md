@@ -1,5 +1,11 @@
 # @jig-ts/snapshot
 
+## 0.3.0
+
+### Patch Changes
+
+- 125d57f: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 0.2.1
 
 ### Patch Changes

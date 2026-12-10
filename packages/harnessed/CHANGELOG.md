@@ -1,5 +1,25 @@
 # @jig-ts/harnessed
 
+## 0.3.0
+
+### Patch Changes
+
+- 125d57f: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 230664d: Accept Harnessed 0.11 and Switchyard 0.8. An app on these versions now gets one copy of each, with no peer conflict.
+
+  - `@jig-ts/harnessed` accepts `@harnessed-ts/core`, `@harnessed-ts/dom` and the optional peer `@harnessed-ts/mock` at `^0.10.0 || ^0.11.0`.
+  - `@jig-ts/core`, `@jig-ts/ember` and `@jig-ts/test` accept `@switchyard-ts/*` at `>=0.5.0 <0.9.0`.
+
+  The ranges keep the old versions, so an app on Harnessed 0.10 or Switchyard 0.5 continues to work. The gate passes with Harnessed 0.11.0 and Switchyard 0.8.0. The maintainer can change the ranges to accept only the new versions.
+
+- 2f447ed: `JigHarness` reads more of the shell: the tabs and their counts, the open panel, the tools, the size of the canvas, the theme and the filter field. New harnesses read the Accessibility, Machines and Source panels (`A11yPanelHarness`, `MachinesPanelHarness`, `SourcePanelHarness`) and a docs page (`DocsPageHarness`, `DocsTableHarness`).
+- Updated dependencies [a1a4a05]
+- Updated dependencies [125d57f]
+- Updated dependencies [230664d]
+- Updated dependencies [230664d]
+  - @jig-ts/core@0.3.0
+  - @jig-ts/ember@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,27 @@
 # @jig-ts/core
 
+## 0.3.0
+
+### Minor Changes
+
+- a1a4a05: Code has colours. The Source panel, the source of each story on a docs page, and each fence of a
+  markdown page show highlighted code in the light and the dark theme. The Vite plugin highlights
+  the code with Shiki in Node when it builds a module, so the browser gets HTML and no
+  highlighter. A story module gets `__jigSourceHtml` next to `__jigSource`. The plugin gives each
+  token the class of its kind, and the new `--jig-code-*` tokens of the shell set the colours.
+  Each colour has a contrast of 4.5:1 or more. With an older Vite plugin, the Source panel shows
+  the text with no colour, as before.
+
+### Patch Changes
+
+- 125d57f: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 230664d: Accept Harnessed 0.11 and Switchyard 0.8. An app on these versions now gets one copy of each, with no peer conflict.
+
+  - `@jig-ts/harnessed` accepts `@harnessed-ts/core`, `@harnessed-ts/dom` and the optional peer `@harnessed-ts/mock` at `^0.10.0 || ^0.11.0`.
+  - `@jig-ts/core`, `@jig-ts/ember` and `@jig-ts/test` accept `@switchyard-ts/*` at `>=0.5.0 <0.9.0`.
+
+  The ranges keep the old versions, so an app on Harnessed 0.10 or Switchyard 0.5 continues to work. The gate passes with Harnessed 0.11.0 and Switchyard 0.8.0. The maintainer can change the ranges to accept only the new versions.
+
 ## 0.2.1
 
 ### Patch Changes
