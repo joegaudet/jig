@@ -30,3 +30,7 @@ test('each page loads the palette and has one target in its header', () => {
     assert.match(html, /<script type="module" src="vendor\/scribe-palette\/palette\.js">/, url)
   }
 })
+
+test('no title of the search index has the "#" of a section link', () => {
+  for (const entry of indexOf()) assert.doesNotMatch(entry.title, /#$/, entry.url)
+})
